@@ -1,0 +1,3608 @@
+
+========================================================================
+                       THEORY OF COMPUTATION
+              CHAPTER 7 — DETERMINISTIC FINITE AUTOMATA
+                    COMPLETE PhD-LEVEL NOTES
+========================================================================
+
+PHASE 3 — FINITE AUTOMATA THEORY
+
+CHAPTER 7 SYLLABUS
+------------------
+7.1  Mathematical Definition
+7.2  Five-Tuple Representation
+7.3  Transition Functions
+7.4  Extended Transition Functions
+7.5  Language Acceptance
+7.6  DFA Construction Techniques
+7.7  Counting Automata
+7.8  Pattern Recognition
+7.9  Divisibility Automata
+7.10 Product Automata
+7.11 State Distinguishability
+7.12 DFA Equivalence
+
+
+========================================================================
+7.1 MATHEMATICAL DEFINITION
+========================================================================
+
+1. INTRODUCTION
+---------------
+
+A Deterministic Finite Automaton (DFA) is an abstract
+mathematical machine that recognizes regular languages.
+
+It reads an input string one symbol at a time and changes
+its state according to a deterministic transition rule.
+
+After processing the complete input, the machine decides
+whether the string belongs to its language.
+
+A DFA has:
+
+    - A finite set of states.
+    - A finite input alphabet.
+    - A deterministic transition mechanism.
+    - One initial state.
+    - A set of accepting states.
+
+The word DETERMINISTIC means that the machine has exactly
+one next state for every current state and input symbol.
+
+2. INTUITIVE MODEL
+------------------
+
+A DFA can be visualized as a machine containing a finite
+number of memory configurations.
+
+The machine:
+
+    1. Starts in its initial state.
+    2. Reads the first input symbol.
+    3. Moves to exactly one next state.
+    4. Repeats until the input is exhausted.
+    5. Accepts or rejects according to its final state.
+
+A DFA does not need to remember the entire input.
+
+It only needs to retain the finite information relevant
+to deciding whether the remaining input can lead to
+acceptance.
+
+3. MATHEMATICAL DEFINITION
+--------------------------
+
+A DFA is a mathematical structure:
+
+    M = (Q, Sigma, delta, q0, F)
+
+where:
+
+    Q       = finite, nonempty set of states
+    Sigma   = finite input alphabet
+    delta   = transition function
+    q0      = initial state
+    F       = set of accepting states
+
+subject to:
+
+    q0 belongs to Q
+
+    F is a subset of Q
+
+    delta : Q x Sigma -> Q
+
+The transition function must be total.
+
+That means:
+
+    For every q in Q and every a in Sigma,
+    delta(q,a) is defined and belongs to Q.
+
+4. WHY IS THE STATE SET FINITE?
+-------------------------------
+
+A DFA has finite memory.
+
+It cannot retain an arbitrarily large counter or an
+unbounded stack.
+
+For example, it can remember:
+
+    - Whether the number of a symbols is even.
+    - Whether a particular pattern has appeared.
+    - The remainder of a number modulo k.
+    - The last few relevant input symbols.
+
+It cannot generally remember an arbitrary unbounded
+quantity such as the exact number of a symbols.
+
+5. DETERMINISM
+--------------
+
+For a state q and input symbol a, exactly one transition
+is permitted.
+
+For example:
+
+    delta(q0,a) = q1
+
+There cannot be two different next states for the same
+pair (q0,a).
+
+A DFA has no nondeterministic choice.
+
+6. FINITE MEMORY INTERPRETATION
+-------------------------------
+
+Suppose a DFA recognizes:
+
+    L = {w in {0,1}* : w contains an even number of 1s}
+
+It only needs to remember the parity of the number of 1s.
+
+Possible memory states:
+
+    qE = even number of 1s encountered
+    qO = odd number of 1s encountered
+
+It does not need to remember the actual number of 1s.
+
+This illustrates the central principle of finite automata:
+
+    Retain only the information needed for future decisions.
+
+7. DFA AS A RECOGNIZER
+----------------------
+
+A DFA computes a Boolean decision:
+
+    ACCEPT or REJECT
+
+For an input w:
+
+    M(w) = 1, if M accepts w
+    M(w) = 0, otherwise
+
+The language recognized by M is:
+
+    L(M) = {w in Sigma* : M accepts w}
+
+8. DFA AS A GRAPH
+-----------------
+
+A DFA can also be represented by a directed, labeled graph.
+
+    - Vertices represent states.
+    - Directed edges represent transitions.
+    - Edge labels represent input symbols.
+    - An incoming arrow identifies the initial state.
+    - Double circles represent accepting states.
+
+For example:
+
+    q0 --a--> q1
+    q1 --a--> q0
+
+This represents alternation between two states on input a.
+
+9. DFA AND REGULAR LANGUAGES
+----------------------------
+
+A language is regular if and only if some DFA recognizes it.
+
+Thus:
+
+    L is regular
+        iff
+    There exists a DFA M such that L = L(M).
+
+This equivalence is fundamental to automata theory.
+
+10. IMPORTANT LIMITATION
+------------------------
+
+A DFA cannot recognize every formal language.
+
+For example:
+
+    L = {a^n b^n : n >= 0}
+
+is not regular.
+
+The reason is that recognizing this language requires
+remembering an unbounded relationship between the number
+of a symbols and b symbols.
+
+The proof of nonregularity will be developed in Chapter 12.
+
+
+========================================================================
+7.2 FIVE-TUPLE REPRESENTATION
+========================================================================
+
+1. FORMAL REPRESENTATION
+------------------------
+
+A DFA is represented using the five-tuple:
+
+    M = (Q, Sigma, delta, q0, F)
+
+Each component has a precise mathematical role.
+
+2. COMPONENT 1: STATE SET Q
+---------------------------
+
+Q is a finite, nonempty set of states.
+
+Example:
+
+    Q = {q0,q1,q2}
+
+Each state represents a possible configuration of the
+automaton after processing some input prefix.
+
+The state names are arbitrary labels.
+
+For example:
+
+    {q0,q1,q2}
+
+and:
+
+    {A,B,C}
+
+can represent the same abstract state structure.
+
+3. COMPONENT 2: INPUT ALPHABET Sigma
+------------------------------------
+
+Sigma is a finite set of input symbols.
+
+Example:
+
+    Sigma = {0,1}
+
+All input strings belong to:
+
+    Sigma*
+
+where Sigma* is the set of all finite strings over Sigma,
+including epsilon.
+
+4. COMPONENT 3: TRANSITION FUNCTION delta
+------------------------------------------
+
+The transition function is:
+
+    delta : Q x Sigma -> Q
+
+It specifies the unique next state.
+
+Example:
+
+    delta(q0,0) = q1
+    delta(q0,1) = q2
+
+A transition table can represent the function.
+
+Example:
+
+    State       0       1
+    -----------------------
+    q0          q1      q2
+    q1          q0      q1
+    q2          q2      q0
+
+5. COMPONENT 4: INITIAL STATE q0
+--------------------------------
+
+The initial state is the state in which computation begins.
+
+Mathematically:
+
+    q0 belongs to Q
+
+Every computation begins in q0 before any input symbol
+is processed.
+
+6. COMPONENT 5: ACCEPTING SET F
+-------------------------------
+
+F is a subset of Q.
+
+A string is accepted if the state reached after processing
+the complete string belongs to F.
+
+Example:
+
+    F = {q0,q2}
+
+means q0 and q2 are accepting states.
+
+7. COMPLETE EXAMPLE
+-------------------
+
+Construct a DFA that accepts binary strings containing
+an even number of 1s.
+
+Define:
+
+    M = (Q,Sigma,delta,q0,F)
+
+where:
+
+    Q = {qE,qO}
+
+    Sigma = {0,1}
+
+    q0 = qE
+
+    F = {qE}
+
+Transition table:
+
+    State       0       1
+    -----------------------
+    qE          qE      qO
+    qO          qO      qE
+
+Interpretation:
+
+    qE:
+        An even number of 1s has been read.
+
+    qO:
+        An odd number of 1s has been read.
+
+Input 0 does not change parity.
+
+Input 1 changes parity.
+
+8. ACCEPTANCE EXAMPLES
+----------------------
+
+Input:
+
+    epsilon
+
+No symbol is processed.
+
+Final state:
+
+    qE
+
+Accepted.
+
+Input:
+
+    1
+
+qE -> qO
+
+Rejected.
+
+Input:
+
+    11
+
+qE -> qO -> qE
+
+Accepted.
+
+Input:
+
+    10101
+
+The input contains three 1s.
+
+Final state:
+
+    qO
+
+Rejected.
+
+9. FIVE-TUPLE CONSISTENCY
+-------------------------
+
+When constructing a DFA, verify:
+
+    Q is finite and nonempty.
+
+    Sigma is finite.
+
+    delta is defined for every pair in Q x Sigma.
+
+    q0 belongs to Q.
+
+    F is a subset of Q.
+
+A missing transition means the mathematical description
+is not yet a complete DFA.
+
+10. DFA AND DEAD STATES
+-----------------------
+
+A dead state, also called a trap state, is a state from
+which acceptance can never be reached.
+
+A common construction is:
+
+    delta(qD,a) = qD
+
+for every input symbol a.
+
+A dead state is still an ordinary DFA state.
+
+It is often used to make a transition function total.
+
+
+========================================================================
+7.3 TRANSITION FUNCTIONS
+========================================================================
+
+1. BASIC TRANSITION FUNCTION
+----------------------------
+
+The transition function determines the next state after
+reading exactly one input symbol.
+
+    delta : Q x Sigma -> Q
+
+For:
+
+    q in Q
+    a in Sigma
+
+the value:
+
+    delta(q,a)
+
+is the state reached after reading a from q.
+
+2. TRANSITION TABLE
+-------------------
+
+Consider:
+
+    Q = {q0,q1,q2}
+    Sigma = {a,b}
+
+Transition table:
+
+    State       a       b
+    -----------------------
+    q0          q1      q0
+    q1          q2      q0
+    q2          q2      q1
+
+Examples:
+
+    delta(q0,a) = q1
+
+    delta(q1,b) = q0
+
+    delta(q2,a) = q2
+
+3. TRANSITION DIAGRAM
+---------------------
+
+The same function can be represented graphically.
+
+    q0 --a--> q1
+    q0 --b--> q0
+
+    q1 --a--> q2
+    q1 --b--> q0
+
+    q2 --a--> q2
+    q2 --b--> q1
+
+The table and diagram are two representations of the
+same transition system.
+
+4. TOTALITY
+-----------
+
+A DFA transition function must be total.
+
+For every:
+
+    (q,a) in Q x Sigma
+
+there must exist exactly one:
+
+    delta(q,a) in Q
+
+If a transition is missing, introduce a trap state
+or otherwise define the missing transition.
+
+Example:
+
+Incomplete table:
+
+    State       0       1
+    -----------------------
+    q0          q1      -
+    q1          q0      q1
+
+Introduce qD:
+
+    State       0       1
+    -----------------------
+    q0          q1      qD
+    q1          q0      q1
+    qD          qD      qD
+
+Now the transition function is total.
+
+5. FUNCTIONAL INTERPRETATION
+----------------------------
+
+For a fixed input symbol a, define:
+
+    delta_a : Q -> Q
+
+by:
+
+    delta_a(q) = delta(q,a)
+
+Thus each input symbol induces a function on the state set.
+
+A string induces a composition of such state transformations.
+
+This gives an algebraic interpretation of finite automata.
+
+6. STATE TRANSFORMATIONS
+------------------------
+
+Suppose:
+
+    Q = {q0,q1}
+
+and:
+
+    delta(q0,0) = q1
+    delta(q1,0) = q0
+
+Then input 0 induces a permutation of the states:
+
+    q0 -> q1
+    q1 -> q0
+
+Reading another 0 restores the original state.
+
+Therefore:
+
+    delta_0 composed with delta_0 = identity
+
+This is useful in the algebraic study of automata.
+
+7. DETERMINISTIC COMPUTATION
+----------------------------
+
+For every state and input symbol, there is exactly one
+computation path.
+
+Consequently, a fixed input string determines exactly
+one sequence of states.
+
+This property makes DFA execution straightforward.
+
+8. STATE TRANSITION COMPOSITION
+-------------------------------
+
+Suppose the machine reads x followed by y.
+
+The state reached after reading x and y can be computed
+by first processing x and then processing y.
+
+Using the extended transition function:
+
+    delta*(q,xy) = delta*(delta*(q,x),y)
+
+This law will be proved in Section 7.4.
+
+9. IMPORTANT OBSERVATION
+------------------------
+
+A DFA is not a collection of independent transition rules.
+
+It is a total function over the Cartesian product:
+
+    Q x Sigma
+
+This functional viewpoint is important for proofs,
+implementations, and product constructions.
+
+
+========================================================================
+7.4 EXTENDED TRANSITION FUNCTIONS
+========================================================================
+
+1. MOTIVATION
+-------------
+
+The ordinary transition function processes one symbol:
+
+    delta(q,a)
+
+However, a language recognizer must process complete strings.
+
+We therefore extend delta to operate on arbitrary strings.
+
+2. FORMAL DEFINITION
+--------------------
+
+The extended transition function is:
+
+    delta* : Q x Sigma* -> Q
+
+It is defined recursively.
+
+BASE CASE:
+
+    delta*(q,epsilon) = q
+
+Reading the empty string does not change the state.
+
+RECURSIVE CASE:
+
+    delta*(q,wa) = delta(delta*(q,w),a)
+
+where:
+
+    w belongs to Sigma*
+    a belongs to Sigma
+
+This means:
+
+    First process w.
+    Then process the final symbol a.
+
+3. WHY IS RECURSION NECESSARY?
+------------------------------
+
+A string can have arbitrary finite length.
+
+The transition function is defined only for one symbol.
+
+The extended function defines the behavior on strings
+of every finite length using recursion.
+
+4. EXAMPLE
+----------
+
+Consider:
+
+    Q = {q0,q1}
+
+    Sigma = {0,1}
+
+Transition table:
+
+    State       0       1
+    -----------------------
+    q0          q1      q0
+    q1          q0      q1
+
+Compute:
+
+    delta*(q0,010)
+
+Step 1:
+
+    delta(q0,0) = q1
+
+Step 2:
+
+    delta(q1,1) = q1
+
+Step 3:
+
+    delta(q1,0) = q0
+
+Therefore:
+
+    delta*(q0,010) = q0
+
+5. EXTENDED TRANSITION COMPOSITION THEOREM
+------------------------------------------
+
+For every:
+
+    q in Q
+    x,y in Sigma*
+
+the following holds:
+
+    delta*(q,xy) = delta*(delta*(q,x),y)
+
+This is one of the most important DFA identities.
+
+6. PROOF BY INDUCTION ON LENGTH OF y
+------------------------------------
+
+We prove:
+
+    delta*(q,xy) = delta*(delta*(q,x),y)
+
+BASE CASE:
+
+Let:
+
+    y = epsilon
+
+Then:
+
+    delta*(q,x epsilon)
+    = delta*(q,x)
+
+Also:
+
+    delta*(delta*(q,x),epsilon)
+    = delta*(q,x)
+
+Therefore the property holds.
+
+INDUCTIVE HYPOTHESIS:
+
+Assume the property holds for a string y.
+
+That is:
+
+    delta*(q,xy)
+    = delta*(delta*(q,x),y)
+
+INDUCTIVE STEP:
+
+Consider y a, where a is one symbol.
+
+By recursive definition:
+
+    delta*(q,xya)
+    = delta(delta*(q,xy),a)
+
+Using the inductive hypothesis:
+
+    = delta(delta*(delta*(q,x),y),a)
+
+Again by recursive definition:
+
+    = delta*(delta*(q,x),ya)
+
+Therefore:
+
+    delta*(q,xy)
+    = delta*(delta*(q,x),y)
+
+for every y in Sigma*.
+
+Hence proved.
+
+7. EXTENDED TRANSITION TABLE
+----------------------------
+
+For small examples, we can compute the result of every
+short string from each state.
+
+Suppose:
+
+    Q = {q0,q1}
+    Sigma = {0,1}
+
+    delta(q0,0)=q1
+    delta(q0,1)=q0
+    delta(q1,0)=q0
+    delta(q1,1)=q1
+
+Then:
+
+    String     From q0     From q1
+    --------------------------------
+    epsilon       q0          q1
+    0             q1          q0
+    1             q0          q1
+    00            q0          q1
+    01            q1          q0
+    10            q1          q0
+    11            q0          q1
+
+8. STATE SEQUENCE
+-----------------
+
+For input:
+
+    w = a1 a2 ... an
+
+the computation sequence is:
+
+    q0
+    q1 = delta(q0,a1)
+    q2 = delta(q1,a2)
+    ...
+    qn = delta(qn-1,an)
+
+The final state is:
+
+    delta*(q0,w) = qn
+
+9. EMPTY STRING PROPERTY
+------------------------
+
+For every state q:
+
+    delta*(q,epsilon) = q
+
+This is true whether or not q is accepting.
+
+The empty string is accepted only when the initial state
+belongs to F.
+
+10. ASSOCIATIVE STRING PROCESSING
+---------------------------------
+
+The composition law allows a string to be processed
+in segments.
+
+For example:
+
+    delta*(q,abcde)
+
+can be calculated as:
+
+    delta*(delta*(q,ab),cde)
+
+or:
+
+    delta*(delta*(q,abc),de)
+
+This is useful in parallelized reasoning, proofs, and
+automata composition.
+
+
+========================================================================
+7.5 LANGUAGE ACCEPTANCE
+========================================================================
+
+1. ACCEPTANCE DEFINITION
+------------------------
+
+A DFA:
+
+    M = (Q,Sigma,delta,q0,F)
+
+accepts a string w if the final state after processing
+the entire string belongs to F.
+
+FORMALLY:
+
+    w is accepted by M
+
+    iff
+
+    delta*(q0,w) belongs to F
+
+2. LANGUAGE RECOGNIZED
+----------------------
+
+The language recognized by M is:
+
+    L(M) = {w in Sigma* :
+            delta*(q0,w) belongs to F}
+
+This is the formal definition of DFA language acceptance.
+
+3. ACCEPTING COMPUTATION
+------------------------
+
+A computation is accepting if its final state is accepting.
+
+Intermediate states need not be accepting.
+
+Example:
+
+    q0 -> q1 -> q2 -> q3
+
+If:
+
+    F = {q3}
+
+then the input is accepted if it finishes at q3.
+
+4. REJECTING COMPUTATION
+------------------------
+
+A computation is rejecting if the final state does not
+belong to F.
+
+A computation can visit an accepting state during
+processing and still reject if it ends in a nonaccepting
+state.
+
+5. EXAMPLE: EVEN NUMBER OF 1s
+-----------------------------
+
+DFA:
+
+    Q = {qE,qO}
+    Sigma = {0,1}
+    q0 = qE
+    F = {qE}
+
+Transitions:
+
+    qE --0--> qE
+    qE --1--> qO
+
+    qO --0--> qO
+    qO --1--> qE
+
+Input:
+
+    1101
+
+Computation:
+
+    qE -> qO -> qE -> qE -> qO
+
+Final state:
+
+    qO
+
+Therefore rejected.
+
+Input:
+
+    1100
+
+Computation:
+
+    qE -> qO -> qE -> qE -> qE
+
+Final state:
+
+    qE
+
+Therefore accepted.
+
+6. EMPTY STRING ACCEPTANCE
+--------------------------
+
+For any DFA:
+
+    delta*(q0,epsilon) = q0
+
+Therefore:
+
+    epsilon belongs to L(M)
+
+iff:
+
+    q0 belongs to F
+
+7. LANGUAGE COMPLEMENT
+----------------------
+
+If:
+
+    M = (Q,Sigma,delta,q0,F)
+
+is a complete DFA, construct:
+
+    M' = (Q,Sigma,delta,q0,Q-F)
+
+Then:
+
+    L(M') = Sigma* - L(M)
+
+Proof:
+
+For every input w, the original and modified machines
+reach the same final state.
+
+The original accepts exactly when that state belongs to F.
+
+The modified machine accepts exactly when that state
+belongs to Q-F.
+
+Therefore one accepts precisely when the other rejects.
+
+8. REACHABLE STATES
+-------------------
+
+A state q is reachable if there exists some input w such that:
+
+    delta*(q0,w) = q
+
+Unreachable states do not participate in any computation
+starting from q0.
+
+They can be removed without changing the recognized language.
+
+9. ACCESSIBLE AUTOMATON
+-----------------------
+
+A DFA is accessible if every state is reachable from
+its initial state.
+
+Accessibility is important in automata analysis and
+minimization.
+
+10. ACCEPTANCE AS A DECISION PROBLEM
+------------------------------------
+
+DFA membership problem:
+
+Input:
+    A DFA M and a string w.
+
+Question:
+    Does M accept w?
+
+Algorithm:
+
+    1. Set current state = q0.
+    2. Read each symbol of w.
+    3. Update current state using delta.
+    4. After the input ends, test whether current state
+       belongs to F.
+
+Time complexity:
+
+    O(|w|)
+
+assuming constant-time transition lookup.
+
+Space complexity:
+
+    O(1) working state memory, excluding input storage.
+
+
+========================================================================
+7.6 DFA CONSTRUCTION TECHNIQUES
+========================================================================
+
+1. INTRODUCTION
+---------------
+
+DFA construction is the process of designing a finite-state
+machine that recognizes a specified language.
+
+A good construction starts by identifying the finite
+information that must be remembered.
+
+2. GENERAL DESIGN METHOD
+------------------------
+
+STEP 1:
+    Understand the language specification.
+
+STEP 2:
+    Identify what information about the processed prefix
+    is relevant to future acceptance.
+
+STEP 3:
+    Represent each distinct relevant condition as a state.
+
+STEP 4:
+    Determine how each input symbol changes the condition.
+
+STEP 5:
+    Identify accepting conditions.
+
+STEP 6:
+    Ensure that every state has a transition for every
+    input symbol.
+
+STEP 7:
+    Test the machine using accepted and rejected strings.
+
+STEP 8:
+    Check whether unnecessary states can be removed.
+
+3. CONSTRUCTION USING PARITY
+----------------------------
+
+Problem:
+
+    L = {w in {0,1}* :
+         w contains an even number of 1s}
+
+Relevant information:
+
+    Parity of the number of 1s.
+
+States:
+
+    qE = even
+    qO = odd
+
+Transitions:
+
+    On 0:
+        parity remains unchanged.
+
+    On 1:
+        parity changes.
+
+Initial state:
+
+    qE
+
+Accepting state:
+
+    qE
+
+4. CONSTRUCTION USING RECENT HISTORY
+------------------------------------
+
+Problem:
+
+    L = {w in {0,1}* :
+         w ends with 01}
+
+The machine must remember enough information about
+the most recent symbols to determine whether the final
+two symbols are 01.
+
+States:
+
+    q0:
+        No relevant suffix matched.
+
+    q1:
+        The current suffix is 0.
+
+    q2:
+        The current suffix is 01.
+
+Initial state:
+
+    q0
+
+Accepting state:
+
+    q2
+
+Transition table:
+
+    State       0       1
+    -----------------------
+    q0          q1      q0
+    q1          q1      q2
+    q2          q1      q0
+
+Explanation:
+
+From q0:
+    Reading 0 creates a possible beginning of pattern 01.
+    Reading 1 leaves no useful suffix.
+
+From q1:
+    Reading 0 keeps a suffix 0.
+    Reading 1 completes 01.
+
+From q2:
+    Reading 0 leaves a suffix 0.
+    Reading 1 leaves no useful suffix.
+
+5. CONSTRUCTION USING PREFIX INFORMATION
+-----------------------------------------
+
+For pattern recognition, states often represent the
+longest suffix of the processed input that is also a
+prefix of the target pattern.
+
+This principle is related to finite-pattern matching
+algorithms.
+
+For more complex patterns, the state construction must
+track overlapping prefixes correctly.
+
+6. CONSTRUCTION USING MODULAR ARITHMETIC
+----------------------------------------
+
+Problem:
+
+    L = {w in {0,1}* :
+         the number of 1s is divisible by 3}
+
+Relevant information:
+
+    Number of 1s modulo 3.
+
+States:
+
+    q0 = remainder 0
+    q1 = remainder 1
+    q2 = remainder 2
+
+On input 0:
+    Remainder does not change.
+
+On input 1:
+    Remainder increases by 1 modulo 3.
+
+Initial state:
+
+    q0
+
+Accepting state:
+
+    q0
+
+7. CONSTRUCTION USING COMBINED CONDITIONS
+-----------------------------------------
+
+Suppose a language requires:
+
+    - An even number of 0s.
+    - An odd number of 1s.
+
+One can construct a product-state machine.
+
+State information:
+
+    (parity of 0s, parity of 1s)
+
+There are at most:
+
+    2 x 2 = 4 states.
+
+The accepting condition is:
+
+    (even, odd)
+
+This illustrates systematic DFA construction through
+finite combinations of properties.
+
+8. CONSTRUCTION USING DEAD STATES
+---------------------------------
+
+Suppose:
+
+    L = strings over {a,b} that never contain bb.
+
+A machine must remember whether the previous symbol was b.
+
+States:
+
+    q0:
+        Previous symbol is not b, or input is empty.
+
+    q1:
+        Previous symbol is b.
+
+    qD:
+        Forbidden pattern bb has occurred.
+
+Transitions:
+
+    State       a       b
+    -----------------------
+    q0          q0      q1
+    q1          q0      qD
+    qD          qD      qD
+
+Accepting states:
+
+    {q0,q1}
+
+The dead state ensures that once bb occurs, the string
+cannot become valid again.
+
+9. CONSTRUCTION BY STATE INVARIANTS
+-----------------------------------
+
+A state invariant describes what must be true whenever
+the automaton is in a particular state.
+
+For example:
+
+    q0:
+        The number of 1s read so far is congruent to 0 mod 3.
+
+    q1:
+        The number of 1s read so far is congruent to 1 mod 3.
+
+    q2:
+        The number of 1s read so far is congruent to 2 mod 3.
+
+A correct transition design must preserve these invariants.
+
+This gives a systematic method for proving correctness.
+
+10. CONSTRUCTION CORRECTNESS PROOF
+----------------------------------
+
+To prove a constructed DFA is correct, establish an invariant.
+
+Example:
+
+    q_i represents the number of 1s read modulo 3 equal to i.
+
+Proof by induction on input length:
+
+BASE CASE:
+
+    Before reading input, the number of 1s is zero.
+
+    The machine starts in q0.
+
+    0 mod 3 = 0.
+
+INDUCTIVE STEP:
+
+Assume the machine is in q_i after reading prefix w.
+
+If the next symbol is 0:
+    The number of 1s does not change.
+    The machine remains in q_i.
+
+If the next symbol is 1:
+    The number of 1s increases by one.
+    The machine moves to q_(i+1 mod 3).
+
+Thus the invariant remains true.
+
+Therefore, the machine accepts exactly when the count
+of 1s is divisible by 3.
+
+
+========================================================================
+7.7 COUNTING AUTOMATA
+========================================================================
+
+1. INTRODUCTION
+---------------
+
+Counting automata recognize languages based on the number
+of occurrences of particular symbols or patterns.
+
+Because a DFA has finite memory, it can count exactly
+only within a finite range or modulo a fixed integer.
+
+2. PARITY COUNTING
+------------------
+
+Language:
+
+    L = {w in {a}* : number of a symbols is even}
+
+States:
+
+    qE = even count
+    qO = odd count
+
+Transition:
+
+    delta(qE,a) = qO
+    delta(qO,a) = qE
+
+Initial state:
+
+    qE
+
+Accepting set:
+
+    {qE}
+
+3. COUNTING MODULO k
+--------------------
+
+For a fixed integer k >= 1, define:
+
+    L_k = {w in Sigma* :
+           number of a symbols in w is congruent to 0 mod k}
+
+Construct states:
+
+    Q = {q0,q1,...,q_(k-1)}
+
+State qi represents:
+
+    Number of a symbols read so far is congruent to i mod k.
+
+For alphabet:
+
+    Sigma = {a,b}
+
+define:
+
+    delta(qi,a) = q_(i+1 mod k)
+
+    delta(qi,b) = qi
+
+Initial state:
+
+    q0
+
+Accepting state:
+
+    q0
+
+This DFA has k states.
+
+4. EXAMPLE: COUNTING MODULO 4
+----------------------------
+
+Language:
+
+    L = {w in {a,b}* :
+         number of a symbols is divisible by 4}
+
+States:
+
+    q0,q1,q2,q3
+
+Transitions:
+
+    On a:
+        q0 -> q1
+        q1 -> q2
+        q2 -> q3
+        q3 -> q0
+
+    On b:
+        Every state loops to itself.
+
+Accepting state:
+
+    q0
+
+Example input:
+
+    aababa
+
+Number of a symbols = 3.
+
+Final state:
+
+    q3
+
+Rejected.
+
+Example input:
+
+    aababa a
+
+Number of a symbols = 4.
+
+Final state:
+
+    q0
+
+Accepted.
+
+5. EXACT COUNTING UP TO A FIXED THRESHOLD
+-----------------------------------------
+
+Suppose the language requires exactly two occurrences
+of symbol a.
+
+The DFA needs states:
+
+    q0 = zero a symbols encountered
+    q1 = one a symbol encountered
+    q2 = two a symbols encountered
+    qD = more than two a symbols encountered
+
+On a:
+
+    q0 -> q1
+    q1 -> q2
+    q2 -> qD
+    qD -> qD
+
+On b:
+
+    Every state loops to itself.
+
+Initial state:
+
+    q0
+
+Accepting state:
+
+    q2
+
+6. AT LEAST k OCCURRENCES
+-------------------------
+
+For at least k occurrences of a, use:
+
+    q0, q1, ..., q_(k-1), qk
+
+where:
+
+    qi = exactly i occurrences for i < k
+
+    qk = at least k occurrences
+
+On a:
+
+    qi -> q_(i+1), for i < k
+
+    qk -> qk
+
+On other symbols:
+
+    Remain in the same state.
+
+Accepting state:
+
+    qk
+
+7. COUNTING TWO SYMBOLS SIMULTANEOUSLY
+--------------------------------------
+
+Suppose:
+
+    Number of a symbols is even.
+    Number of b symbols is odd.
+
+The state records two parity values:
+
+    (E,E)
+    (E,O)
+    (O,E)
+    (O,O)
+
+There are four states.
+
+Transitions:
+
+    On a:
+        Toggle the first component.
+
+    On b:
+        Toggle the second component.
+
+Initial state:
+
+    (E,E)
+
+Accepting state:
+
+    (E,O)
+
+8. PRODUCT-STATE COUNTING
+-------------------------
+
+If one condition requires modulo m and another requires
+modulo n, a direct product construction uses at most:
+
+    m x n
+
+states.
+
+The actual number of reachable or necessary states may
+be smaller.
+
+For example, counting a modulo 2 and b modulo 3 requires
+at most six states.
+
+9. WHY UNBOUNDED EXACT COUNTING IS IMPOSSIBLE
+--------------------------------------------
+
+Consider:
+
+    L = {a^n : n >= 0 and n is even}
+
+This language is regular because only parity matters.
+
+But:
+
+    L = {a^n b^n : n >= 0}
+
+is not regular.
+
+A finite automaton cannot store an unbounded exact count
+of a symbols and later compare it with the number of b
+symbols.
+
+The distinction is between:
+
+    Finite-state counting:
+        Exact up to a fixed bound or modulo k.
+
+    Unbounded counting:
+        Requires potentially unbounded memory.
+
+10. STATE COMPLEXITY OBSERVATION
+--------------------------------
+
+The language:
+
+    L = {w in {a,b}* :
+         number of a symbols is 0 mod k}
+
+has a natural k-state DFA.
+
+The states correspond to distinct residues.
+
+In fact, these residue states are pairwise distinguishable,
+so no DFA with fewer than k states can recognize this language.
+
+A formal distinguishability proof appears in Section 7.11.
+
+
+========================================================================
+7.8 PATTERN RECOGNITION
+========================================================================
+
+1. INTRODUCTION
+---------------
+
+Pattern-recognition automata recognize strings containing,
+ending with, beginning with, or avoiding specified patterns.
+
+The state represents relevant information about the
+pattern-matching progress.
+
+2. LANGUAGE CONTAINING A PATTERN
+--------------------------------
+
+Problem:
+
+    L = {w in {0,1}* :
+         w contains substring 101}
+
+States:
+
+    q0:
+        No useful prefix of 101 matched.
+
+    q1:
+        The suffix 1 has been matched.
+
+    q2:
+        The suffix 10 has been matched.
+
+    q3:
+        Pattern 101 has occurred.
+
+Initial state:
+
+    q0
+
+Accepting state:
+
+    q3
+
+Transition table:
+
+    State       0       1
+    -----------------------
+    q0          q0      q1
+    q1          q2      q1
+    q2          q0      q3
+    q3          q3      q3
+
+Explanation:
+
+From q0:
+    Reading 1 begins the pattern.
+
+From q1:
+    Reading 0 completes prefix 10.
+    Reading 1 retains a useful suffix 1.
+
+From q2:
+    Reading 1 completes 101.
+    Reading 0 leaves no useful nonempty prefix.
+
+From q3:
+    Once the pattern has appeared, acceptance is permanent.
+
+3. TESTING THE PATTERN DFA
+--------------------------
+
+Input:
+
+    11010
+
+The pattern 101 occurs.
+
+The machine eventually reaches q3.
+
+Accepted.
+
+Input:
+
+    10000
+
+The pattern 101 does not occur.
+
+The machine finishes outside q3.
+
+Rejected.
+
+4. LANGUAGE ENDING WITH A PATTERN
+---------------------------------
+
+Problem:
+
+    L = {w in {0,1}* :
+         w ends with 101}
+
+Unlike substring containment, the machine must not
+remain accepting after arbitrary additional input.
+
+A suitable transition table is:
+
+    State       0       1
+    -----------------------
+    q0          q0      q1
+    q1          q2      q1
+    q2          q0      q3
+    q3          q2      q1
+
+Initial state:
+
+    q0
+
+Accepting state:
+
+    q3
+
+The states represent the longest suffix of the processed
+string that is also a prefix of 101.
+
+After q3, another input symbol may destroy the final
+suffix 101, so q3 is not an absorbing state.
+
+5. LANGUAGE STARTING WITH A PATTERN
+-----------------------------------
+
+Problem:
+
+    L = {w in {0,1}* :
+         w begins with 101}
+
+States:
+
+    q0:
+        No input read.
+
+    q1:
+        First symbol 1 matched.
+
+    q2:
+        Prefix 10 matched.
+
+    q3:
+        Prefix 101 matched successfully.
+
+    qD:
+        The required prefix has failed.
+
+Transitions:
+
+    State       0       1
+    -----------------------
+    q0          qD      q1
+    q1          q2      qD
+    q2          qD      q3
+    q3          q3      q3
+    qD          qD      qD
+
+Initial state:
+
+    q0
+
+Accepting state:
+
+    q3
+
+6. LANGUAGE AVOIDING A PATTERN
+------------------------------
+
+Problem:
+
+    L = {w in {a,b}* :
+         w does not contain bb}
+
+States:
+
+    q0:
+        No immediately preceding b.
+
+    q1:
+        Previous symbol was b.
+
+    qD:
+        Forbidden pattern bb has occurred.
+
+Transitions:
+
+    State       a       b
+    -----------------------
+    q0          q0      q1
+    q1          q0      qD
+    qD          qD      qD
+
+Accepting states:
+
+    {q0,q1}
+
+7. OVERLAPPING PATTERNS
+-----------------------
+
+Pattern matching becomes more subtle when patterns
+overlap with themselves.
+
+For example:
+
+    Pattern = 101
+
+A string may contain several occurrences with overlap
+or partial matches.
+
+A correct DFA must preserve the longest relevant suffix
+that is also a prefix of the pattern.
+
+This is closely related to prefix-function techniques
+used in string-matching algorithms.
+
+8. MULTIPLE PATTERNS
+--------------------
+
+Suppose the language requires detecting either:
+
+    101
+
+or:
+
+    010
+
+One approach is:
+
+    1. Construct a DFA for each pattern.
+    2. Construct a product automaton.
+    3. Accept if either component recognizes its pattern.
+
+A direct product has at most:
+
+    |Q1| x |Q2|
+
+states before removing unreachable or unnecessary states.
+
+9. PATTERN RECOGNITION AND REGULAR EXPRESSIONS
+----------------------------------------------
+
+The language of strings containing substring 101 can
+be described by:
+
+    (0|1)*101(0|1)*
+
+The language of strings ending with 101 can be described by:
+
+    (0|1)*101
+
+The language of strings beginning with 101 can be described by:
+
+    101(0|1)*
+
+These expressions describe regular languages and can
+be converted into finite automata.
+
+10. GENERAL DESIGN PRINCIPLE
+----------------------------
+
+For a fixed finite pattern:
+
+    1. Identify all relevant partial matches.
+    2. Use states to represent the longest relevant suffix.
+    3. Update the matched prefix after each new symbol.
+    4. Define accepting states according to the required
+       pattern condition.
+    5. Test all possible transitions, especially overlaps.
+
+
+========================================================================
+7.9 DIVISIBILITY AUTOMATA
+========================================================================
+
+1. INTRODUCTION
+---------------
+
+A divisibility automaton recognizes representations of
+integers satisfying a divisibility condition.
+
+The central technique is to represent the current numeric
+value modulo a fixed integer.
+
+2. BINARY NUMBER INTERPRETATION
+-------------------------------
+
+A binary string:
+
+    b1 b2 ... bn
+
+represents:
+
+    N = b1*2^(n-1) + b2*2^(n-2) + ... + bn*2^0
+
+When a new binary digit b is appended to the right,
+the new value is:
+
+    N' = 2N + b
+
+This recurrence is the foundation of binary divisibility
+automata.
+
+3. DIVISIBILITY BY k
+-------------------
+
+To recognize binary representations of numbers divisible
+by k, construct states:
+
+    Q = {q0,q1,...,q_(k-1)}
+
+State qi represents:
+
+    Current binary value is congruent to i modulo k.
+
+Initial state:
+
+    q0
+
+For each state qi and input bit b:
+
+    delta(qi,b) = q_(2i+b mod k)
+
+Accepting state:
+
+    q0
+
+4. DERIVATION OF THE TRANSITION RULE
+------------------------------------
+
+Suppose the current binary value is N.
+
+Its remainder modulo k is:
+
+    r = N mod k
+
+After appending bit b:
+
+    N' = 2N + b
+
+Taking modulo k:
+
+    N' mod k = (2N+b) mod k
+
+Since:
+
+    N mod k = r
+
+we obtain:
+
+    N' mod k = (2r+b) mod k
+
+Therefore:
+
+    delta(qr,b) = q_(2r+b mod k)
+
+5. EXAMPLE: BINARY DIVISIBILITY BY 3
+------------------------------------
+
+Let:
+
+    k = 3
+
+States:
+
+    q0 = remainder 0
+    q1 = remainder 1
+    q2 = remainder 2
+
+Transition rule:
+
+    delta(qr,b) = q_(2r+b mod 3)
+
+Compute transitions.
+
+From q0:
+
+    On 0:
+        (2*0+0) mod 3 = 0
+
+    On 1:
+        (2*0+1) mod 3 = 1
+
+From q1:
+
+    On 0:
+        (2*1+0) mod 3 = 2
+
+    On 1:
+        (2*1+1) mod 3 = 0
+
+From q2:
+
+    On 0:
+        (2*2+0) mod 3 = 1
+
+    On 1:
+        (2*2+1) mod 3 = 2
+
+Transition table:
+
+    State       0       1
+    -----------------------
+    q0          q0      q1
+    q1          q2      q0
+    q2          q1      q2
+
+Initial state:
+
+    q0
+
+Accepting state:
+
+    q0
+
+6. EXAMPLE INPUT: 110
+---------------------
+
+Binary value:
+
+    110 = 6
+
+Since:
+
+    6 mod 3 = 0
+
+it should be accepted.
+
+DFA computation:
+
+    q0 --1--> q1
+    q1 --1--> q0
+    q0 --0--> q0
+
+Final state:
+
+    q0
+
+Accepted.
+
+7. EXAMPLE INPUT: 101
+---------------------
+
+Binary value:
+
+    101 = 5
+
+Since:
+
+    5 mod 3 = 2
+
+DFA computation:
+
+    q0 --1--> q1
+    q1 --0--> q2
+    q2 --1--> q2
+
+Final state:
+
+    q2
+
+Rejected.
+
+8. DIVISIBILITY BY 5
+--------------------
+
+Let:
+
+    k = 5
+
+States:
+
+    q0,q1,q2,q3,q4
+
+Transition rule:
+
+    delta(qr,b) = q_(2r+b mod 5)
+
+Transition table:
+
+    State       0       1
+    -----------------------
+    q0          q0      q1
+    q1          q2      q3
+    q2          q4      q0
+    q3          q1      q2
+    q4          q3      q4
+
+Initial state:
+
+    q0
+
+Accepting state:
+
+    q0
+
+9. LEADING ZEROS
+----------------
+
+The residue-based construction naturally permits leading
+zeros.
+
+For example:
+
+    00110
+
+has the same numeric value as:
+
+    110
+
+If the language is defined as all binary strings whose
+numeric value is divisible by k, leading zeros are valid.
+
+If the problem requires canonical binary representations,
+additional restrictions may be necessary.
+
+10. GENERAL BASE-b CONSTRUCTION
+-------------------------------
+
+For a base-b representation, appending digit d changes
+the current value N to:
+
+    N' = bN + d
+
+Therefore:
+
+    delta(qr,d) = q_(br+d mod k)
+
+where:
+
+    0 <= r < k
+    0 <= d < b
+
+This gives a finite automaton for divisibility by k in
+any fixed base.
+
+11. CORRECTNESS PROOF
+--------------------
+
+Claim:
+
+After reading a prefix representing integer N, the DFA
+is in state q_r exactly when:
+
+    N mod k = r
+
+BASE CASE:
+
+The empty prefix represents value zero.
+
+The DFA starts in q0.
+
+And:
+
+    0 mod k = 0
+
+INDUCTIVE STEP:
+
+Assume the invariant holds for a prefix representing N.
+
+The next digit is b.
+
+The new value is:
+
+    N' = b_base*N + d
+
+The transition sends q_r to:
+
+    q_(base*r+d mod k)
+
+By the modular recurrence, this is precisely the new
+remainder.
+
+Thus the invariant is preserved.
+
+Therefore the DFA accepts exactly those representations
+whose values are divisible by k.
+
+
+========================================================================
+7.10 PRODUCT AUTOMATA
+========================================================================
+
+1. INTRODUCTION
+---------------
+
+Product automata combine two DFAs into a single DFA.
+
+They are particularly useful for constructing automata
+for Boolean combinations of regular languages.
+
+Suppose:
+
+    M1 recognizes L1.
+
+    M2 recognizes L2.
+
+A product automaton can recognize:
+
+    L1 intersection L2
+
+    L1 union L2
+
+    L1 - L2
+
+    L1 symmetric_difference L2
+
+2. FORMAL DEFINITION
+--------------------
+
+Let:
+
+    M1 = (Q1,Sigma,delta1,q01,F1)
+
+    M2 = (Q2,Sigma,delta2,q02,F2)
+
+Assume both machines use the same alphabet Sigma.
+
+Their product automaton is:
+
+    M = (Q,Sigma,delta,q0,F)
+
+where:
+
+    Q = Q1 x Q2
+
+    q0 = (q01,q02)
+
+    delta((p,q),a) =
+        (delta1(p,a),delta2(q,a))
+
+The accepting set F depends on the desired operation.
+
+3. PRODUCT STATE INTERPRETATION
+-------------------------------
+
+A product state:
+
+    (p,q)
+
+records the simultaneous state of both component machines.
+
+After reading the same input prefix:
+
+    First component is in p.
+
+    Second component is in q.
+
+The product automaton therefore simulates both machines
+in parallel.
+
+4. INTERSECTION CONSTRUCTION
+----------------------------
+
+To recognize:
+
+    L1 intersection L2
+
+choose:
+
+    F = F1 x F2
+
+A product state is accepting only when both component
+states are accepting.
+
+5. PROOF OF INTERSECTION CORRECTNESS
+------------------------------------
+
+After reading w, the product machine reaches:
+
+    (delta1*(q01,w), delta2*(q02,w))
+
+This follows by induction on the length of w.
+
+The product state is accepting exactly when:
+
+    delta1*(q01,w) belongs to F1
+
+and:
+
+    delta2*(q02,w) belongs to F2
+
+Therefore:
+
+    w belongs to L(M)
+
+iff:
+
+    w belongs to L1 and w belongs to L2
+
+Hence:
+
+    L(M) = L1 intersection L2
+
+6. UNION CONSTRUCTION
+--------------------
+
+To recognize:
+
+    L1 union L2
+
+choose:
+
+    F = (F1 x Q2) union (Q1 x F2)
+
+A product state is accepting when at least one component
+state is accepting.
+
+Therefore:
+
+    L(M) = L1 union L2
+
+7. DIFFERENCE CONSTRUCTION
+--------------------------
+
+To recognize:
+
+    L1 - L2
+
+choose:
+
+    F = F1 x (Q2 - F2)
+
+The first component must accept and the second must reject.
+
+Therefore:
+
+    L(M) = L1 - L2
+
+8. SYMMETRIC DIFFERENCE
+-----------------------
+
+To recognize:
+
+    L1 symmetric_difference L2
+
+choose:
+
+    F = (F1 x (Q2-F2))
+        union
+        ((Q1-F1) x F2)
+
+Exactly one component must accept.
+
+9. WORKED EXAMPLE: INTERSECTION
+-------------------------------
+
+Let M1 recognize binary strings with an even number
+of 1s.
+
+M1:
+
+    Q1 = {E,O}
+
+    Initial state = E
+
+    F1 = {E}
+
+    On 0:
+        E -> E
+        O -> O
+
+    On 1:
+        E -> O
+        O -> E
+
+Let M2 recognize binary strings ending in 0.
+
+M2:
+
+    Q2 = {A,B}
+
+    A = start / does not currently end in 0
+    B = currently ends in 0
+
+    Initial state = A
+
+    F2 = {B}
+
+    On 0:
+        A -> B
+        B -> B
+
+    On 1:
+        A -> A
+        B -> A
+
+10. PRODUCT STATE SET
+---------------------
+
+The product states are:
+
+    (E,A)
+    (E,B)
+    (O,A)
+    (O,B)
+
+Initial state:
+
+    (E,A)
+
+Intersection accepting states:
+
+    F = {(E,B)}
+
+11. PRODUCT TRANSITION TABLE
+----------------------------
+
+    State       0          1
+    --------------------------------
+    (E,A)       (E,B)      (O,A)
+    (E,B)       (E,B)      (O,A)
+    (O,A)       (O,B)      (E,A)
+    (O,B)       (O,B)      (E,A)
+
+Accepting state:
+
+    (E,B)
+
+12. TESTING THE PRODUCT
+-----------------------
+
+Input:
+
+    110
+
+Number of 1s = 2, which is even.
+
+The string ends in 0.
+
+Both conditions hold.
+
+Product computation:
+
+    (E,A)
+    -> (O,A)
+    -> (E,A)
+    -> (E,B)
+
+Final state:
+
+    (E,B)
+
+Accepted.
+
+Input:
+
+    10
+
+Number of 1s = 1, which is odd.
+
+The string ends in 0.
+
+Only the second condition holds.
+
+Final product state:
+
+    (O,B)
+
+Rejected.
+
+13. PRODUCT STATE BOUND
+-----------------------
+
+If:
+
+    |Q1| = m
+
+and:
+
+    |Q2| = n
+
+then:
+
+    |Q1 x Q2| = mn
+
+Therefore the product automaton has at most mn states.
+
+Some product states may be unreachable.
+
+14. DIFFERENT ALPHABETS
+-----------------------
+
+The standard product construction assumes both automata
+use the same input alphabet.
+
+If the alphabets differ, first define a common alphabet
+or establish an appropriate encoding.
+
+15. GENERALIZATION TO MANY AUTOMATA
+----------------------------------
+
+For n automata:
+
+    M1,M2,...,Mn
+
+the product state space is:
+
+    Q1 x Q2 x ... x Qn
+
+The maximum number of states is:
+
+    |Q1|*|Q2|*...*|Qn|
+
+This allows construction of automata for multiple
+simultaneous regular-language conditions.
+
+
+========================================================================
+7.11 STATE DISTINGUISHABILITY
+========================================================================
+
+1. INTRODUCTION
+---------------
+
+State distinguishability is a fundamental concept used
+to determine whether two states represent different
+recognition behavior.
+
+Two states are distinguishable if some future input
+causes one state to accept and the other to reject.
+
+This concept is central to DFA minimization and the
+Myhill-Nerode theorem.
+
+2. FORMAL DEFINITION
+--------------------
+
+Let:
+
+    M = (Q,Sigma,delta,q0,F)
+
+Two states p and q are distinguishable if there exists
+some string:
+
+    w in Sigma*
+
+such that exactly one of:
+
+    delta*(p,w)
+    delta*(q,w)
+
+belongs to F.
+
+FORMALLY:
+
+    p and q are distinguishable
+
+    iff
+
+    exists w in Sigma* such that
+
+    [delta*(p,w) in F]
+       differs from
+    [delta*(q,w) in F]
+
+Such a string w is called a distinguishing suffix.
+
+3. INDISTINGUISHABLE STATES
+---------------------------
+
+Two states p and q are indistinguishable if every possible
+future string produces the same acceptance result.
+
+FORMALLY:
+
+    For every w in Sigma*:
+
+    delta*(p,w) belongs to F
+
+    iff
+
+    delta*(q,w) belongs to F
+
+4. EXAMPLE
+----------
+
+Consider:
+
+    Q = {q0,q1,q2}
+
+    Sigma = {a}
+
+    Transitions:
+
+        q0 --a--> q1
+        q1 --a--> q2
+        q2 --a--> q2
+
+    F = {q2}
+
+Compare q0 and q1.
+
+Choose distinguishing suffix:
+
+    w = a
+
+From q0:
+
+    delta*(q0,a) = q1
+
+q1 is nonaccepting.
+
+From q1:
+
+    delta*(q1,a) = q2
+
+q2 is accepting.
+
+Therefore q0 and q1 are distinguishable.
+
+5. EMPTY STRING AS A DISTINGUISHING SUFFIX
+------------------------------------------
+
+If one state is accepting and the other is not, then:
+
+    w = epsilon
+
+distinguishes them.
+
+For example:
+
+    p belongs to F
+
+    q does not belong to F
+
+Then:
+
+    delta*(p,epsilon) = p
+
+    delta*(q,epsilon) = q
+
+One accepts epsilon and the other rejects it.
+
+6. RIGHT-LANGUAGE OF A STATE
+----------------------------
+
+For each state q, define its right-language:
+
+    L_q = {w in Sigma* :
+           delta*(q,w) belongs to F}
+
+This is the set of all suffixes that lead from q to
+an accepting state.
+
+Two states are indistinguishable exactly when:
+
+    L_p = L_q
+
+They are distinguishable exactly when:
+
+    L_p differs from L_q
+
+This gives a useful semantic interpretation.
+
+7. DISTINGUISHABILITY IS AN EQUIVALENCE COMPLEMENT
+--------------------------------------------------
+
+Define the relation:
+
+    p ~ q
+
+iff p and q are indistinguishable.
+
+This relation is:
+
+    Reflexive
+    Symmetric
+    Transitive
+
+Therefore it is an equivalence relation.
+
+Its equivalence classes group states having identical
+future acceptance behavior.
+
+8. DISTINGUISHABILITY AND TRANSITIONS
+-------------------------------------
+
+If p and q are indistinguishable, then for every input
+symbol a:
+
+    delta(p,a) ~ delta(q,a)
+
+Proof:
+
+Assume p and q are indistinguishable.
+
+For any suffix w:
+
+    delta*(p,aw)
+    = delta*(delta(p,a),w)
+
+and:
+
+    delta*(q,aw)
+    = delta*(delta(q,a),w)
+
+Since p and q are indistinguishable, the two computations
+have identical acceptance outcomes for every string aw.
+
+Therefore delta(p,a) and delta(q,a) are indistinguishable.
+
+9. PAIRWISE DISTINGUISHABILITY
+------------------------------
+
+A DFA is pairwise distinguishable if every pair of
+distinct states is distinguishable.
+
+If all states are reachable and pairwise distinguishable,
+the DFA is minimal.
+
+A complete proof of the minimal-DFA theorem belongs
+to Chapter 11.
+
+10. DISTINGUISHABILITY TABLE
+----------------------------
+
+The table-filling method can identify distinguishable
+state pairs.
+
+Initial marking:
+
+    Mark every pair where one state is accepting and
+    the other is nonaccepting.
+
+Recursive marking:
+
+    Mark (p,q) if there exists a symbol a such that
+    (delta(p,a),delta(q,a)) is already marked.
+
+Repeat until no more pairs can be marked.
+
+Unmarked pairs are indistinguishable.
+
+11. WORKED EXAMPLE
+------------------
+
+Consider:
+
+    Q = {A,B,C}
+
+    Sigma = {0,1}
+
+    F = {C}
+
+Transition table:
+
+    State       0       1
+    -----------------------
+    A           A       B
+    B           A       C
+    C           C       C
+
+Initial markings:
+
+    (A,C) is distinguishable because C is accepting
+    and A is nonaccepting.
+
+    (B,C) is distinguishable because C is accepting
+    and B is nonaccepting.
+
+Now examine (A,B).
+
+On input 1:
+
+    delta(A,1) = B
+
+    delta(B,1) = C
+
+The pair (B,C) is already distinguishable.
+
+Therefore (A,B) is distinguishable by suffix:
+
+    1
+
+All three states are pairwise distinguishable.
+
+12. DISTINGUISHING SUFFIXES
+---------------------------
+
+A distinguishing suffix is a witness.
+
+It provides explicit evidence that two states have
+different future behavior.
+
+For example:
+
+    p and q differ on suffix 101
+
+means:
+
+    delta*(p,101) is accepting
+
+and:
+
+    delta*(q,101) is nonaccepting
+
+13. CONNECTION TO MYHILL-NERODE
+-------------------------------
+
+For a language L, define the Nerode equivalence relation:
+
+    x equivalent_L y
+
+iff for every z in Sigma*:
+
+    xz belongs to L
+
+    iff
+
+    yz belongs to L
+
+Two prefixes are equivalent if no possible continuation
+can distinguish them with respect to membership in L.
+
+The equivalence classes correspond to the states of
+the minimal DFA for a regular language.
+
+This theorem is studied in greater depth in Chapter 11.
+
+14. IMPORTANCE
+--------------
+
+State distinguishability is used in:
+
+    - DFA minimization.
+    - Proving lower bounds on the number of states.
+    - Proving that a DFA is minimal.
+    - Understanding the structure of regular languages.
+    - Myhill-Nerode theory.
+    - State complexity analysis.
+
+
+========================================================================
+7.12 DFA EQUIVALENCE
+========================================================================
+
+1. INTRODUCTION
+---------------
+
+Two DFAs are equivalent if they recognize exactly the
+same language.
+
+Their state sets and transition structures may differ.
+
+The only requirement is equality of recognized languages.
+
+2. FORMAL DEFINITION
+--------------------
+
+Let:
+
+    M1 = (Q1,Sigma,delta1,q01,F1)
+
+    M2 = (Q2,Sigma,delta2,q02,F2)
+
+The machines are equivalent if:
+
+    L(M1) = L(M2)
+
+Equivalently, for every w in Sigma*:
+
+    delta1*(q01,w) belongs to F1
+
+iff:
+
+    delta2*(q02,w) belongs to F2
+
+3. EQUIVALENCE VERSUS ISOMORPHISM
+---------------------------------
+
+Equivalence:
+
+    The machines recognize the same language.
+
+Isomorphism:
+
+    The machines have the same transition structure
+    under a renaming of states.
+
+Isomorphic DFAs are equivalent, but equivalent DFAs
+need not be isomorphic.
+
+Example:
+
+A two-state DFA and a three-state DFA can recognize
+the same language if the third state is redundant.
+
+4. PRODUCT CONSTRUCTION FOR EQUIVALENCE
+---------------------------------------
+
+To test whether two DFAs are equivalent, construct
+their product automaton.
+
+The product simulates both machines on the same input.
+
+A product state is:
+
+    (p,q)
+
+where:
+
+    p is the current state of M1.
+
+    q is the current state of M2.
+
+Initial product state:
+
+    (q01,q02)
+
+Transition:
+
+    delta((p,q),a) =
+        (delta1(p,a),delta2(q,a))
+
+5. DISAGREEMENT STATES
+----------------------
+
+A product state is a disagreement state if exactly one
+component is accepting.
+
+FORMALLY:
+
+    (p,q) is a disagreement state iff
+
+    [p in F1] differs from [q in F2]
+
+Equivalently:
+
+    (F1 x (Q2-F2))
+    union
+    ((Q1-F1) x F2)
+
+6. EQUIVALENCE THEOREM
+----------------------
+
+The two DFAs are inequivalent if and only if a disagreement
+state is reachable from the initial product state.
+
+FORMALLY:
+
+    L(M1) differs from L(M2)
+
+iff
+
+    A disagreement state is reachable from (q01,q02).
+
+7. PROOF
+--------
+
+Suppose a disagreement state is reachable.
+
+Then there exists some input w that takes the product
+machine from:
+
+    (q01,q02)
+
+to:
+
+    (p,q)
+
+where exactly one of p and q is accepting.
+
+Therefore exactly one original DFA accepts w.
+
+Thus:
+
+    w belongs to exactly one of L(M1), L(M2).
+
+Hence the languages are different.
+
+Conversely, suppose the languages differ.
+
+Then there exists a string w accepted by exactly one
+of the machines.
+
+After processing w, the product machine reaches:
+
+    (delta1*(q01,w),delta2*(q02,w))
+
+Exactly one component is accepting.
+
+Therefore a disagreement state is reachable.
+
+Hence the theorem is proved.
+
+8. EQUIVALENCE TESTING ALGORITHM
+--------------------------------
+
+INPUT:
+
+    Two DFAs M1 and M2 over the same alphabet.
+
+ALGORITHM:
+
+    1. Construct the product state space Q1 x Q2.
+
+    2. Start from (q01,q02).
+
+    3. Perform BFS or DFS.
+
+    4. At each reached product state (p,q), test whether
+       exactly one component is accepting.
+
+    5. If such a state is found:
+           The machines are inequivalent.
+
+    6. If the entire reachable product space is explored
+       without finding such a state:
+           The machines are equivalent.
+
+9. COMPLEXITY
+-------------
+
+Let:
+
+    |Q1| = m
+
+    |Q2| = n
+
+    |Sigma| = k
+
+The product contains at most:
+
+    mn
+
+states.
+
+Using graph traversal, the time complexity is:
+
+    O(mnk)
+
+assuming constant-time transition lookup.
+
+The space complexity is:
+
+    O(mn)
+
+for the visited-state representation.
+
+10. COUNTEREXAMPLE GENERATION
+----------------------------
+
+If the equivalence algorithm discovers a disagreement
+state, the path used to reach it provides a string
+accepted by exactly one DFA.
+
+This string is called a distinguishing input or
+counterexample.
+
+Therefore equivalence testing can provide more than
+a YES/NO answer.
+
+It can produce a concrete witness of inequivalence.
+
+11. EXAMPLE
+-----------
+
+DFA M1:
+
+    Q1 = {A,B}
+
+    Initial state = A
+
+    F1 = {A}
+
+    Transitions:
+
+        State       0       1
+        -----------------------
+        A           B       A
+        B           A       B
+
+M1 accepts strings containing an even number of 0s.
+
+DFA M2:
+
+    Q2 = {X,Y}
+
+    Initial state = X
+
+    F2 = {X}
+
+    Transitions:
+
+        State       0       1
+        -----------------------
+        X           Y       X
+        Y           X       Y
+
+The two machines have identical transition behavior
+under the correspondence:
+
+    A <-> X
+    B <-> Y
+
+Therefore:
+
+    L(M1) = L(M2)
+
+12. EXAMPLE OF INEQUIVALENCE
+----------------------------
+
+Let M1 accept strings with an even number of 0s.
+
+Let M2 accept strings with an odd number of 0s.
+
+A product initial state is:
+
+    (E,O)
+
+Since exactly one component is accepting, this state
+is already a disagreement state.
+
+The empty string distinguishes the machines.
+
+Therefore:
+
+    L(M1) differs from L(M2)
+
+13. EQUIVALENCE AND COMPLEMENT
+------------------------------
+
+For a complete DFA:
+
+    M = (Q,Sigma,delta,q0,F)
+
+its complement DFA is:
+
+    Mbar = (Q,Sigma,delta,q0,Q-F)
+
+The language is:
+
+    L(Mbar) = Sigma* - L(M)
+
+Therefore, checking whether:
+
+    L(M1) = L(M2)
+
+is equivalent to checking whether:
+
+    L(M1) symmetric_difference L(M2) = EmptySet
+
+This is another way to understand product-based equivalence.
+
+14. DFA EQUIVALENCE IS DECIDABLE
+--------------------------------
+
+Unlike some general grammar equivalence problems,
+DFA equivalence is decidable.
+
+A finite product graph can be explored completely.
+
+If no disagreement state is reachable, the languages
+are equal.
+
+This algorithm always terminates because the product
+state space is finite.
+
+15. IMPORTANT DISTINCTION
+-------------------------
+
+DFA equivalence asks:
+
+    Do the two machines recognize the same language?
+
+DFA minimization asks:
+
+    What is the smallest DFA recognizing that language?
+
+These are related but different problems.
+
+Minimization is covered in Chapter 11.
+
+
+========================================================================
+13. ADDITIONAL ADVANCED CONCEPTS
+========================================================================
+
+A. DFA AS A FINITE-STATE TRANSDUCER
+-----------------------------------
+
+A DFA can be viewed as a finite-state transition system
+whose input symbols induce state transformations.
+
+Each symbol a induces:
+
+    delta_a : Q -> Q
+
+Each string induces a composed transformation.
+
+This leads naturally to the transition monoid.
+
+B. TRANSITION MONOID
+--------------------
+
+The set of transformations induced by all strings is
+a finite monoid under function composition.
+
+The identity transformation corresponds to epsilon.
+
+This algebraic structure provides a bridge between
+automata theory and semigroup theory.
+
+A deeper treatment is included in Chapter 13.
+
+C. STATE-BASED MEMORY
+---------------------
+
+A DFA state can be interpreted as a finite summary
+of the input prefix.
+
+Two prefixes that lead to the same state cannot be
+distinguished by any future suffix.
+
+If:
+
+    delta*(q0,x) = delta*(q0,y)
+
+then for every z:
+
+    xz belongs to L(M)
+
+iff:
+
+    yz belongs to L(M)
+
+This is a direct consequence of the extended transition
+composition theorem.
+
+D. FINITE INDEX
+---------------
+
+For a regular language, the Nerode equivalence relation
+has finitely many equivalence classes.
+
+Each class represents one distinguishable future behavior.
+
+The number of classes equals the number of states in
+the minimal complete DFA.
+
+E. DFA AND BOOLEAN ALGEBRA OF LANGUAGES
+---------------------------------------
+
+Regular languages are closed under:
+
+    Union
+    Intersection
+    Complement
+    Difference
+    Symmetric difference
+
+Product automata provide a direct construction for
+these operations.
+
+F. DFA MEMBERSHIP COMPLEXITY
+-----------------------------
+
+For a fixed DFA M and input w:
+
+    Time = O(|w|)
+
+The machine performs one transition for every input symbol.
+
+The current state requires only finite memory.
+
+G. DFA EQUIVALENCE COMPLEXITY
+-----------------------------
+
+For two explicit DFAs with m and n states over an
+alphabet of size k:
+
+    Time = O(mnk)
+
+using a product-graph traversal.
+
+H. DFA STATE LOWER BOUNDS
+-------------------------
+
+To prove that at least k states are necessary:
+
+    1. Find k input prefixes.
+    2. Show every pair of prefixes is distinguishable.
+    3. Conclude that each prefix must lead to a different
+       state in every DFA recognizing the language.
+
+This is the distinguishability approach to state lower
+bounds and is closely connected to Myhill-Nerode theory.
+
+
+========================================================================
+14. IMPORTANT THEOREMS AND PROOFS
+========================================================================
+
+THEOREM 1: EXTENDED TRANSITION COMPOSITION
+
+For all q in Q and x,y in Sigma*:
+
+    delta*(q,xy) = delta*(delta*(q,x),y)
+
+Proof:
+
+    By induction on the length of y, using the recursive
+    definition of delta*.
+
+THEOREM 2: COMPLEMENT CLOSURE
+
+If L is recognized by a complete DFA M, then its
+complement is recognized by the DFA obtained by replacing
+F with Q-F.
+
+Therefore regular languages are closed under complement.
+
+THEOREM 3: INTERSECTION CLOSURE
+
+If L1 and L2 are regular, their product DFA with accepting
+set F1 x F2 recognizes:
+
+    L1 intersection L2
+
+Therefore regular languages are closed under intersection.
+
+THEOREM 4: UNION CLOSURE
+
+If L1 and L2 are regular, their product DFA with accepting
+states where at least one component is accepting recognizes:
+
+    L1 union L2
+
+Therefore regular languages are closed under union.
+
+THEOREM 5: DIFFERENCE CLOSURE
+
+The product construction with accepting set:
+
+    F1 x (Q2-F2)
+
+recognizes:
+
+    L1-L2
+
+Therefore regular languages are closed under difference.
+
+THEOREM 6: DFA EQUIVALENCE DECIDABILITY
+
+Two DFAs are equivalent if and only if no disagreement
+state is reachable in their product automaton.
+
+Since the product is finite and graph reachability is
+decidable, DFA equivalence is decidable.
+
+THEOREM 7: STATE DISTINGUISHABILITY CHARACTERIZATION
+
+Two states p and q are indistinguishable if and only if:
+
+    L_p = L_q
+
+where:
+
+    L_q = {w : delta*(q,w) belongs to F}
+
+THEOREM 8: RIGHT-CONGRUENCE PROPERTY
+
+If p and q are indistinguishable, then for every a:
+
+    delta(p,a) and delta(q,a)
+
+are also indistinguishable.
+
+THEOREM 9: MODULAR COUNTING CONSTRUCTION
+
+For a fixed k, the language of strings containing a
+number of a symbols congruent to r modulo k is regular.
+
+A DFA with k residue states recognizes it.
+
+THEOREM 10: BINARY DIVISIBILITY CONSTRUCTION
+
+For binary input interpreted numerically, a DFA for
+divisibility by k can use k remainder states and transition:
+
+    delta(qr,b) = q_(2r+b mod k)
+
+THEOREM 11: REGULAR LANGUAGE CHARACTERIZATION
+
+A language is regular if and only if it is recognized
+by some finite automaton.
+
+This is a foundational result connecting automata
+with formal language theory.
+
+
+========================================================================
+15. COMMON ERRORS AND MISCONCEPTIONS
+========================================================================
+
+1. A DFA may have two transitions for the same state
+   and input symbol.
+
+   FALSE.
+
+   It must have exactly one.
+
+2. A DFA may omit a transition.
+
+   FALSE.
+
+   The transition function must be total.
+
+3. Every state must be accepting or rejecting permanently
+   after its first visit.
+
+   FALSE.
+
+   Acceptance is determined only after the entire input
+   has been processed.
+
+4. The empty string is always rejected.
+
+   FALSE.
+
+   It is accepted exactly when q0 belongs to F.
+
+5. A DFA can count any number exactly.
+
+   FALSE.
+
+   It has finite memory and cannot maintain arbitrary
+   unbounded exact counts.
+
+6. A product DFA always has exactly mn reachable states.
+
+   FALSE.
+
+   It has at most mn states. Some may be unreachable.
+
+7. Two equivalent DFAs must have identical state names.
+
+   FALSE.
+
+   State names have no semantic significance.
+
+8. Equivalent DFAs must have the same number of states.
+
+   FALSE.
+
+   Equivalent machines can have different sizes.
+
+9. Visiting an accepting state at an intermediate step
+   guarantees acceptance.
+
+   FALSE.
+
+   Only the final state matters.
+
+10. A DFA that recognizes a pattern must always remain
+    in an accepting state after finding it.
+
+    FALSE.
+
+    This is true for substring containment, but not
+    necessarily for suffix recognition.
+
+11. A dead state is not allowed in a DFA.
+
+    FALSE.
+
+    A dead state is a valid ordinary state.
+
+12. DFA equivalence is undecidable.
+
+    FALSE.
+
+    It is decidable by product construction and reachability.
+
+
+========================================================================
+16. CHAPTER 7 SUMMARY
+========================================================================
+
+DFA FORMAL DEFINITION:
+
+    M = (Q,Sigma,delta,q0,F)
+
+TRANSITION FUNCTION:
+
+    delta : Q x Sigma -> Q
+
+EXTENDED TRANSITION FUNCTION:
+
+    delta* : Q x Sigma* -> Q
+
+RECURSIVE DEFINITION:
+
+    delta*(q,epsilon) = q
+
+    delta*(q,wa) = delta(delta*(q,w),a)
+
+LANGUAGE ACCEPTANCE:
+
+    L(M) = {w in Sigma* :
+            delta*(q0,w) belongs to F}
+
+COMPLEMENT:
+
+    F' = Q-F
+
+PRODUCT STATE SPACE:
+
+    Q1 x Q2
+
+INTERSECTION ACCEPTANCE:
+
+    F1 x F2
+
+UNION ACCEPTANCE:
+
+    (F1 x Q2) union (Q1 x F2)
+
+DISTINGUISHABILITY:
+
+    p and q are distinguishable if some suffix w causes
+    different acceptance outcomes.
+
+DFA EQUIVALENCE:
+
+    L(M1) = L(M2)
+
+EQUIVALENCE TEST:
+
+    Explore the product automaton and check whether a
+    disagreement state is reachable.
+
+BINARY DIVISIBILITY TRANSITION:
+
+    delta(qr,b) = q_(2r+b mod k)
+
+COUNTING MODULO k:
+
+    Use k residue states.
+
+PATTERN RECOGNITION:
+
+    Track relevant partial matches or suffix information.
+
+MOST IMPORTANT CONCEPTUAL PRINCIPLE:
+
+    A DFA state represents the finite information about
+    the processed prefix that is relevant to every possible
+    future continuation.
+
+
+========================================================================
+17. CHAPTER 7 COMPLETION CHECKLIST
+========================================================================
+
+[COMPLETED] 7.1  Mathematical Definition
+[COMPLETED] 7.2  Five-Tuple Representation
+[COMPLETED] 7.3  Transition Functions
+[COMPLETED] 7.4  Extended Transition Functions
+[COMPLETED] 7.5  Language Acceptance
+[COMPLETED] 7.6  DFA Construction Techniques
+[COMPLETED] 7.7  Counting Automata
+[COMPLETED] 7.8  Pattern Recognition
+[COMPLETED] 7.9  Divisibility Automata
+[COMPLETED] 7.10 Product Automata
+[COMPLETED] 7.11 State Distinguishability
+[COMPLETED] 7.12 DFA Equivalence
+
+THEORY COVERAGE: 12/12 TOPICS
+
+========================================================================
+END OF CHAPTER 7
+DETERMINISTIC FINITE AUTOMATA
+========================================================================
