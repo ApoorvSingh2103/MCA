@@ -1,0 +1,1226 @@
+Worked for 40s
+
+### Chapter 9 — Regular Expressions (RE)
+
+Subject: Theory of Computation Level: PhD First Year Explanation style: Simple English, mathematical definitions, ASCII diagrams, worked examples, and theoretical properties.
+
+### 9.1 Introduction to Regular Expressions
+
+A Regular Expression (RE) is a mathematical notation used to describe a set of strings over an alphabet.
+
+In simple words:
+
+A regular expression is a pattern that specifies which strings are allowed and which strings are not allowed.
+
+Regular expressions are closely connected to:
+
+* Finite Automata (DFA and NFA)
+
+* Regular Languages
+
+* Formal Grammars
+
+* Pattern Matching
+
+* Lexical Analysis in Compilers
+
+* Algebraic properties of languages
+
+For example, consider the alphabet:
+
+\\Sigma=\\{0,1\\}
+
+The expression:
+
+```text
+(0+1)*
+```
+
+represents all possible binary strings, including the empty string.
+
+Some strings in this language are:
+
+```text
+ε
+0
+1
+00
+01
+10
+11
+001
+101
+1110
+```
+
+Here, `ε` represents the empty string.
+
+The expression `(0+1)*` means:
+
+* `0+1`: choose either 0 or 1.
+
+* `*`: repeat the choice zero or more times.
+
+Therefore, every finite binary string is represented.
+
+### 9.2 Formal Definition of Regular Expressions
+
+Let be a finite alphabet.
+
+Regular expressions over are defined recursively.
+
+There are three basic rules.
+
+Rule 1: Empty language
+
+\\emptyset
+
+The expression represents the empty language.
+
+It accepts no string.
+
+L(\\emptyset)=\\emptyset
+
+Rule 2: Empty string
+
+\\epsilon
+
+The expression represents a language containing exactly one string: the empty string.
+
+L(\\epsilon)=\\{\\epsilon\\}
+
+Rule 3: Alphabet symbol
+
+For every symbol , the expression `a` is a regular expression.
+
+L(a)=\\{a\\}
+
+For example:
+
+If , then:
+
+L(a)=\\{a\\}L(b)=\\{b\\}
+
+### Recursive construction rules
+
+If and are regular expressions, then the following are also regular expressions:
+
+* Union:
+
+* Concatenation:
+
+* Kleene star:
+
+These rules construct all regular expressions over the alphabet.
+
+### 9.3 Three Fundamental Operations
+
+The entire theory of regular expressions is based on three fundamental operations.
+
+### A. Union
+
+Union means choosing strings from either language.
+
+If:
+
+R=0S=1
+
+Then:
+
+R+S=0+1
+
+Its language is:
+
+L(R+S)=L(R)\\cup L(S)
+
+Therefore:
+
+L(0+1)=\\{0,1\\}
+
+ASCII representation:
+
+```text
+             +---- 0 ----+
+             |           |
+START -------+           +------ ACCEPT
+             |           |
+             +---- 1 ----+
+```
+
+The expression `0+1` accepts either `0` or `1`.
+
+It does not accept `00`, `01`, or `10`.
+
+### B. Concatenation
+
+Concatenation means joining one string from the first language with one string from the second language.
+
+If:
+
+R=0,\\quad S=1
+
+Then:
+
+RS=01
+
+The language is:
+
+L(RS)=L(R)L(S)
+
+More formally:
+
+L(RS)=\\{xy\\mid x\\in L(R),y\\in L(S)\\}
+
+ASCII representation:
+
+```text
+START ------ 0 ------ 1 ------ ACCEPT
+```
+
+The expression `01` accepts exactly the string `01`.
+
+### C. Kleene Star
+
+Kleene star means zero or more repetitions.
+
+If:
+
+R=0
+
+Then:
+
+R^\*=0^\*
+
+Its language is:
+
+L(0^\*)=\\{\\epsilon,0,00,000,0000,\\ldots\\}
+
+ASCII representation:
+
+```text
+             +----------+
+             |          |
+START ------ 0 ---------+
+   |
+   +------------------------ ACCEPT
+```
+
+The direct path represents zero repetitions, and the loop represents repeated `0` symbols.
+
+Important: Kleene star always includes the empty string.
+
+\\epsilon\\in L(R^\*)
+
+This is true even when .
+
+### 9.4 Precedence and Parentheses
+
+Regular expressions have an operator precedence.
+
+From highest to lowest:
+
+* Kleene star `*`
+
+* Concatenation
+
+* Union `+`
+
+For example:
+
+```text
+0+1*0
+```
+
+is interpreted as:
+
+```text
+0 + (1*0)
+```
+
+It is not interpreted as:
+
+```text
+(0+1)*0
+```
+
+Parentheses should be used whenever the intended grouping may be unclear.
+
+Consider:
+
+(0+1)^\*01
+
+This means:
+
+* Any binary string may appear first.
+
+* The string must end with `01`.
+
+Examples accepted:
+
+```text
+01
+001
+101
+0001
+1101
+```
+
+Examples rejected:
+
+```text
+ε
+0
+1
+10
+111
+```
+
+### 9.5 Important Special Regular Expressions
+
+| Expression | Meaning                                  |
+| ---------- | ---------------------------------------- |
+|            | No strings                               |
+|            | Only the empty string                    |
+|            | Only the string a                        |
+|            | Zero or more a symbols                   |
+|            | One or more a symbols                    |
+|            | Zero or one a (common extended notation) |
+|            | Exactly n repetitions of a               |
+|            | Every string over {a,b}                  |
+
+Note: `+` as a superscript in means one or more repetitions. In the basic formal regular-expression notation used here, `+` between expressions denotes union.
+
+For example:
+
+a^+=aa^\*
+
+### 9.6 Language of a Regular Expression
+
+Every regular expression represents a language.
+
+We define the language function recursively.
+
+For the basic expressions:
+
+L(\\emptyset)=\\emptysetL(\\epsilon)=\\{\\epsilon\\}L(a)=\\{a\\}
+
+For union:
+
+L(R+S)=L(R)\\cup L(S)
+
+For concatenation:
+
+L(RS)=L(R)L(S)
+
+For Kleene star:
+
+L(R^\*)=(L(R))^\*
+
+Here, means all finite concatenations of zero or more strings from .
+
+### Worked example
+
+Consider:
+
+R=(a+b)^\*ab
+
+First, understand each part:
+
+```text
+(a+b)*  = any string over a and b
+ab      = final two symbols must be ab
+```
+
+Therefore, the language contains all strings over `{a,b}` that end with `ab`.
+
+Examples:
+
+```text
+ab
+aab
+bab
+aaab
+bbab
+abab
+```
+
+Rejected strings:
+
+```text
+ε
+a
+b
+aba
+abb
+baa
+```
+
+### 9.7 Regular Expressions for Common Languages
+
+This section is particularly important for GATE and advanced automata theory.
+
+### Example 1: All binary strings
+
+Alphabet:
+
+\\Sigma=\\{0,1\\}
+
+Regular expression:
+
+(0+1)^\*
+
+Examples:
+
+```text
+ε, 0, 1, 00, 01, 10, 11, 101
+```
+
+### Example 2: Strings ending with 0
+
+Regular expression:
+
+(0+1)^\*0
+
+Examples accepted:
+
+```text
+0
+00
+10
+110
+1010
+```
+
+Examples rejected:
+
+```text
+ε
+1
+01
+111
+```
+
+### Example 3: Strings starting with 1
+
+Regular expression:
+
+1(0+1)^\*
+
+Examples:
+
+```text
+1
+10
+11
+100
+101
+1110
+```
+
+### Example 4: Strings containing substring 01
+
+Regular expression:
+
+(0+1)^\*01(0+1)^\*
+
+Examples:
+
+```text
+01
+001
+010
+101
+1101
+```
+
+### Example 5: Strings containing exactly one 1
+
+Regular expression:
+
+0^\*10^\*
+
+Examples:
+
+```text
+1
+01
+10
+00100
+0001000
+```
+
+Rejected:
+
+```text
+ε
+0
+11
+101
+```
+
+### Example 6: Strings containing at least one 1
+
+Regular expression:
+
+0^\*1(0+1)^\*
+
+This allows any number of leading zeros, followed by one `1`, and then any binary suffix.
+
+### Example 7: Strings containing an even number of 0s
+
+One correct regular expression is:
+
+1^\*(01^\*01^\*)^\*
+
+Reason:
+
+* Any number of `1`s can occur initially.
+
+* Every repeated block contributes exactly two `0`s.
+
+* Any number of `1`s may occur between and after those zeros.
+
+Examples:
+
+```text
+ε
+1
+00
+11
+010
+101
+0011
+10001
+```
+
+The number of zeros is even in each example.
+
+### Example 8: Strings containing an odd number of 1s
+
+One correct expression is:
+
+0^\*1(0^\*10^\*1)^\*0^\*
+
+The first `1` makes the count odd. Every repeated block adds two more `1`s, preserving odd parity.
+
+### 9.8 Algebraic Laws of Regular Expressions
+
+Regular expressions satisfy several algebraic identities.
+
+These identities are useful for simplifying expressions and proving language equivalence.
+
+### 1\. Commutative law of union
+
+R+S=S+R
+
+Example:
+
+0+1=1+0
+
+Both represent:
+
+\\{0,1\\}
+
+### 2\. Associative law of union
+
+(R+S)+T=R+(S+T)
+
+### 3\. Associative law of concatenation
+
+(RS)T=R(ST)
+
+Example:
+
+(01)1=0(11)
+
+Both represent the string `011`.
+
+### 4\. Distributive laws
+
+Left distributivity:
+
+R(S+T)=RS+RT
+
+Right distributivity:
+
+(R+S)T=RT+ST
+
+### 5\. Idempotent law
+
+R+R=R
+
+Example:
+
+0+0=0
+
+### 6\. Identity laws
+
+R+\\emptyset=RR\\epsilon=\\epsilon R=R
+
+### 7\. Annihilation laws
+
+R\\emptyset=\\emptyset R=\\emptyset
+
+### 8\. Kleene star laws
+
+R^\*=\\epsilon+RR^\*
+
+Also:
+
+R^\*=\\epsilon+R^\*R
+
+And:
+
+(R^\*)^\*=R^\*
+
+Furthermore:
+
+\\emptyset^\*=\\epsilon\\epsilon^\*=\\epsilon
+
+### Important distinction
+
+Union is commutative, but concatenation is not generally commutative.
+
+For example:
+
+01\\neq10
+
+Therefore:
+
+RS\\neq SR
+
+in general.
+
+### 9.9 Equivalence of Regular Expressions
+
+Two regular expressions are equivalent if they represent exactly the same language.
+
+Formally:
+
+R\\equiv S
+
+if and only if:
+
+L(R)=L(S)
+
+Example:
+
+(0+1)^\* \\equiv (1+0)^\*
+
+Both expressions represent all binary strings.
+
+Another example:
+
+a^+=aa^\*
+
+Both represent one or more occurrences of `a`.
+
+### Why equivalence matters
+
+In automata theory, equivalence is important because:
+
+* Different expressions may represent the same language.
+
+* Expressions can be simplified.
+
+* Equivalent automata can be constructed from different expressions.
+
+* Compiler pattern specifications can be optimized.
+
+### 9.10 Conversion of Regular Expressions into Finite Automata
+
+A major theorem of automata theory states:
+
+Every regular expression can be converted into an equivalent finite automaton.
+
+A common construction is Thompson's construction, which produces an ε-NFA.
+
+It constructs automata recursively using the three regular-expression operations.
+
+### A. Construction for a symbol
+
+For regular expression `a`:
+
+```text
+START ------ a ------ ACCEPT
+```
+
+### B. Construction for union
+
+For expression:
+
+R+S
+
+Use a new start state and a new final state.
+
+```text
+                  ε ----> [R] ---- ε
+                 /                  \
+START ----------                    ---------- ACCEPT
+                 \                  /
+                  ε ----> [S] ---- ε
+```
+
+The machine chooses either the automaton for `R` or the automaton for `S`.
+
+### C. Construction for concatenation
+
+For expression:
+
+RS
+
+Connect the final state of the automaton for `R` to the start state of the automaton for `S` using an ε-transition.
+
+```text
+START ---- [R] ---- ε ---- [S] ---- ACCEPT
+```
+
+The first automaton must complete before the second begins.
+
+### D. Construction for Kleene star
+
+For expression:
+
+R^\*
+
+Add a new start state and a new final state, with ε-transitions that permit:
+
+* Zero repetitions.
+
+* One repetition.
+
+* Multiple repetitions.
+
+```text
+             +----------------------+
+             |                      |
+             v                      |
+START --ε--> [R] -------------------+
+  |             |
+  |             ε
+  |             |
+  +---- ε ------+----> ACCEPT
+```
+
+The exact transition wiring uses a new start and final state. The diagram illustrates the skip and repeat possibilities.
+
+### Why Thompson's construction is important
+
+It provides a systematic way to transform a regular expression into an ε-NFA.
+
+The resulting ε-NFA can then be converted into a DFA using subset construction.
+
+The overall pipeline is:
+
+```text
+Regular Expression
+        |
+        v
+Thompson's Construction
+        |
+        v
+      ε-NFA
+        |
+        v
+  Subset Construction
+        |
+        v
+       DFA
+```
+
+### 9.11 Conversion of Finite Automata into Regular Expressions
+
+The reverse direction is also possible.
+
+Every finite automaton has an equivalent regular expression.
+
+One standard method is state elimination.
+
+### State elimination method
+
+The central idea is to remove intermediate states while preserving the language recognized by the automaton.
+
+Suppose the automaton contains:
+
+```text
+START ---- a ----> q1 ---- b ----> FINAL
+```
+
+Eliminating `q1` creates a direct transition:
+
+```text
+START ---- ab ----> FINAL
+```
+
+The resulting regular expression is `ab`.
+
+### General state-elimination formula
+
+Suppose state is removed.
+
+For every remaining pair of states , update the edge label:
+
+R_{ij}^{new}
+=
+R_{ij}^{old}
++
+R_{ik}(R_{kk})^\*R_{kj}
+
+Interpretation:
+
+* : existing direct paths from to .
+
+* : paths from to the eliminated state.
+
+* : loops on the eliminated state.
+
+* : paths from the eliminated state to .
+
+The new expression describes either an old direct path or a path that enters the eliminated state, loops there any number of times, and then leaves.
+
+This formula is fundamental in automata-to-expression conversion.
+
+### 9.12 Arden's Theorem
+
+Arden's theorem is an important algebraic tool for deriving regular expressions from finite automata.
+
+It is frequently used in formal-language theory and automata problems.
+
+### Theorem
+
+If and are regular expressions and , then the equation:
+
+X=Q+XP
+
+has the unique solution:
+
+X=QP^\*
+
+There is also a left-sided form:
+
+X=Q+PX
+
+whose unique solution, under the same condition, is:
+
+X=P^\*Q
+
+### Intuition
+
+Consider:
+
+X=Q+XP
+
+This means:
+
+* We can reach directly through .
+
+* Or we can reach , then append another string described by .
+
+Expanding repeatedly:
+
+X=Q+XP
+
+Substitute the equation for :
+
+X=Q+(Q+XP)PX=Q+QP+XP^2
+
+Continue:
+
+X=Q+QP+QP^2+QP^3+\\cdots
+
+Therefore:
+
+X=Q(\\epsilon+P+P^2+P^3+\\cdots)
+
+Hence:
+
+\\boxed{X=QP^\*}
+
+### Worked example
+
+Solve:
+
+X=a+Xb
+
+Compare with:
+
+X=Q+XP
+
+We have:
+
+Q=a,\\quad P=b
+
+Since , Arden's theorem applies.
+
+Therefore:
+
+\\boxed{X=ab^\*}
+
+The language is:
+
+```text
+a
+ab
+abb
+abbb
+abbbb
+...
+```
+
+### Application to automata
+
+For each state of an automaton, write an equation describing the strings that take the automaton from that state to an accepting state.
+
+Then solve the system of language equations using Arden's theorem.
+
+This gives a regular expression for the automaton's language.
+
+### 9.13 Relationship Between Regular Expressions and Regular Languages
+
+A language is called regular if it can be described by a regular expression.
+
+Equivalently, a language is regular if some finite automaton recognizes it.
+
+The central equivalence theorem is:
+
+\\boxed{
+\\text{Regular Expressions}
+\\equiv
+\\text{Finite Automata}
+}
+
+This equivalence has two directions.
+
+Direction 1: Regular expression to finite automaton
+
+Every regular expression can be converted into an equivalent ε-NFA using Thompson's construction.
+
+Direction 2: Finite automaton to regular expression
+
+Every finite automaton can be converted into an equivalent regular expression using state elimination or algebraic methods such as Arden's theorem.
+
+Therefore, both formalisms describe exactly the same class of languages.
+
+```text
+       REGULAR EXPRESSIONS
+                |
+                | Thompson's construction
+                v
+              ε-NFA
+                |
+                | Subset construction
+                v
+               DFA
+                |
+                | State elimination
+                v
+       REGULAR EXPRESSIONS
+```
+
+This is one of the fundamental equivalence results in Theory of Computation.
+
+### 9.14 Closure Properties of Regular Languages
+
+A class of languages is closed under an operation if applying that operation to languages in the class always produces another language in the same class.
+
+Regular languages are closed under many operations.
+
+If and are regular, then the following languages are also regular.
+
+### 1\. Union
+
+L_1\\cup L_2
+
+Corresponding expression:
+
+R_1+R_2
+
+### 2\. Concatenation
+
+L_1L_2
+
+Corresponding expression:
+
+R_1R_2
+
+### 3\. Kleene star
+
+L_1^\*
+
+Corresponding expression:
+
+R_1^\*
+
+### 4\. Intersection
+
+L_1\\cap L_2
+
+This can be recognized by a product automaton.
+
+### 5\. Complement
+
+\\overline{L_1}=\\Sigma^\*\\setminus L_1
+
+For a complete DFA, interchange final and non-final states.
+
+### 6\. Difference
+
+L_1-L_2=L_1\\cap\\overline{L_2}
+
+### 7\. Reversal
+
+L_1^R=\\{w^R\\mid w\\in L_1\\}
+
+A reversed NFA can be constructed by reversing transitions and exchanging initial and final roles, using a new initial state if necessary.
+
+### 8\. Homomorphism
+
+A homomorphism maps each alphabet symbol to a string and extends to strings by concatenation.
+
+The homomorphic image of a regular language is regular.
+
+### 9\. Inverse homomorphism
+
+The inverse homomorphic image of a regular language is also regular.
+
+Why closure properties matter: They let us prove that complicated languages remain regular without constructing a complete automaton or expression from scratch.
+
+### 9.15 Connection with the Myhill–Nerode Theorem
+
+The Myhill–Nerode theorem gives a deeper characterization of regular languages.
+
+For a language , define a relation:
+
+x\\equiv_L y
+
+if and only if:
+
+\\forall z\\in\\Sigma^\*,\\quad
+xz\\in L\\iff yz\\in L
+
+In simple words:
+
+Two strings are equivalent if no possible suffix can distinguish them with respect to membership in .
+
+Each equivalence class represents a distinct future behavior.
+
+### Example
+
+Let:
+
+L=\\{w\\in\\{0,1\\}^\*:w\\text{ ends in }01\\}
+
+Two prefixes are equivalent when every possible continuation either makes both accepted or both rejected.
+
+For example:
+
+* The prefix `0` has a different future behavior from the prefix `1`.
+
+* The prefix `01` has a different future behavior from the prefix `0`.
+
+* Some longer prefixes can be equivalent to one of these three behavioral categories.
+
+The three relevant categories correspond to the minimum DFA states:
+
+```text
+q0: no useful trailing 0
+q1: the current suffix is 0
+q2: the current suffix is 01
+```
+
+The Myhill–Nerode theorem states:
+
+\\boxed{
+L\\text{ is regular}
+\\iff
+\\equiv_L\\text{ has finitely many equivalence classes}
+}
+
+The number of equivalence classes equals the number of states in the minimal complete DFA.
+
+This theorem is especially useful for proving that a language is not regular.
+
+### 9.16 Limitations of Regular Expressions
+
+Regular expressions cannot describe every language.
+
+They describe exactly the regular languages, which are recognized by finite automata.
+
+Finite automata have only finitely many states and no unbounded memory.
+
+Consider:
+
+L=\\{a^nb^n\\mid n\\geq0\\}
+
+This language contains:
+
+```text
+ε
+ab
+aabb
+aaabbb
+aaaabbbb
+...
+```
+
+It requires the number of `a` symbols to equal the number of `b` symbols.
+
+A finite automaton cannot remember an arbitrarily large number of `a` symbols and later compare that number with the number of `b` symbols.
+
+Therefore, this language is not regular and has no equivalent classical regular expression.
+
+A context-free grammar can describe it:
+
+```text
+S -> aSb | ε
+```
+
+This distinction is fundamental:
+
+* Regular expressions: regular languages.
+
+* Context-free grammars: a strictly larger class of languages.
+
+### 9.17 Applications of Regular Expressions
+
+Regular expressions have important practical and theoretical applications.
+
+1\. Compiler design
+
+Lexical analyzers use regular expressions to specify tokens.
+
+Examples:
+
+```text
+Identifier: letter(letter+digit)*
+Integer:    digit+
+Whitespace: (space+tab+newline)+
+```
+
+2\. Text processing
+
+Searching for patterns in text.
+
+Examples:
+
+* Email-like patterns.
+
+* Numbers.
+
+* Identifiers.
+
+* Repeated character patterns.
+
+3\. Input validation
+
+Checking whether an input follows a required pattern.
+
+4\. Network protocol analysis
+
+Describing simple patterns in protocol messages and input streams.
+
+5\. Formal verification
+
+Specifying regular properties of execution traces.
+
+6\. Computational linguistics and sequence analysis
+
+Describing finite patterns in character or symbol sequences.
+
+Note: Practical regex engines sometimes include backreferences, lookarounds, and other extensions. Some of these features go beyond classical regular expressions and can describe non-regular behavior.
+
+### 9.18 Important Theorems and Results
+
+* Every regular expression describes a regular language.
+
+* Every regular language has an equivalent regular expression.
+
+* Every regular expression has an equivalent ε-NFA.
+
+* Every ε-NFA has an equivalent DFA.
+
+* Every finite automaton has an equivalent regular expression.
+
+* Regular languages are closed under union, concatenation, and Kleene star.
+
+* Regular languages are closed under intersection and complement.
+
+* Arden's theorem can solve suitable regular-language equations.
+
+* A language is regular if and only if its Myhill–Nerode equivalence relation has finite index.
+
+* The language is not regular.
+
+### 9.19 Common Mistakes
+
+Mistake 1: Confusing union and concatenation
+
+```text
+0+1  = either 0 or 1
+01   = first 0, then 1
+```
+
+They describe different languages.
+
+Mistake 2: Forgetting the empty string in Kleene star
+
+0^\*=\\{\\epsilon,0,00,000,\\ldots\\}
+
+Mistake 3: Assuming concatenation is commutative
+
+01\\neq10
+
+Mistake 4: Confusing and
+
+L(\\emptyset)=\\emptysetL(\\epsilon)=\\{\\epsilon\\}
+
+The empty language contains no strings; the language of epsilon contains one string.
+
+Mistake 5: Assuming every programming-language regex is classical
+
+Some practical regex features exceed the expressive power of classical regular expressions.
+
+Mistake 6: Assuming every language has a regular expression
+
+Non-regular languages, such as , do not have classical regular expressions.
+
+### 9.20 Chapter Summary
+
+| Concept                 | Main idea                                  |
+| ----------------------- | ------------------------------------------ |
+| Regular expression      | Notation describing a language             |
+| Union                   | Choose from either language                |
+| Concatenation           | Join strings                               |
+| Kleene star             | Zero or more repetitions                   |
+| Equivalence             | Two expressions describe the same language |
+| Thompson's construction | RE to ε-NFA                                |
+| Subset construction     | NFA to DFA                                 |
+| State elimination       | FA to RE                                   |
+| Arden's theorem         | Solve regular-language equations           |
+| Closure                 | Operations that preserve regularity        |
+| Myhill–Nerode           | Characterizes regular languages            |
+| Non-regular language    | Cannot be recognized by a finite automaton |
+
+### Essential formulas
+
+L(R+S)=L(R)\\cup L(S)L(RS)=L(R)L(S)L(R^\*)=(L(R))^\*R+\\emptyset=RR\\epsilon=\\epsilon R=RR+\\!R=R(R^\*)^\*=R^\*X=Q+XP\\implies X=QP^\*L\\text{ regular}
+\\iff
+\\text{finite-index Myhill–Nerode relation}
+
+### Chapter 9 completion status
+
+Theory explanation complete
+
+Covered: formal definition, operations, language interpretation, construction examples, algebraic laws, equivalence, Thompson's construction, state elimination, Arden's theorem, closure properties, Myhill–Nerode theory, limitations, and applications.
+
+Practice mode has not started. As instructed, practice questions will begin only after the full theory syllabus is completed, at GATE-level difficulty, one question at a time.
+
+Chapter 9 PDF is ready.
+
+Created
+
+Download Chapter 9 — Regular Expressions (PDF)
+
+The PDF includes the chapter's explanations, mathematical formulas, worked examples, ASCII diagrams, theorem statements, and summary.
+
+Progress: Chapter 9 theory completed. Practice mode remains postponed until all syllabus chapters are completed.

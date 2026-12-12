@@ -1,0 +1,1398 @@
+Worked for 6s
+
+CHAPTER 3 — MATHEMATICAL LOGIC AND PROOF SYSTEMS
+
+Phase 1: Mathematical Foundations
+
+PhD First-Year Level
+
+This chapter follows the exact Chapter 3 structure in your syllabus, covering all 14 topics from propositional logic to model theory.
+
+The objective is to understand not only how logical statements work, but also how mathematical reasoning can be formalized, proved, automated, and studied using computational methods.
+
+
+---
+
+3.1 PROPOSITIONAL LOGIC
+
+3.1.1 What is logic?
+
+Logic is the mathematical study of valid reasoning.
+
+It provides rules for determining whether a conclusion follows from given assumptions.
+
+Example:
+
+1. Every human is mortal.
+2. Socrates is a human.
+3. Therefore, Socrates is mortal.
+
+Logic allows us to represent such reasoning mathematically.
+
+3.1.2 Proposition
+
+A proposition is a declarative statement that has exactly one truth value:
+
+- True (T)
+- False (F)
+
+Examples:
+
+Statement	Proposition?
+
+5 is greater than 3	Yes
+10 is an odd number	Yes
+Close the door	No
+What is your name?	No
+x + 2 = 5	Not until x is specified or quantified
+
+
+We represent propositions using symbols:
+
+p = It is raining.
+q = The road is wet.
+
+3.1.3 Logical connectives
+
+Logical connectives combine or modify propositions.
+
+A. Negation (NOT)
+
+Symbol:
+
+¬p
+
+Meaning: p is not true.
+
+p	¬p
+
+T	F
+F	T
+
+
+Example:
+
+p  = 7 is an odd number.
+¬p = 7 is not an odd number.
+
+B. Conjunction (AND)
+
+Symbol:
+
+p ∧ q
+
+The result is true only when both propositions are true.
+
+p	q	p ∧ q
+
+T	T	T
+T	F	F
+F	T	F
+F	F	F
+
+
+Example:
+
+p = 4 is even.
+q = 4 is positive.
+
+p ∧ q = True
+
+C. Disjunction (OR)
+
+Symbol:
+
+p ∨ q
+
+In classical logic, OR is inclusive: it is true when at least one proposition is true.
+
+p	q	p ∨ q
+
+T	T	T
+T	F	T
+F	T	T
+F	F	F
+
+
+D. Implication
+
+Symbol:
+
+p → q
+
+Meaning:
+
+"If p is true, then q must be true."
+
+p	q	p → q
+
+T	T	T
+T	F	F
+F	T	T
+F	F	T
+
+
+Important:
+
+An implication is false only when its antecedent is true and its consequent is false.
+
+Example:
+
+p = n is divisible by 4.
+q = n is even.
+
+p → q
+
+If a number is divisible by 4, it must be even.
+
+E. Biconditional
+
+Symbol:
+
+p ↔ q
+
+Meaning:
+
+"p if and only if q."
+
+It is true when both propositions have the same truth value.
+
+p	q	p ↔ q
+
+T	T	T
+T	F	F
+F	T	F
+F	F	T
+
+
+3.1.4 Converse, inverse and contrapositive
+
+Consider:
+
+p → q
+
+Three related statements are:
+
+Converse:
+q → p
+
+Inverse:
+¬p → ¬q
+
+Contrapositive:
+¬q → ¬p
+
+Important theorem:
+
+p → q  ≡  ¬q → ¬p
+
+An implication is logically equivalent to its contrapositive.
+
+Example:
+
+Original:
+
+"If a number is divisible by 4, then it is even."
+
+Contrapositive:
+
+"If a number is not even, then it is not divisible by 4."
+
+The converse is not generally equivalent to the original statement.
+
+3.1.5 Tautology, contradiction and contingency
+
+A tautology is a formula that is true under every possible truth assignment.
+
+Example:
+
+p ∨ ¬p
+
+A contradiction is false under every possible truth assignment.
+
+Example:
+
+p ∧ ¬p
+
+A contingency is true under some assignments and false under others.
+
+Example:
+
+p ∧ q
+
+3.1.6 Logical precedence
+
+The usual precedence order is:
+
+1. ¬
+2. ∧
+3. ∨
+4. →
+5. ↔
+
+Parentheses should be used to make complicated formulas unambiguous.
+
+
+---
+
+3.2 PREDICATE LOGIC
+
+Propositional logic treats complete statements as indivisible units.
+
+Predicate logic provides a way to represent the internal structure of statements.
+
+3.2.1 Predicate
+
+A predicate is a statement whose truth depends on one or more variables.
+
+Example:
+
+P(x) = x is even.
+
+Then:
+
+P(4) = True
+P(7) = False
+P(10) = True
+
+A predicate can be represented as a mathematical relation.
+
+For example:
+
+Less(x,y) = x is less than y.
+
+Then:
+
+Less(2,5) = True
+Less(8,3) = False
+
+3.2.2 Domain of discourse
+
+The domain specifies the objects over which variables range.
+
+Example:
+
+D = {1,2,3,4,5}
+P(x) = x is even.
+
+The predicate is true for:
+
+{2,4}
+
+The domain is important because the same formula can have different truth values under different domains.
+
+3.2.3 Terms and atomic formulas
+
+A term denotes an object.
+
+Terms may include:
+
+- Variables
+- Constants
+- Function applications
+
+Examples:
+
+x
+5
+f(x)
+g(x,y)
+
+An atomic formula applies a predicate or relation to terms.
+
+Examples:
+
+Even(x)
+Less(x,y)
+Equal(f(x),y)
+
+3.2.4 Free and bound variables
+
+A variable is bound if it occurs within the scope of a quantifier that binds it.
+
+Example:
+
+∀x P(x)
+
+Here x is bound.
+
+Example:
+
+P(x) ∧ ∃y R(x,y)
+
+Here:
+
+- x is free.
+- y is bound.
+
+A sentence is a formula containing no free variables.
+
+
+---
+
+3.3 FIRST-ORDER LOGIC
+
+First-order logic (FOL) is a formal logical system used to describe objects, properties, functions and relationships.
+
+It is fundamental to mathematical logic, databases, formal verification and theoretical computer science.
+
+3.3.1 Components of first-order logic
+
+A first-order language contains:
+
+1. Variables
+2. Constant symbols
+3. Function symbols
+4. Predicate symbols
+5. Logical connectives
+6. Quantifiers
+7. Equality, when included
+
+Example:
+
+∀x ∃y (x < y)
+
+This means:
+
+"For every x, there exists a y such that x is less than y."
+
+3.3.2 Interpretation
+
+An interpretation assigns mathematical meaning to the symbols.
+
+An interpretation consists of:
+
+1. A nonempty domain D.
+2. An object of D for each constant.
+3. A function on D for each function symbol.
+4. A relation on D for each predicate symbol.
+
+Example:
+
+Consider the structure of integers:
+
+D = Z
+
+0 = integer zero
+
+S(x) = x + 1
+
+<(x,y) = the usual less-than relation
+
+The formula:
+
+∀x ∃y (x < y)
+
+is true over the integers because we can choose:
+
+y = x + 1
+
+However, the same formula is false in a finite nonempty linearly ordered structure with a greatest element.
+
+This illustrates an important concept:
+
+The truth of a first-order formula depends on its interpretation.
+
+3.3.3 First-order versus higher-order logic
+
+First-order logic quantifies over individual objects.
+
+For example:
+
+∀x P(x)
+
+Higher-order logic can quantify over properties, relations or functions themselves.
+
+This distinction matters because increasing the expressive power of a logical language can change its mathematical and computational properties.
+
+
+---
+
+3.4 QUANTIFIERS
+
+Quantifiers specify how many elements of a domain satisfy a predicate.
+
+There are two fundamental quantifiers.
+
+3.4.1 Universal quantifier
+
+Symbol:
+
+∀
+
+Meaning:
+
+"For every" or "for all."
+
+Example:
+
+∀x (x + 0 = x)
+
+This says that adding zero to any integer leaves it unchanged.
+
+3.4.2 Existential quantifier
+
+Symbol:
+
+∃
+
+Meaning:
+
+"There exists at least one."
+
+Example:
+
+∃x (x² = 25)
+
+Over the integers, this is true because:
+
+x = 5
+
+and:
+
+x = -5
+
+both satisfy the formula.
+
+3.4.3 Negation of quantifiers
+
+These are fundamental equivalences:
+
+¬∀x P(x)  ≡  ∃x ¬P(x)
+
+Meaning:
+
+"It is not true that every x satisfies P" is equivalent to "there exists an x that does not satisfy P."
+
+Similarly:
+
+¬∃x P(x)  ≡  ∀x ¬P(x)
+
+3.4.4 Order of quantifiers
+
+Quantifier order can change the meaning of a formula.
+
+Compare:
+
+∀x ∃y R(x,y)
+
+and:
+
+∃y ∀x R(x,y)
+
+The first means every x has some corresponding y. The y may depend on x.
+
+The second means one fixed y works for every x.
+
+Example over positive integers:
+
+R(x,y) = y > x
+
+First formula:
+
+∀x ∃y (y > x)
+
+True. Choose:
+
+y = x + 1
+
+Second formula:
+
+∃y ∀x (y > x)
+
+False. There is no positive integer greater than every positive integer.
+
+This distinction is especially important when translating mathematical statements into formal logic.
+
+
+---
+
+3.5 LOGICAL EQUIVALENCE
+
+Two formulas are logically equivalent if they have the same truth value under every valid interpretation.
+
+Notation:
+
+φ ≡ ψ
+
+3.5.1 Important equivalence laws
+
+Double negation:
+
+¬¬p ≡ p
+
+De Morgan's laws:
+
+¬(p ∧ q) ≡ ¬p ∨ ¬q
+
+¬(p ∨ q) ≡ ¬p ∧ ¬q
+
+Implication:
+
+p → q ≡ ¬p ∨ q
+
+Biconditional:
+
+p ↔ q ≡ (p → q) ∧ (q → p)
+
+Distributive laws:
+
+p ∧ (q ∨ r)
+≡
+(p ∧ q) ∨ (p ∧ r)
+
+p ∨ (q ∧ r)
+≡
+(p ∨ q) ∧ (p ∨ r)
+
+3.5.2 Quantifier equivalences
+
+When x is not free in φ:
+
+φ ∧ ∀x ψ
+≡
+∀x (φ ∧ ψ)
+
+And:
+
+φ ∨ ∃x ψ
+≡
+∃x (φ ∨ ψ)
+
+Care is required when moving quantifiers across logical connectives. The free-variable condition must be respected.
+
+
+---
+
+3.6 LOGICAL INFERENCE
+
+Logical inference is the process of deriving a conclusion from premises.
+
+Notation:
+
+Γ ⊢ φ
+
+This means that φ can be formally derived from the premises in Γ using a specified proof system.
+
+Semantic entailment is written:
+
+Γ ⊨ φ
+
+It means every interpretation satisfying Γ also satisfies φ.
+
+3.6.1 Important inference rules
+
+Modus Ponens
+
+p
+p → q
+-----
+q
+
+Example:
+
+p = It is raining.
+q = The road is wet.
+
+Premise 1: p
+Premise 2: p → q
+Conclusion: q
+
+Modus Tollens
+
+¬q
+p → q
+-----
+¬p
+
+Hypothetical Syllogism
+
+p → q
+q → r
+-----
+p → r
+
+Conjunction
+
+p
+q
+-----
+p ∧ q
+
+Simplification
+
+p ∧ q
+-----
+p
+
+Universal Instantiation
+
+∀x P(x)
+-----
+P(c)
+
+Here c denotes an appropriate object in the domain.
+
+Existential Generalization
+
+P(c)
+-----
+∃x P(x)
+
+3.6.2 Worked example
+
+Premises:
+
+1. ∀x (Human(x) → Mortal(x))
+2. Human(Socrates)
+
+Derivation:
+
+Step 1:
+∀x (Human(x) → Mortal(x))
+
+Step 2:
+Human(Socrates)
+
+Step 3:
+Human(Socrates) → Mortal(Socrates)
+
+Step 4:
+Mortal(Socrates)
+
+Step 3 follows by universal instantiation.
+
+Step 4 follows by modus ponens.
+
+Therefore:
+
+Mortal(Socrates)
+
+3.6.3 Invalid inference
+
+A common fallacy is affirming the consequent:
+
+p → q
+q
+-----
+p
+
+This is invalid.
+
+Example:
+
+If it rains, the road becomes wet.
+The road is wet.
+Therefore, it rained.
+
+The road could be wet for another reason.
+
+
+---
+
+3.7 SOUNDNESS AND COMPLETENESS
+
+These are fundamental concepts in mathematical logic.
+
+They connect formal proofs with semantic truth.
+
+3.7.1 Soundness
+
+A proof system is sound if everything it proves is semantically valid.
+
+Formal definition:
+
+Γ ⊢ φ  implies  Γ ⊨ φ
+
+Meaning:
+
+If a formula can be derived from the premises, then it must be true in every model satisfying those premises.
+
+A sound proof system never derives a false conclusion from true premises.
+
+3.7.2 Completeness
+
+A proof system is complete if every semantic consequence can be formally derived.
+
+Formal definition:
+
+Γ ⊨ φ  implies  Γ ⊢ φ
+
+Meaning:
+
+If a conclusion is true in every model of the premises, then the proof system can derive it.
+
+3.7.3 Difference
+
+SOUNDNESS:
+
+What can be proved is semantically correct.
+
+
+COMPLETENESS:
+
+Every semantic consequence can be proved.
+
+Gödel's completeness theorem establishes the completeness of standard first-order logic proof systems.
+
+Important distinction:
+
+The completeness theorem for first-order logic is not the same as Gödel's incompleteness theorems concerning sufficiently expressive arithmetic theories.
+
+
+---
+
+3.8 FORMAL PROOF SYSTEMS
+
+A formal proof system defines exactly how mathematical statements can be derived.
+
+It contains:
+
+1. A formal language
+2. A set of axioms or axiom schemata
+3. Inference rules
+4. A definition of formal derivation
+
+3.8.1 Hilbert-style proof system
+
+A Hilbert system typically uses:
+
+- A relatively small collection of inference rules.
+- Several axiom schemata.
+
+Proofs are written as sequences of formulas.
+
+Every formula must be:
+
+1. An axiom.
+2. A premise.
+3. A result obtained by an allowed inference rule.
+
+3.8.2 Natural deduction
+
+Natural deduction organizes proofs around introduction and elimination rules for logical connectives and quantifiers.
+
+For example, conjunction introduction is:
+
+p
+q
+-----
+p ∧ q
+
+Conjunction elimination is:
+
+p ∧ q
+-----
+p
+
+3.8.3 Sequent calculus
+
+A sequent has the form:
+
+Γ ⇒ Δ
+
+Here:
+
+- Γ represents assumptions on the left.
+- Δ represents possible conclusions on the right.
+
+Sequent calculus is important in proof theory and provides a framework for studying properties such as cut elimination.
+
+
+---
+
+3.9 RESOLUTION PRINCIPLE
+
+Resolution is a mechanical inference rule used in automated theorem proving.
+
+It is especially important in SAT solving, logic programming and automated reasoning.
+
+3.9.1 Literal and clause
+
+A literal is either an atom or its negation.
+
+Examples:
+
+P
+¬P
+Q
+¬Q
+
+A clause is a disjunction of literals.
+
+Example:
+
+P ∨ Q ∨ ¬R
+
+3.9.2 Resolution rule
+
+Given:
+
+A ∨ P
+
+B ∨ ¬P
+
+We can derive:
+
+A ∨ B
+
+The complementary literals P and ¬P are eliminated.
+
+ASCII representation:
+
+A ∨ P
+       B ∨ ¬P
+       -------
+         A ∨ B
+
+3.9.3 Worked example
+
+Prove:
+
+P → Q
+P
+Therefore Q
+
+To use resolution, negate the conclusion:
+
+¬Q
+
+Convert the premises into clauses:
+
+C1 = ¬P ∨ Q
+C2 = P
+C3 = ¬Q
+
+Resolve C1 and C2:
+
+¬P ∨ Q
+P
+---------
+Q
+
+Now resolve Q with C3:
+
+Q
+¬Q
+---
+□
+
+The symbol □ represents the empty clause.
+
+The empty clause indicates contradiction.
+
+Therefore, the negated-goal set is unsatisfiable, proving that the original argument is valid.
+
+3.9.4 First-order resolution
+
+First-order resolution requires additional machinery:
+
+- Variable standardization.
+- Substitution.
+- Unification.
+- Most general unifiers.
+
+A unifier makes two expressions identical by replacing variables consistently.
+
+For example:
+
+P(x,a)
+P(b,a)
+
+They can be unified using:
+
+x = b
+
+First-order resolution is sound and refutation-complete for the standard clause-based framework. However, general first-order validity is undecidable.
+
+
+---
+
+3.10 NORMAL FORMS
+
+Normal forms are standardized representations of logical formulas.
+
+They are important in automated reasoning and computational logic.
+
+3.10.1 Negation Normal Form (NNF)
+
+A formula is in NNF if negation appears only immediately before atomic propositions.
+
+Example:
+
+¬(p ∧ q)
+
+Using De Morgan's law:
+
+¬p ∨ ¬q
+
+This is in NNF.
+
+3.10.2 Conjunctive Normal Form (CNF)
+
+CNF is a conjunction of clauses, where each clause is a disjunction of literals.
+
+Example:
+
+(p ∨ q) ∧ (¬p ∨ r)
+
+Structure:
+
+AND
+ |
+ +---- OR(p,q)
+ |
+ +---- OR(¬p,r)
+
+3.10.3 Disjunctive Normal Form (DNF)
+
+DNF is a disjunction of terms, where each term is a conjunction of literals.
+
+Example:
+
+(p ∧ q) ∨ (¬p ∧ r)
+
+Structure:
+
+OR
+ |
+ +---- AND(p,q)
+ |
+ +---- AND(¬p,r)
+
+3.10.4 Conversion example
+
+Given:
+
+(p → q) ∧ r
+
+Eliminate implication:
+
+(¬p ∨ q) ∧ r
+
+This is CNF.
+
+Distribute to obtain DNF:
+
+(¬p ∧ r) ∨ (q ∧ r)
+
+3.10.5 Prenex normal form and Skolemization
+
+In first-order logic, a formula is in prenex normal form if all quantifiers occur at the beginning.
+
+Example:
+
+∀x ∃y R(x,y)
+
+Skolemization replaces existential variables with suitable Skolem functions or constants.
+
+For example:
+
+∀x ∃y R(x,y)
+
+can be Skolemized as:
+
+∀x R(x,f(x))
+
+The function f represents a witness that may depend on x.
+
+Important:
+
+Skolemization preserves satisfiability, but it does not generally preserve logical equivalence in the original language.
+
+
+---
+
+3.11 DECIDABILITY OF LOGICAL THEORIES
+
+A decision problem is decidable if an algorithm always terminates and produces the correct yes/no answer.
+
+A theory is decidable when its theoremhood problem is decidable, using the relevant formal definition of the theory.
+
+3.11.1 Decidable logic
+
+Propositional satisfiability is decidable.
+
+For a finite propositional formula, we can enumerate all possible truth assignments.
+
+For n propositional variables:
+
+Number of assignments = 2^n
+
+A truth-table algorithm can therefore determine satisfiability.
+
+3.11.2 Undecidable logic
+
+General first-order validity is undecidable.
+
+There is no algorithm that correctly determines the validity of every first-order formula and halts on every input.
+
+3.11.3 Semi-decidability
+
+A problem is semi-decidable if an algorithm halts on positive instances but may not halt on negative instances.
+
+First-order validity is semi-decidable:
+
+- If a formula is valid, a complete proof system can eventually produce a proof.
+- If a formula is invalid, proof search may continue indefinitely.
+
+Comparison:
+
+Property	Decidable	Semi-decidable
+
+Must halt on every input	Yes	No
+Correctly identifies positive instances	Yes	Yes
+Must halt on negative instances	Yes	No
+
+
+This distinction is central to computability theory.
+
+
+---
+
+3.12 COMPACTNESS THEOREM
+
+The compactness theorem is one of the most important results in first-order logic.
+
+3.12.1 Formal statement
+
+A set Γ of first-order sentences has a model if and only if every finite subset of Γ has a model.
+
+Formally:
+
+Γ is satisfiable
+    iff
+Every finite Γ₀ ⊆ Γ is satisfiable.
+
+3.12.2 Understanding the theorem
+
+Suppose we have an infinite collection of logical requirements.
+
+The compactness theorem says that if every finite selection of these requirements can be satisfied, then all of them can be satisfied simultaneously.
+
+3.12.3 Example
+
+Consider a language with:
+
+- A constant c.
+- A unary predicate P.
+- A function symbol f.
+
+Take the infinite set of sentences:
+
+P(c)
+
+P(f(c))
+
+P(f(f(c)))
+
+P(f(f(f(c))))
+
+...
+
+Add sentences requiring these terms to denote pairwise distinct objects.
+
+Every finite subset can be satisfied by choosing a sufficiently large finite structure.
+
+But the entire set requires infinitely many distinct objects.
+
+By compactness, the entire set has a model, and that model must be infinite.
+
+3.12.4 Applications
+
+Compactness is useful in:
+
+- Model theory.
+- Nonstandard models.
+- Mathematical structure construction.
+- Proving existence results.
+- Establishing limitations of finite axiomatizations.
+
+Compactness is a theorem of first-order logic; it does not hold in the same unrestricted form for every stronger logical system.
+
+
+---
+
+3.13 GÖDEL'S INCOMPLETENESS THEOREMS
+
+Kurt Gödel established two foundational results that changed mathematical logic.
+
+They concern the limitations of sufficiently expressive formal systems.
+
+3.13.1 Gödel numbering
+
+Gödel numbering assigns natural numbers to formal symbols, formulas and proofs.
+
+This allows arithmetic to represent statements about formal syntax and proof.
+
+Conceptually:
+
+Mathematical formula
+        |
+        v
+Gödel encoding
+        |
+        v
+Natural number
+        |
+        v
+Arithmetic representation
+
+A sufficiently expressive arithmetic theory can reason about encoded statements and proofs.
+
+3.13.2 First incompleteness theorem
+
+Informally:
+
+Every consistent, effectively axiomatized theory sufficiently expressive to represent elementary arithmetic is incomplete under the standard hypotheses.
+
+There are arithmetic statements that the theory cannot prove or refute.
+
+The exact independence formulation depends on the consistency assumptions used.
+
+The central idea is self-reference.
+
+A sentence is constructed that informally asserts:
+
+"This sentence is not provable in this formal system."
+
+The formal theory cannot settle every arithmetic statement of this kind while satisfying the required assumptions.
+
+3.13.3 Second incompleteness theorem
+
+A sufficiently strong, consistent, effectively axiomatized theory satisfying the usual derivability conditions cannot prove its own formalized consistency statement.
+
+Informally:
+
+A suitable theory T cannot establish Con(T)
+using only the resources of T itself.
+
+Here Con(T) is the formal arithmetic statement expressing that T has no proof of contradiction.
+
+3.13.4 What these theorems do not mean
+
+They do not mean:
+
+- Every mathematical theory is inconsistent.
+- Every mathematical statement is unprovable.
+- Computers cannot prove mathematical theorems.
+- Mathematical reasoning is useless.
+
+They establish precise limitations on what sufficiently strong formal axiomatic systems can prove.
+
+
+---
+
+3.14 INTRODUCTION TO MODEL THEORY
+
+Model theory studies the relationship between formal languages and mathematical structures.
+
+It asks:
+
+- Which structures satisfy a given theory?
+- Which formulas are true in a structure?
+- Can two different structures satisfy exactly the same sentences?
+- What properties distinguish one model from another?
+
+3.14.1 Structure
+
+A structure consists of:
+
+1. A nonempty domain.
+2. Interpretations of constants.
+3. Interpretations of functions.
+4. Interpretations of relations.
+
+Example:
+
+M = (Z, +, 0)
+
+Here:
+
+Domain = Integers
+
++ = Integer addition
+
+0 = Additive identity
+
+3.14.2 Satisfaction
+
+Notation:
+
+M ⊨ φ
+
+This means that formula φ is true in structure M.
+
+A model of a theory T is a structure satisfying every sentence in T.
+
+3.14.3 Important concepts
+
+Satisfiable:
+
+A theory has at least one model.
+
+Valid:
+
+A sentence is true in every structure.
+
+Elementary equivalence:
+
+Two structures are elementarily equivalent if they satisfy the same first-order sentences.
+
+Isomorphism:
+
+Two structures are isomorphic if there is a bijection between their domains that preserves their interpreted structure.
+
+Elementary substructure:
+
+A substructure in which every first-order formula with parameters from the smaller structure has the same truth value as in the larger structure.
+
+3.14.4 Example
+
+Consider:
+
+(Z, +, 0)
+
+and:
+
+(Q, +, 0)
+
+These additive structures are not isomorphic.
+
+One distinguishing property is divisibility:
+
+In the additive group of rational numbers, every element has a half.
+
+In the additive group of integers, not every element has an integer half.
+
+Model theory studies such structural differences through formal sentences and theories.
+
+3.14.5 Löwenheim–Skolem connection
+
+The downward Löwenheim–Skolem theorem states, under its standard hypotheses, that if a theory in a countable first-order language has an infinite model, it has a countable model.
+
+This is an important result because a theory may have models of different cardinalities.
+
+
+---
+
+CONNECTIONS TO THEORY OF COMPUTATION
+
+Mathematical logic is not an isolated mathematical subject. It provides foundations for several major areas of theoretical computer science.
+
+1. Automata theory
+
+Logical formulas can describe properties of words, states and computational runs.
+
+Logical definability is closely connected with classes of formal languages.
+
+2. SAT solving
+
+SAT solvers determine whether propositional formulas have satisfying assignments.
+
+They are used in:
+
+- Hardware verification.
+- Software verification.
+- Planning.
+- Constraint solving.
+- Automated reasoning.
+
+3. Databases
+
+Relational database queries have deep connections with first-order logic.
+
+A database can be viewed as a finite relational structure.
+
+4. Computability theory
+
+The undecidability of first-order validity demonstrates that some mathematical decision problems cannot be solved by any algorithm that always terminates.
+
+5. Formal verification
+
+Formal verification uses logical formulas and proof systems to establish properties of programs and computational systems.
+
+6. Computational complexity
+
+Different logical decision problems have different computational complexities.
+
+For example:
+
+- Propositional SAT is NP-complete.
+- Propositional validity is co-NP-complete.
+- General first-order validity is undecidable.
+
+
+---
+
+COMMON MISCONCEPTIONS
+
+1. OR in classical logic is inclusive, not automatically exclusive.
+2. The implication p → q is not generally equivalent to q → p.
+3. Negating a universal quantifier changes it into an existential quantifier.
+4. The order of quantifiers can change the meaning of a formula.
+5. Soundness and completeness are different properties.
+6. Semantic entailment (⊨) is different from syntactic derivability (⊢).
+7. Skolemization preserves satisfiability, not necessarily logical equivalence.
+8. Semi-decidability does not mean decidability.
+9. First-order logic's completeness theorem is different from Gödel's incompleteness theorems.
+10. A theory can have multiple non-isomorphic models.
+
+
+---
+
+CHAPTER 3 — SUMMARY
+
+Topic	Main concept
+
+3.1 Propositional logic	Truth-functional reasoning
+3.2 Predicate logic	Predicates and variables
+3.3 First-order logic	Objects, relations and functions
+3.4 Quantifiers	Universal and existential statements
+3.5 Logical equivalence	Equivalent logical formulas
+3.6 Logical inference	Deriving conclusions from premises
+3.7 Soundness and completeness	Connection between proof and semantics
+3.8 Formal proof systems	Axioms and inference rules
+3.9 Resolution	Automated refutation
+3.10 Normal forms	CNF, DNF, NNF and prenex forms
+3.11 Decidability	Algorithmic solvability of logical problems
+3.12 Compactness	Finite satisfiability and global satisfiability
+3.13 Gödel's theorems	Limits of formal arithmetic theories
+3.14 Model theory	Structures and models of theories
+
+
+
+---
+
+📘 Chapter 3 PDF
+
+The PDF contains the chapter notes, definitions, formulas, examples, resolution derivation, and conceptual connections.
+
+Download Chapter 3 — Mathematical Logic and Proof Systems (PDF)
+
+
+---
+
+Progress Tracker
+
+PHASE 1 — MATHEMATICAL FOUNDATIONS
+
+Chapter 1: Introduction to Theory of Computation
+Status: Completed
+
+Chapter 2: Discrete Mathematics for Theoretical Computer Science
+Status: Completed
+
+Chapter 3: Mathematical Logic and Proof Systems
+Status: Theory explanation completed
+
+Chapter 4: Algebraic Structures
+Status: Pending
+
+Practice mode:
+Not started.
+
+Overall syllabus:
+50 chapters | 12 phases
+
+Chapter 3 theory is covered. Practice mode will follow the study rules in your syllabus; it will not interrupt the remaining chapter explanations. ❶

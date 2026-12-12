@@ -1,0 +1,2393 @@
+THEORY OF COMPUTATION
+
+PHASE 1 — MATHEMATICAL FOUNDATIONS
+
+CHAPTER 1 — INTRODUCTION TO THEORY OF COMPUTATION
+
+Level: PhD 1st Year Subject: Theory of Computation Chapter: 1 Total Topics: 12 Teaching Level: Advanced Mathematical and Theoretical Explanation Style: Simple English Format: Plain Text + ASCII Diagrams + Mathematical Examples
+
+============================================================ CHAPTER 1 — CONTENTS
+
+1.1 Introduction to Computation 1.2 Historical Development of Computation 1.3 Computational Models 1.4 Abstract Machines 1.5 Formal Systems 1.6 Automata Theory 1.7 Formal Language Theory 1.8 Computability Theory 1.9 Complexity Theory 1.10 Computational Paradigms 1.11 Limits of Computation 1.12 Applications in Modern Computer Science
+
+============================================================ 1.1 INTRODUCTION TO COMPUTATION
+
+1.1.1 What is Computation?
+
+Computation is a systematic process of solving a problem by following a well-defined sequence of instructions.
+
+In simple words:
+
+Computation = Input + Processing + Output
+
+A computational system takes some input, performs operations according to specified rules, and produces an output.
+
+Example 1: Addition
+
+Suppose we want to calculate:
+
+5 + 3
+
+The computational process is:
+
+INPUT: A = 5 B = 3
+
+PROCESS: C = A + B
+
+OUTPUT: C = 8
+
+ASCII DIAGRAM:
+
++-------------+
+|   INPUT     |
+|   5 and 3   |
++-------------+
+       |
+       v
++-------------+
+| PROCESSING  |
+|   5 + 3     |
++-------------+
+       |
+       v
++-------------+
+|   OUTPUT    |
+|      8      |
++-------------+
+
+This is a simple example of computation.
+
+However, Theory of Computation studies a much deeper question:
+
+WHAT CAN BE COMPUTED?
+
+It investigates:
+
+1. What problems can computers solve?
+2. What problems cannot be solved by any algorithm?
+3. How much time does computation require?
+4. How much memory does computation require?
+5. What mathematical models describe computation?
+6. Are there fundamental limits to computational power?
+
+These questions form the foundation of theoretical computer science.
+
+
+---
+
+1.1.2 What is Theory of Computation?
+
+Theory of Computation is a branch of computer science that studies the mathematical foundations of computation.
+
+It provides mathematical models for understanding how computational systems work.
+
+It studies three fundamental questions:
+
+A. Computability
+
+Can a problem be solved by an algorithm?
+
+B. Complexity
+
+How efficiently can a problem be solved?
+
+C. Automata and Formal Languages
+
+How can computational systems recognize and process formal languages?
+
+The three major areas are:
+
+THEORY OF COMPUTATION
+                   |
+      +------------+------------+
+      |            |            |
+      v            v            v
+  AUTOMATA     COMPUTABILITY  COMPLEXITY
+   THEORY        THEORY        THEORY
+      |            |            |
+      v            v            v
+  Language      Solvability   Efficiency
+  Recognition   of Problems   of Problems
+
+Example:
+
+Consider the problem of determining whether a given number is prime.
+
+Question 1: Can we determine whether a number is prime?
+
+This is a computability question.
+
+Question 2: How much time does the primality-testing algorithm require?
+
+This is a complexity question.
+
+Question 3: Can a finite-state machine recognize a particular pattern in a binary string?
+
+This is an automata theory question.
+
+
+---
+
+1.1.3 Problem, Algorithm and Computation
+
+These three concepts are closely related but different.
+
+1. Problem
+
+A problem describes what needs to be solved.
+
+Example:
+
+Given an integer n, determine whether n is even.
+
+2. Algorithm
+
+An algorithm describes the procedure used to solve the problem.
+
+Example:
+
+Step 1: Read n. Step 2: Calculate n mod 2. Step 3: If the remainder is 0, return YES. Step 4: Otherwise, return NO.
+
+3. Computation
+
+Computation is the actual execution of the algorithm.
+
+Example:
+
+Input = 14
+
+14 mod 2 = 0
+
+Output = YES.
+
+Relationship:
+
+PROBLEM
+      |
+      v
+   ALGORITHM
+      |
+      v
+   EXECUTION
+      |
+      v
+    OUTPUT
+
+
+---
+
+1.1.4 Mathematical Representation of Computation
+
+A computation can be represented mathematically as a function.
+
+Let:
+
+f : X -> Y
+
+Where:
+
+X = Input domain Y = Output domain
+
+The computational function maps an input to an output.
+
+Example:
+
+f(x) = x^2
+
+If:
+
+X = {1, 2, 3, 4}
+
+Then:
+
+f(1) = 1 f(2) = 4 f(3) = 9 f(4) = 16
+
+The function is:
+
+f : N -> N
+
+where f(x) = x^2.
+
+Important distinction:
+
+A mathematical function does not automatically provide an algorithm for computing its value.
+
+For example, a function may be mathematically well-defined but not computable by any algorithm.
+
+This distinction becomes important in computability theory.
+
+
+---
+
+1.1.5 Characteristics of Computation
+
+A computational process generally involves:
+
+1. Input
+2. Processing rules
+3. Computational states
+4. Transitions between states
+5. Output
+6. Termination or non-termination
+
+Example:
+
+A program that calculates factorial:
+
+INPUT: n = 4
+
+INITIAL: result = 1
+
+PROCESS: result = result * 1 result = result * 2 result = result * 3 result = result * 4
+
+OUTPUT: 24
+
+Mathematically:
+
+n! = n * (n-1) * (n-2) * ... * 1
+
+Therefore:
+
+4! = 4 * 3 * 2 * 1 = 24
+
+Not every computation terminates.
+
+Some computational processes may continue forever.
+
+Example:
+
+while (true): print("Hello")
+
+This program never terminates under ordinary execution assumptions.
+
+This leads to the important concept of halting, which we will study in later chapters.
+
+============================================================ 1.2 HISTORICAL DEVELOPMENT OF COMPUTATION
+
+Understanding the history of computation helps us understand why modern mathematical models were developed.
+
+The development of computation can be divided into several stages.
+
+
+---
+
+1.2.1 Early Mathematical Computation
+
+Human beings performed calculations long before electronic computers existed.
+
+Examples:
+
+1. Abacus
+2. Counting systems
+3. Arithmetic algorithms
+4. Mathematical tables
+
+The abacus was an early computational device.
+
+Its purpose was to perform arithmetic operations.
+
+
+---
+
+1.2.2 Mechanical Computing
+
+Blaise Pascal (1623–1662)
+
+Pascal developed the Pascaline, a mechanical calculator.
+
+It was designed to perform arithmetic operations.
+
+Gottfried Wilhelm Leibniz (1646–1716)
+
+Leibniz developed the Stepped Reckoner.
+
+He also contributed to binary arithmetic.
+
+Binary representation uses only two symbols:
+
+0 and 1.
+
+Example:
+
+Decimal 5 = Binary 101.
+
+Binary representation later became fundamental to digital computing.
+
+
+---
+
+1.2.3 Charles Babbage
+
+Charles Babbage (1791–1871) is often called the father of the computer.
+
+He designed two important machines:
+
+1. Difference Engine
+2. Analytical Engine
+
+The Analytical Engine introduced ideas resembling modern computer architecture.
+
+Its conceptual components included:
+
+1. Store — Memory
+2. Mill — Processing unit
+3. Input mechanism
+4. Output mechanism
+
+ASCII DIAGRAM:
+
+ANALYTICAL ENGINE
+           |
+  +--------+--------+
+  |        |        |
+  v        v        v
+INPUT   PROCESSING  MEMORY
+          UNIT
+           |
+           v
+         OUTPUT
+
+Ada Lovelace worked on the Analytical Engine and developed an algorithm intended for execution by the machine.
+
+She is widely recognized as an early computer programmer.
+
+
+---
+
+1.2.4 Mathematical Logic and Computation
+
+Mathematical logic provided the foundation for formalizing computation.
+
+Important contributors:
+
+George Boole: Developed Boolean algebra.
+
+Gottlob Frege: Made foundational contributions to mathematical logic.
+
+David Hilbert: Promoted formal mathematical systems and raised fundamental questions about mathematical decision procedures.
+
+The Entscheidungsproblem (decision problem) asked whether there could be a general algorithm to determine the validity of arbitrary statements in first-order logic.
+
+This problem became important in the development of computability theory.
+
+
+---
+
+1.2.5 Alan Turing
+
+Alan Turing (1912–1954) made a foundational contribution to theoretical computer science.
+
+In 1936, he introduced the mathematical model now called the Turing machine.
+
+A Turing machine consists conceptually of:
+
+1. An infinite tape.
+2. A read/write head.
+3. A finite control.
+4. A transition function.
+
+ASCII DIAGRAM:
+
++----------------+
+    |  FINITE CONTROL|
+    +----------------+
+            |
+            v
+    +----------------+
+    | READ/WRITE HEAD|
+    +----------------+
+            |
+            v
+
++----+----+----+----+----+----+----+ |  0 |  1 |  1 |  0 |  B |  B |  B | +----+----+----+----+----+----+----+ ^ | HEAD
+
+The Turing machine provides a mathematical model of general-purpose computation.
+
+Turing also demonstrated that some computational problems cannot be solved by algorithms.
+
+One famous example is the Halting Problem.
+
+We will study Turing machines in Chapter 25 and undecidability in Chapters 29–30.
+
+
+---
+
+1.2.6 Alonzo Church
+
+Alonzo Church developed Lambda Calculus.
+
+Lambda Calculus is a mathematical formalism for representing computation through function abstraction and application.
+
+Example:
+
+Identity function:
+
+(lambda x . x)
+
+Applying it to 5:
+
+(lambda x . x) 5
+
+Result:
+
+5
+
+Church and Turing independently developed models of computation.
+
+Their work contributed to the Church-Turing Thesis.
+
+
+---
+
+1.2.7 Development of Modern Computer Science
+
+Other important developments include:
+
+1. John von Neumann — Stored-program computer architecture.
+2. Stephen Kleene — Recursive functions and automata theory.
+3. Emil Post — Formal systems and computability.
+4. Noam Chomsky — Formal language theory and grammar hierarchy.
+5. Michael Rabin and Dana Scott — Contributions to automata theory.
+6. Stephen Cook and Leonid Levin — Foundations of NP-completeness.
+
+Historical progression:
+
+EARLY CALCULATING DEVICES
+           |
+           v
+   MECHANICAL COMPUTERS
+           |
+           v
+    MATHEMATICAL LOGIC
+           |
+           v
+    TURING MACHINES
+           |
+           v
+    FORMAL LANGUAGES
+           |
+           v
+   COMPUTABILITY THEORY
+           |
+           v
+  COMPLEXITY THEORY
+           |
+           v
+MODERN THEORETICAL CS
+
+============================================================ 1.3 COMPUTATIONAL MODELS
+
+
+---
+
+1.3.1 What is a Computational Model?
+
+A computational model is a mathematical representation of a system that performs computation.
+
+It describes:
+
+1. How information is represented.
+2. How computation proceeds.
+3. What operations are allowed.
+4. How computational states change.
+5. How results are produced.
+
+Different computational models have different computational capabilities.
+
+Examples:
+
+1. Finite Automata
+2. Pushdown Automata
+3. Turing Machines
+4. Lambda Calculus
+5. Randomized Turing Machines
+6. Quantum Computational Models
+
+
+---
+
+1.3.2 Finite Automata
+
+A finite automaton is a mathematical machine with a finite number of states.
+
+It reads an input string and decides whether that string belongs to a particular language.
+
+Example:
+
+Consider the language of binary strings ending in 1.
+
+L = {w in {0,1}* | w ends in 1}
+
+We construct a DFA.
+
+States:
+
+q0 = Initial state q1 = String ends in 1
+
+ASCII DIAGRAM:
+
+1
+   +------------+
+   |            v
+-> q0 -------> ((q1))
+   ^             |
+   |             |
+   +-------------+
+          0
+
+A more precise transition description:
+
+From q0: Input 0 -> q0 Input 1 -> q1
+
+From q1: Input 0 -> q0 Input 1 -> q1
+
+Final state:
+
+q1
+
+Examples:
+
+Input: 101
+
+Final state: q1
+
+Accepted.
+
+Input: 100
+
+Final state: q0
+
+Rejected.
+
+This machine recognizes a regular language.
+
+
+---
+
+1.3.3 Pushdown Automata
+
+A Pushdown Automaton (PDA) is a computational model that uses:
+
+1. Finite control.
+2. Input tape.
+3. Stack memory.
+
+The stack follows the LIFO principle:
+
+Last In, First Out.
+
+A PDA is more powerful than a finite automaton for language recognition.
+
+Example:
+
+Consider:
+
+L = {a^n b^n | n >= 0}
+
+Strings include:
+
+epsilon ab aabb aaabbb aaaabbbb
+
+The number of a's must equal the number of b's.
+
+A finite automaton cannot recognize this language.
+
+A PDA can recognize it using a stack.
+
+Conceptual operation:
+
+1. Read a.
+2. Push a symbol onto the stack.
+3. Read b.
+4. Pop one symbol.
+5. Accept if the input finishes with the stack in the required accepting configuration.
+
+ASCII DIAGRAM:
+
+INPUT
+      |
+      v
++-------------+
+| FINITE      |
+| CONTROL     |
++-------------+
+      |
+      v
++-------------+
+|   STACK     |
+|             |
+|     A       |
+|     A       |
+|     A       |
++-------------+
+
+The stack provides additional memory.
+
+
+---
+
+1.3.4 Turing Machines
+
+A Turing machine is a general mathematical model of computation.
+
+It has:
+
+1. Tape
+2. Read/write head
+3. Finite control
+4. Transition function
+
+Unlike a finite automaton, it can modify symbols on its tape.
+
+Unlike a PDA, it is not restricted to a single stack.
+
+ASCII DIAGRAM:
+
++------------------+
+   |  FINITE CONTROL  |
+   +------------------+
+            |
+            v
+   +------------------+
+   | READ/WRITE HEAD  |
+   +------------------+
+            |
+            v
+
++----+----+----+----+----+----+ |  0 |  1 |  0 |  1 | B  | B  | +----+----+----+----+----+----+ ^ | HEAD
+
+A Turing machine is a fundamental model for studying algorithmic computation.
+
+
+---
+
+1.3.5 Comparison of Computational Models
+
+Model              Memory                  Language Class
+
+Finite Automata    Finite states            Regular Pushdown Automata  Stack                    Context-Free Linear Bounded     Linearly bounded tape    Context-Sensitive Automata
+
+Turing Machine     Unbounded tape           Recursively Enumerable
+
+The models are related through the Chomsky hierarchy.
+
+Conceptual computational power:
+
+Finite Automata | v Pushdown Automata | v Linear Bounded Automata | v Turing Machines
+
+The language classes they recognize form a corresponding inclusion hierarchy.
+
+============================================================ 1.4 ABSTRACT MACHINES
+
+
+---
+
+1.4.1 What is an Abstract Machine?
+
+An abstract machine is a theoretical machine that describes computation without requiring a physical implementation.
+
+It focuses on the mathematical behavior of computation.
+
+For example:
+
+A Turing machine is an abstract machine.
+
+It does not need to exist physically.
+
+It is a mathematical model used to study computational capabilities.
+
+
+---
+
+1.4.2 Components of an Abstract Machine
+
+A general abstract machine may contain:
+
+1. Input mechanism
+2. Memory
+3. Processing unit
+4. State information
+5. Transition rules
+6. Output mechanism
+
+ASCII DIAGRAM:
+
++----------------+
+   |     INPUT      |
+   +----------------+
+           |
+           v
+   +----------------+
+   |   PROCESSOR    |
+   +----------------+
+           |
+           v
+   +----------------+
+   |     MEMORY     |
+   +----------------+
+           |
+           v
+   +----------------+
+   |  STATE CHANGE  |
+   +----------------+
+           |
+           v
+   +----------------+
+   |     OUTPUT     |
+   +----------------+
+
+
+---
+
+1.4.3 State-Based Computation
+
+Many abstract machines operate through states and transitions.
+
+A state represents the current configuration of a machine's control.
+
+A transition represents a change from one state to another.
+
+Mathematically:
+
+delta(q, a) = p
+
+Where:
+
+q = Current state a = Input symbol p = Next state
+
+Example:
+
+delta(q0, 1) = q1
+
+This means:
+
+If the machine is in state q0 and reads symbol 1, it moves to q1.
+
+ASCII DIAGRAM:
+
+Input: 1
+
+   +------+       +------+
+   |  q0  | ----> |  q1  |
+   +------+       +------+
+
+
+---
+
+1.4.4 Configuration of a Machine
+
+A configuration describes the complete current situation of a computational machine.
+
+For a Turing machine, a configuration typically includes:
+
+1. Current state.
+2. Tape contents.
+3. Head position.
+
+Example:
+
+Tape:
+
+0 1 1 0 B B B
+
+Current state:
+
+q2
+
+Head position:
+
+Third cell.
+
+A configuration can be represented as:
+
+(q2, 0110, head-position = 3)
+
+This representation is conceptual; formal encodings depend on the chosen machine convention.
+
+
+---
+
+1.4.5 Abstract Machine vs Physical Machine
+
+Abstract Machine:
+
+1. Mathematical representation.
+2. Defined through formal rules.
+3. Used to study computation.
+4. Independent of hardware implementation.
+
+Physical Machine:
+
+1. Actual electronic device.
+2. Uses physical components.
+3. Executes machine instructions.
+4. Limited by physical resources.
+
+Example:
+
+Turing Machine = Abstract model.
+
+Desktop Computer = Physical machine.
+
+Important:
+
+Theoretical models help us understand what physical computers can compute and what limitations exist.
+
+============================================================ 1.5 FORMAL SYSTEMS
+
+
+---
+
+1.5.1 What is a Formal System?
+
+A formal system is a mathematical framework containing symbols, rules, axioms, and inference procedures.
+
+It allows mathematical statements to be derived systematically.
+
+A formal system generally consists of:
+
+1. Alphabet of symbols.
+2. Formation rules.
+3. Axioms.
+4. Inference rules.
+5. Theorems.
+
+ASCII DIAGRAM:
+
++------------------+
+   |   FORMAL SYSTEM  |
+   +------------------+
+             |
+   +---------+---------+
+   |         |         |
+   v         v         v
+SYMBOLS   AXIOMS    RULES
+   |         |         |
+   +---------+---------+
+             |
+             v
+         DERIVATION
+             |
+             v
+          THEOREM
+
+
+---
+
+1.5.2 Alphabet
+
+An alphabet is a finite, non-empty set of symbols.
+
+It is generally represented by:
+
+Sigma
+
+Example:
+
+Sigma = {0,1}
+
+Another example:
+
+Sigma = {a,b,c}
+
+An alphabet provides the symbols used to construct strings and formal expressions.
+
+
+---
+
+1.5.3 Syntax and Semantics
+
+Syntax describes the structure of an expression.
+
+Semantics describes its meaning or interpretation.
+
+Example:
+
+Consider:
+
+x + 5 = 10
+
+Syntax:
+
+The expression contains:
+
+- Variable x
+- Addition operator
+- Constant 5
+- Equality operator
+- Constant 10
+
+Semantics:
+
+It represents a mathematical equality.
+
+The solution is:
+
+x = 5
+
+A syntactically valid expression may have different interpretations depending on its semantics.
+
+
+---
+
+1.5.4 Axioms and Inference Rules
+
+An axiom is a statement accepted as a starting point within a formal system.
+
+An inference rule allows new statements to be derived from existing statements.
+
+Example:
+
+Modus Ponens:
+
+If:
+
+P
+
+and
+
+P -> Q
+
+Then:
+
+Q
+
+ASCII REPRESENTATION:
+
+P
+   P -> Q
+   -------
+      Q
+
+Example:
+
+P = It is raining.
+
+Q = The road is wet.
+
+Given:
+
+1. It is raining.
+2. If it is raining, the road is wet.
+
+Therefore:
+
+The road is wet.
+
+This is a valid application of Modus Ponens.
+
+
+---
+
+1.5.5 Formal Proof
+
+A formal proof is a finite sequence of statements in which every statement is either:
+
+1. An axiom.
+2. An assumption.
+3. A statement derived using an accepted inference rule.
+
+Example:
+
+Given:
+
+P -> Q P
+
+Prove:
+
+Q
+
+Proof:
+
+Step 1: P -> Q
+
+Step 2: P
+
+Step 3: Q
+
+Step 3 follows from Steps 1 and 2 using Modus Ponens.
+
+
+---
+
+1.5.6 Soundness and Completeness
+
+These are important properties of formal proof systems.
+
+Soundness:
+
+If a statement can be formally proved, then it is logically valid under the intended semantics.
+
+Completeness:
+
+If a statement is logically valid, then it can be formally proved in the system.
+
+For classical first-order logic, the soundness and completeness theorems establish this relationship between semantic validity and formal derivability.
+
+We will study these concepts in detail in Chapter 3.
+
+============================================================ 1.6 AUTOMATA THEORY
+
+
+---
+
+1.6.1 Definition
+
+Automata Theory is the mathematical study of abstract machines and their computational behavior.
+
+It investigates:
+
+1. States.
+2. Transitions.
+3. Input processing.
+4. Acceptance and rejection.
+5. Language recognition.
+6. Computational power.
+
+The word automaton refers to an abstract computational machine.
+
+
+---
+
+1.6.2 Basic Components of Automata
+
+A finite automaton is mathematically represented by:
+
+M = (Q, Sigma, delta, q0, F)
+
+Where:
+
+Q = Finite set of states.
+
+Sigma = Input alphabet.
+
+delta = Transition function.
+
+q0 = Initial state.
+
+F = Set of final states.
+
+Example:
+
+Let:
+
+Q = {q0, q1}
+
+Sigma = {0,1}
+
+Initial state = q0
+
+Final state = {q1}
+
+The machine recognizes binary strings ending in 1.
+
+
+---
+
+1.6.3 Acceptance and Rejection
+
+An automaton accepts a string if processing the complete string results in an accepting state.
+
+Otherwise, it rejects the string.
+
+Example:
+
+Language:
+
+L = {w | w ends in 1}
+
+Input:
+
+101
+
+The machine reads:
+
+q0 --1--> q1 q1 --0--> q0 q0 --1--> q1
+
+Final state:
+
+q1
+
+Therefore:
+
+101 is accepted.
+
+For input:
+
+100
+
+q0 --1--> q1 q1 --0--> q0 q0 --0--> q0
+
+Final state:
+
+q0
+
+Therefore:
+
+100 is rejected.
+
+
+---
+
+1.6.4 Types of Automata
+
+Major automata models:
+
+1. Deterministic Finite Automata (DFA)
+2. Nondeterministic Finite Automata (NFA)
+3. Pushdown Automata (PDA)
+4. Linear Bounded Automata (LBA)
+5. Turing Machines (TM)
+6. Alternating Automata
+7. Probabilistic Automata
+8. Quantum Automata
+9. Omega Automata
+10. Tree Automata
+
+Each model has different computational capabilities.
+
+
+---
+
+1.6.5 Applications of Automata Theory
+
+1. Lexical analysis in compilers.
+2. Pattern matching.
+3. Protocol verification.
+4. Digital circuit design.
+5. Text processing.
+6. Formal verification.
+7. Natural language processing.
+8. Model checking.
+
+Example:
+
+A compiler uses finite automata to recognize tokens.
+
+Consider:
+
+int count = 10;
+
+A lexical analyzer identifies:
+
+int    -> Keyword count  -> Identifier =      -> Operator 10     -> Integer literal ;      -> Separator
+
+Automata theory provides mathematical foundations for such recognition tasks.
+
+============================================================ 1.7 FORMAL LANGUAGE THEORY
+
+
+---
+
+1.7.1 What is a Formal Language?
+
+A formal language is a set of strings constructed from a specified alphabet.
+
+Let:
+
+Sigma = {0,1}
+
+Then:
+
+Sigma* represents the set of all finite strings over Sigma, including the empty string.
+
+Examples:
+
+epsilon 0 1 00 01 10 11 000 001 ...
+
+A formal language is any subset of Sigma*.
+
+Mathematically:
+
+L subseteq Sigma*
+
+
+---
+
+1.7.2 Example of a Formal Language
+
+Let:
+
+Sigma = {0,1}
+
+Define:
+
+L = {w in Sigma* | w contains an even number of 1s}
+
+Some strings belonging to L:
+
+epsilon 0 00 11 101 110 1111
+
+Some strings not belonging to L:
+
+1 01 10 111
+
+Why?
+
+Because they contain an odd number of 1s.
+
+
+---
+
+1.7.3 Language Representation
+
+A language can be represented in different ways.
+
+1. Set representation.
+2. Grammar representation.
+3. Regular expression representation.
+4. Automaton representation.
+
+Example:
+
+Consider:
+
+L = {a, aa, aaa, aaaa, ...}
+
+Set representation:
+
+L = {a^n | n >= 1}
+
+Regular expression:
+
+a+
+
+Grammar:
+
+S -> aS | a
+
+These representations describe the same language.
+
+
+---
+
+1.7.4 Formal Grammar
+
+A grammar is a mathematical system used to generate strings belonging to a language.
+
+A grammar is generally represented as:
+
+G = (V, Sigma, P, S)
+
+Where:
+
+V = Variables or non-terminals.
+
+Sigma = Terminals.
+
+P = Production rules.
+
+S = Start symbol.
+
+Example:
+
+Grammar:
+
+S -> aS | b
+
+Generated strings:
+
+b ab aab aaab aaaab
+
+Language:
+
+L = {a^n b | n >= 0}
+
+Derivation:
+
+S => aS => aaS => aab
+
+Therefore:
+
+The grammar generates the string aab.
+
+
+---
+
+1.7.5 Chomsky Hierarchy
+
+Noam Chomsky introduced a hierarchy of formal grammars.
+
+It classifies languages into four major categories.
+
+Type 3: Regular Languages
+
+Type 2: Context-Free Languages
+
+Type 1: Context-Sensitive Languages
+
+Type 0: Recursively Enumerable Languages
+
+ASCII DIAGRAM:
+
++--------------------------------+
+| TYPE 0: RECURSIVELY ENUMERABLE  |
+|                                |
+|   +------------------------+   |
+|   | TYPE 1: CONTEXT-       |   |
+|   | SENSITIVE              |   |
+|   |                        |   |
+|   |   +----------------+   |   |
+|   |   | TYPE 2:        |   |   |
+|   |   | CONTEXT-FREE   |   |   |
+|   |   |                |   |   |
+|   |   |   +--------+   |   |   |
+|   |   |   | TYPE 3 |   |   |   |
+|   |   |   | REGULAR|   |   |   |
+|   |   |   +--------+   |   |   |
+|   |   +----------------+   |   |
+|   +------------------------+   |
++--------------------------------+
+
+Mathematically:
+
+REGULAR subset CONTEXT-FREE subset CONTEXT-SENSITIVE subset RECURSIVELY ENUMERABLE
+
+This hierarchy is fundamental to formal language theory.
+
+We will study it in Chapter 21.
+
+============================================================ 1.8 COMPUTABILITY THEORY
+
+
+---
+
+1.8.1 What is Computability Theory?
+
+Computability Theory studies which mathematical problems can be solved by algorithms and which problems cannot be solved algorithmically.
+
+Its central question is:
+
+IS THIS PROBLEM COMPUTABLE?
+
+A problem is computable if there exists an effective algorithm that solves it under the required correctness and termination conditions.
+
+
+---
+
+1.8.2 Decidable Problems
+
+A decision problem asks a YES/NO question.
+
+A problem is decidable if there exists an algorithm that:
+
+1. Produces the correct answer.
+2. Terminates on every valid input.
+
+Example:
+
+Problem:
+
+Determine whether an integer is even.
+
+Algorithm:
+
+If n mod 2 = 0: Return YES Else: Return NO
+
+This algorithm always terminates.
+
+Therefore, the problem is decidable.
+
+
+---
+
+1.8.3 Undecidable Problems
+
+An undecidable problem is a decision problem for which no algorithm can correctly decide every valid instance while always terminating.
+
+Famous example:
+
+The Halting Problem.
+
+It asks:
+
+Given a program P and input x, will P eventually terminate when executed on x?
+
+We can represent it as:
+
+HALT(P, x)
+
+Question:
+
+Does program P halt on input x?
+
+Alan Turing proved that there is no general algorithm that decides this question for all possible programs and inputs.
+
+Important:
+
+This does not mean we cannot determine whether particular programs halt.
+
+For many individual programs, we can.
+
+The impossibility concerns a universal decision procedure that works correctly for every program-input pair.
+
+
+---
+
+1.8.4 Recursive and Recursively Enumerable Languages
+
+Two important classes:
+
+Recursive Languages:
+
+A language is recursive if a Turing machine decides membership in the language.
+
+It always halts and gives the correct YES/NO answer.
+
+Recursively Enumerable Languages:
+
+A language is recursively enumerable if a Turing machine recognizes it.
+
+For a member of the language, the machine eventually accepts.
+
+For a non-member, the machine may reject or run forever.
+
+Relationship:
+
+Every recursive language is recursively enumerable.
+
+But not every recursively enumerable language is recursive.
+
+ASCII DIAGRAM:
+
+RECURSIVELY ENUMERABLE
+   +--------------------------+
+   |                          |
+   |    RECURSIVE LANGUAGES   |
+   |      +------------+      |
+   |      |            |      |
+   |      +------------+      |
+   |                          |
+   +--------------------------+
+
+We will study this relationship in Chapter 29.
+
+
+---
+
+1.8.5 Importance of Computability Theory
+
+It helps us understand:
+
+1. Fundamental limits of algorithms.
+2. Mathematical undecidability.
+3. Program verification limitations.
+4. Formal reasoning about programs.
+5. Algorithmic problem classification.
+6. Theoretical limits of artificial intelligence.
+
+============================================================ 1.9 COMPLEXITY THEORY
+
+
+---
+
+1.9.1 What is Complexity Theory?
+
+Computational Complexity Theory studies the resources required to solve computational problems.
+
+Even if a problem is computable, solving it may require enormous resources.
+
+The two fundamental resources are:
+
+1. Time.
+2. Space.
+
+Time Complexity:
+
+Measures how the number of computational steps grows with input size.
+
+Space Complexity:
+
+Measures how much memory is required as input size grows.
+
+
+---
+
+1.9.2 Input Size
+
+Let:
+
+n = Input size.
+
+The complexity of an algorithm is generally expressed as a function of n.
+
+Example:
+
+An algorithm performs n operations.
+
+Time complexity:
+
+T(n) = n
+
+Another algorithm performs n^2 operations.
+
+Time complexity:
+
+T(n) = n^2
+
+
+---
+
+1.9.3 Asymptotic Notation
+
+Asymptotic notation describes how resource requirements grow for large input sizes.
+
+Three important notations:
+
+1. Big O
+2. Big Omega
+3. Big Theta
+
+Big O:
+
+Upper asymptotic bound.
+
+Big Omega:
+
+Lower asymptotic bound.
+
+Big Theta:
+
+Tight asymptotic bound.
+
+Example:
+
+T(n) = 3n^2 + 5n + 10
+
+For large n:
+
+T(n) = Theta(n^2)
+
+Because the quadratic term dominates the growth.
+
+
+---
+
+1.9.4 Complexity Classes
+
+Complexity classes group problems according to computational resource requirements.
+
+Important classes:
+
+P:
+
+Problems solvable by deterministic algorithms in polynomial time.
+
+NP:
+
+Problems whose YES instances have certificates verifiable in polynomial time.
+
+co-NP:
+
+The class of complements of NP languages.
+
+PSPACE:
+
+Problems solvable using polynomial space.
+
+EXPTIME:
+
+Problems solvable in deterministic exponential time.
+
+A simplified relationship diagram:
+
+EXPTIME
+            |
+         PSPACE
+            |
+           NP
+            |
+            P
+
+Important mathematical note:
+
+The inclusions:
+
+P subseteq NP subseteq PSPACE subseteq EXPTIME
+
+are established.
+
+Whether P = NP remains an open problem.
+
+The displayed diagram does not mean that all inclusions are known to be strict.
+
+
+---
+
+1.9.5 Example: Comparing Algorithms
+
+Suppose we have two algorithms.
+
+Algorithm A:
+
+T(n) = n
+
+Algorithm B:
+
+T(n) = n^2
+
+For n = 10:
+
+A = 10 operations.
+
+B = 100 operations.
+
+For n = 100:
+
+A = 100 operations.
+
+B = 10,000 operations.
+
+For n = 1000:
+
+A = 1000 operations.
+
+B = 1,000,000 operations.
+
+TABLE:
+
+Input Size	Algorithm A	Algorithm B
+
+10	10	100
+100	100	10000
+1000	1000	1000000
+
+
+Conclusion:
+
+The growth rate of an algorithm is extremely important.
+
+This is one of the central motivations for complexity theory.
+
+============================================================ 1.10 COMPUTATIONAL PARADIGMS
+
+
+---
+
+1.10.1 What is a Computational Paradigm?
+
+A computational paradigm is a general approach or model for organizing and performing computation.
+
+Different paradigms describe different ways of solving computational problems.
+
+Major computational paradigms include:
+
+1. Sequential Computation
+2. Parallel Computation
+3. Distributed Computation
+4. Nondeterministic Computation
+5. Probabilistic Computation
+6. Quantum Computation
+7. Functional Computation
+
+
+---
+
+1.10.2 Sequential Computation
+
+In sequential computation, instructions are executed in an ordered sequence.
+
+Example:
+
+Step 1: Read A. Step 2: Read B. Step 3: Calculate A + B. Step 4: Display result.
+
+ASCII DIAGRAM:
+
+INSTRUCTION 1
+      |
+      v
+INSTRUCTION 2
+      |
+      v
+INSTRUCTION 3
+      |
+      v
+INSTRUCTION 4
+      |
+      v
+    OUTPUT
+
+
+---
+
+1.10.3 Parallel Computation
+
+Parallel computation performs multiple computational operations simultaneously.
+
+Example:
+
+Suppose we want to calculate:
+
+S = 1 + 2 + 3 + 4
+
+Sequential approach:
+
+1 + 2 + 3 + 4 = 10
+
+Parallel approach:
+
+PROCESSOR 1: 1 + 2 = 3
+
+PROCESSOR 2: 3 + 4 = 7
+
+FINAL: 3 + 7 = 10
+
+ASCII DIAGRAM:
+
+INPUT
+           |
+    +------+------+
+    |             |
+    v             v
+PROCESSOR 1   PROCESSOR 2
+    |             |
+    v             v
+    3             7
+    |             |
+    +------+------+
+           |
+           v
+         RESULT
+           10
+
+
+---
+
+1.10.4 Distributed Computation
+
+Distributed computation uses multiple interconnected computers to perform a computational task.
+
+Example:
+
+A cloud computing system.
+
+ASCII DIAGRAM:
+
+CLIENT
+           |
+           v
+      NETWORK
+           |
+   +-------+-------+
+   |       |       |
+   v       v       v
+ NODE 1  NODE 2  NODE 3
+   |       |       |
+   +-------+-------+
+           |
+           v
+      FINAL RESULT
+
+Applications:
+
+1. Cloud computing.
+2. Distributed databases.
+3. Search engines.
+4. Large-scale data processing.
+
+
+---
+
+1.10.5 Nondeterministic Computation
+
+Nondeterministic computation is a mathematical computational model in which a machine may have multiple possible next transitions.
+
+A nondeterministic machine accepts an input if at least one permitted computational path accepts.
+
+Example:
+
+A nondeterministic machine may conceptually choose between two branches:
+
+q0
+            /  \
+           /    \
+          v      v
+         q1      q2
+          |      |
+          v      v
+       ACCEPT  REJECT
+
+If at least one path accepts, the input is accepted.
+
+Nondeterminism is especially important in the definition of NP.
+
+
+---
+
+1.10.6 Probabilistic Computation
+
+Probabilistic computation uses random choices during execution.
+
+Example:
+
+A randomized algorithm may choose a random number and use it to determine its next operation.
+
+Applications:
+
+1. Randomized algorithms.
+2. Cryptography.
+3. Primality testing.
+4. Approximation algorithms.
+
+Important complexity classes:
+
+RP co-RP BPP ZPP PP
+
+
+---
+
+1.10.7 Quantum Computation
+
+Quantum computation uses principles of quantum mechanics.
+
+Its fundamental information unit is the qubit.
+
+A classical bit has two possible values:
+
+0 or 1.
+
+A qubit is represented mathematically as:
+
+|psi> = alpha|0> + beta|1>
+
+Where:
+
+alpha and beta are complex amplitudes.
+
+They satisfy:
+
+|alpha|^2 + |beta|^2 = 1
+
+A quantum computational system uses quantum gates to transform quantum states.
+
+ASCII DIAGRAM:
+
+INPUT QUBITS
+         |
+         v
+   QUANTUM GATES
+         |
+         v
+   QUANTUM CIRCUIT
+         |
+         v
+     MEASUREMENT
+         |
+         v
+       OUTPUT
+
+Quantum computation is an important emerging area of theoretical computer science.
+
+============================================================ 1.11 LIMITS OF COMPUTATION
+
+This is one of the most fundamental sections of Theory of Computation.
+
+The central question:
+
+ARE THERE PROBLEMS THAT NO COMPUTER CAN SOLVE?
+
+The answer is:
+
+YES.
+
+There are mathematical problems for which no algorithm can provide a correct answer for every possible input under the required termination conditions.
+
+
+---
+
+1.11.1 Limits of Algorithms
+
+An algorithm is a finite, well-defined procedure for solving a problem.
+
+However, not every mathematical problem has an algorithmic solution.
+
+This means:
+
+Mathematical existence of a solution does not guarantee algorithmic computability.
+
+Example:
+
+A mathematical problem may be perfectly well-defined, but no algorithm may exist that solves all its instances.
+
+
+---
+
+1.11.2 The Halting Problem
+
+The Halting Problem is a fundamental example of an undecidable problem.
+
+Problem:
+
+Given a program P and an input x, determine whether P halts on x.
+
+Suppose we attempt to create a universal program:
+
+HALT(P, x)
+
+It returns:
+
+YES if P halts on x.
+
+NO if P does not halt on x.
+
+Turing proved that no such universally correct and always-terminating decision procedure exists.
+
+Why is this important?
+
+Because it establishes a fundamental limitation of algorithmic computation.
+
+We will study its complete mathematical proof in Chapter 30.
+
+
+---
+
+1.11.3 Diagonalization
+
+Diagonalization is a mathematical technique used to establish that certain sets or problems cannot be captured by a proposed enumeration or computational procedure.
+
+It was used by Cantor to demonstrate that real numbers are uncountable.
+
+It also plays an important role in computability theory.
+
+Basic idea:
+
+Construct an object that differs from every object in a proposed list at a specially selected position.
+
+This creates a contradiction with the assumption that the list contains every object.
+
+
+---
+
+1.11.4 Gödel's Incompleteness Theorems
+
+Kurt Gödel established two fundamental incompleteness theorems.
+
+First Incompleteness Theorem:
+
+Under appropriate consistency and effectiveness conditions, sufficiently expressive formal mathematical systems cannot prove every true arithmetic statement.
+
+Second Incompleteness Theorem:
+
+Under appropriate conditions, such a system cannot prove its own consistency using only its own resources.
+
+These theorems concern formal mathematical provability.
+
+They are related to the broader study of the limits of formal reasoning, although they are not simply statements that a particular computational problem is undecidable.
+
+
+---
+
+1.11.5 Fundamental Limits
+
+Important limitations studied in theoretical computer science include:
+
+1. Undecidable problems.
+2. Computational complexity lower bounds.
+3. Time limitations.
+4. Space limitations.
+5. Limits of formal proof systems.
+6. Limits of efficient computation.
+
+Important distinction:
+
+There are two different questions.
+
+Question A:
+
+Can a problem be solved at all?
+
+This is a computability question.
+
+Question B:
+
+Can a problem be solved efficiently?
+
+This is a complexity question.
+
+A problem may be computable but computationally expensive.
+
+For example, a problem may have an algorithm requiring exponential time.
+
+============================================================ 1.12 APPLICATIONS IN MODERN COMPUTER SCIENCE
+
+Theory of Computation is not limited to mathematical theory.
+
+It provides foundations for many practical areas.
+
+
+---
+
+1.12.1 Compiler Design
+
+A compiler translates source code into another representation, often machine code.
+
+Automata theory and formal language theory help in lexical analysis and parsing.
+
+COMPILER STRUCTURE:
+
+SOURCE PROGRAM
+         |
+         v
+  LEXICAL ANALYSIS
+         |
+         v
+   SYNTAX ANALYSIS
+         |
+         v
+  SEMANTIC ANALYSIS
+         |
+         v
+ INTERMEDIATE CODE
+         |
+         v
+   OPTIMIZATION
+         |
+         v
+   CODE GENERATION
+         |
+         v
+   MACHINE CODE
+
+Applications of TOC:
+
+1. Token recognition.
+2. Grammar design.
+3. Parsing.
+4. Syntax validation.
+
+
+---
+
+1.12.2 Artificial Intelligence
+
+Theory of Computation contributes to AI through:
+
+1. Computational complexity.
+2. Formal logic.
+3. Search algorithms.
+4. Automata-based models.
+5. Computability limitations.
+
+It helps determine whether certain AI problems can be solved efficiently or algorithmically.
+
+
+---
+
+1.12.3 Cryptography
+
+Cryptography depends on computational complexity.
+
+Many cryptographic constructions rely on computational problems believed to be difficult to solve efficiently.
+
+Examples of relevant mathematical areas:
+
+1. Number theory.
+2. Computational complexity.
+3. Randomized algorithms.
+4. Complexity assumptions.
+
+
+---
+
+1.12.4 Natural Language Processing
+
+Formal languages and grammars are important in language processing.
+
+Applications:
+
+1. Grammar analysis.
+2. Parsing.
+3. Syntax recognition.
+4. Language modeling.
+5. Structured text processing.
+
+
+---
+
+1.12.5 Software Verification
+
+Formal verification uses mathematical methods to establish properties of software and hardware systems.
+
+Examples:
+
+1. Model checking.
+2. Program correctness.
+3. Protocol verification.
+4. Temporal logic.
+5. State-space analysis.
+
+
+---
+
+1.12.6 Database Systems
+
+Formal logic and computational complexity are relevant to database query processing.
+
+Examples:
+
+1. Relational algebra.
+2. Query optimization.
+3. Query complexity.
+4. Logical query languages.
+
+
+---
+
+1.12.7 Digital Circuit Design
+
+Finite automata and Boolean algebra are used in designing sequential circuits.
+
+Examples:
+
+1. Counters.
+2. Controllers.
+3. Traffic-light systems.
+4. Communication protocols.
+
+
+---
+
+1.12.8 Formal Verification of Protocols
+
+Communication protocols can be represented using state-transition systems.
+
+Example:
+
+A simplified connection protocol:
+
+CLOSED
+      |
+      | CONNECT
+      v
+   CONNECTED
+      |
+      | DISCONNECT
+      v
+    CLOSED
+
+Formal methods can help verify whether a protocol satisfies required properties.
+
+============================================================ CHAPTER 1 — IMPORTANT MATHEMATICAL DEFINITIONS
+
+Definition 1: Computation
+
+A systematic process of transforming input into output according to specified computational rules.
+
+Definition 2: Algorithm
+
+A finite, precisely specified procedure for solving a computational problem.
+
+Definition 3: Computational Model
+
+A mathematical abstraction describing the behavior and capabilities of a computational system.
+
+Definition 4: Abstract Machine
+
+A theoretical machine defined through mathematical rules rather than physical implementation.
+
+Definition 5: Formal System
+
+A mathematical framework consisting of symbols, formation rules, axioms, and inference rules.
+
+Definition 6: Automaton
+
+An abstract computational machine that processes input according to a specified transition structure.
+
+Definition 7: Alphabet
+
+A finite, non-empty set of symbols.
+
+Definition 8: String
+
+A finite sequence of symbols selected from an alphabet.
+
+Definition 9: Formal Language
+
+A set of strings over an alphabet.
+
+Definition 10: Decidable Problem
+
+A decision problem for which an algorithm exists that always terminates and gives the correct answer.
+
+Definition 11: Undecidable Problem
+
+A decision problem for which no algorithm can always terminate and correctly decide every valid instance.
+
+Definition 12: Time Complexity
+
+A measure of the computational time required by an algorithm as a function of input size.
+
+Definition 13: Space Complexity
+
+A measure of the memory required by an algorithm as a function of input size.
+
+Definition 14: Computational Paradigm
+
+A general approach or model for organizing and performing computation.
+
+============================================================ CHAPTER 1 — IMPORTANT THEORETICAL RELATIONSHIPS
+
+1. Computation:
+
+Input -> Processing -> Output
+
+2. Theory of Computation:
+
+Automata Theory Computability Theory Complexity Theory
+
+3. Formal Language Hierarchy:
+
+Regular subset Context-Free subset Context-Sensitive subset Recursively Enumerable
+
+4. Computational Models:
+
+Finite Automata Pushdown Automata Linear Bounded Automata Turing Machines
+
+5. Complexity:
+
+Time Complexity Space Complexity
+
+6. Computability:
+
+Decidable Problems Undecidable Problems
+
+============================================================ CHAPTER 1 — COMMON MISCONCEPTIONS
+
+MISCONCEPTION 1:
+
+Every mathematical problem can be solved by a computer.
+
+CORRECTION:
+
+Some mathematical decision problems are undecidable.
+
+MISCONCEPTION 2:
+
+If a problem is computable, it must be efficient.
+
+CORRECTION:
+
+A computable problem may require enormous computational resources.
+
+MISCONCEPTION 3:
+
+A finite automaton and a Turing machine have the same computational power.
+
+CORRECTION:
+
+A Turing machine is substantially more powerful as a language recognizer.
+
+MISCONCEPTION 4:
+
+Nondeterministic computation means random computation.
+
+CORRECTION:
+
+Nondeterminism and probabilistic computation are different mathematical models.
+
+MISCONCEPTION 5:
+
+Every recursively enumerable language is recursive.
+
+CORRECTION:
+
+Every recursive language is recursively enumerable, but the reverse inclusion does not hold.
+
+MISCONCEPTION 6:
+
+The P versus NP problem has been solved.
+
+CORRECTION:
+
+P versus NP remains an open mathematical problem.
+
+MISCONCEPTION 7:
+
+A formal language must be a natural language such as English.
+
+CORRECTION:
+
+A formal language is a mathematical set of strings over an alphabet.
+
+============================================================ CHAPTER 1 — COMPREHENSIVE SUMMARY
+
+In this chapter, we studied the foundations of Theory of Computation.
+
+The major concepts are:
+
+1. Computation describes systematic information processing.
+
+2. Theory of Computation studies the mathematical foundations and limitations of computational systems.
+
+3. Historical developments by Babbage, Lovelace, Church, Turing, and others established the foundations of modern theoretical computer science.
+
+4. Computational models describe different mathematical approaches to computation.
+
+5. Abstract machines provide theoretical representations of computational systems.
+
+6. Formal systems establish mathematical rules for symbolic reasoning and proof construction.
+
+7. Automata Theory studies abstract machines and language recognition.
+
+8. Formal Language Theory studies sets of strings and their mathematical representations.
+
+9. Computability Theory investigates which problems can and cannot be solved algorithmically.
+
+10. Complexity Theory investigates the computational resources required to solve problems.
+
+11. Computational paradigms describe different approaches to performing computation.
+
+12. Limits of computation establish that not every well-defined problem can be solved algorithmically.
+
+13. Theory of Computation has applications in compilers, AI, cryptography, databases, formal verification, and digital systems.
+
+============================================================ CHAPTER 1 — FINAL KNOWLEDGE MAP
+
+THEORY OF COMPUTATION
+                       |
+    +------------------+------------------+
+    |                  |                  |
+    v                  v                  v
+AUTOMATA          COMPUTABILITY       COMPLEXITY
+ THEORY              THEORY             THEORY
+    |                  |                  |
+    v                  v                  v
+
+MACHINES            DECIDABILITY       EFFICIENCY |                  |                  | v                  v                  v LANGUAGES           UNDECIDABILITY     TIME & SPACE |                  |                  | +------------------+------------------+ | v THEORETICAL COMPUTER SCIENCE
+
+============================================================ CHAPTER 1 — COMPLETION STATUS
+
+Chapter: 1 — Introduction to Theory of Computation
+
+Total topics: 12
+
+1. Introduction to Computation: COMPLETED
+2. Historical Development: COMPLETED
+3. Computational Models: COMPLETED
+4. Abstract Machines: COMPLETED
+5. Formal Systems: COMPLETED
+6. Automata Theory: COMPLETED
+7. Formal Language Theory: COMPLETED
+8. Computability Theory: COMPLETED
+9. Complexity Theory: COMPLETED
+10. Computational Paradigms: COMPLETED
+11. Limits of Computation: COMPLETED
+12. Applications in Modern Computer Science: COMPLETED
+
+Theory Progress: 1/50 chapters
+
+Phase 1 Progress: 1/4 chapters
+
+Overall Syllabus Progress: 2%
+
+Current Phase: PHASE 1 — MATHEMATICAL FOUNDATIONS
+
+Next Chapter:
+
+CHAPTER 2 — DISCRETE MATHEMATICS FOR THEORETICAL COMPUTER SCIENCE
+
+============================================================ END OF CHAPTER 1
+
+Study instruction: Chapter 1 provides the conceptual foundation. Its mathematical concepts will be developed much more rigorously in subsequent chapters. In particular, formal proofs, automata constructions, and complexity-theoretic arguments will receive dedicated treatment.
+
+We will continue following the finalized 50-chapter syllabus in order. Practice mode will begin after completion of the full theory syllabus, as instructed.

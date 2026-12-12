@@ -1,0 +1,3800 @@
+THEORY OF COMPUTATION
+
+PHASE 1 — MATHEMATICAL FOUNDATIONS
+
+CHAPTER 2 — DISCRETE MATHEMATICS FOR THEORETICAL COMPUTER SCIENCE
+
+Level: PhD 1st Year Subject: Theory of Computation Chapter: 2 Total Topics: 14 Difficulty: Advanced Mathematical Foundations Explanation: Simple English Format: Plain Text + ASCII Diagrams + Mathematical Examples + Proofs
+
+============================================================ CHAPTER 2 — COMPLETE CONTENTS
+
+2.1 Set Theory 2.2 Relations 2.3 Functions 2.4 Equivalence Relations 2.5 Partial Orders 2.6 Lattices 2.7 Mathematical Induction 2.8 Strong Induction 2.9 Structural Induction 2.10 Recursive Definitions 2.11 Infinite Sets 2.12 Countability and Uncountability 2.13 Cantor's Diagonalization 2.14 Cardinality of Infinite Sets
+
+============================================================ 2.1 SET THEORY
+
+2.1.1 Introduction to Set Theory
+
+Set Theory is a branch of mathematical logic that studies collections of objects.
+
+These collections are called sets.
+
+The objects inside a set are called elements or members.
+
+Set Theory provides the mathematical foundation for:
+
+1. Automata Theory.
+2. Formal Language Theory.
+3. Relations and Functions.
+4. Mathematical Logic.
+5. Computability Theory.
+6. Computational Complexity.
+7. Database Theory.
+
+Example:
+
+A = {1, 2, 3, 4, 5}
+
+Here:
+
+A is a set.
+
+1, 2, 3, 4, 5 are elements of A.
+
+We write:
+
+1 ∈ A
+
+Meaning: 1 belongs to A.
+
+We write:
+
+7 ∉ A
+
+Meaning: 7 does not belong to A.
+
+
+---
+
+2.1.2 Representation of Sets
+
+There are three common ways to represent sets.
+
+A. Roster Method
+
+List all elements inside curly brackets.
+
+Example:
+
+A = {2, 4, 6, 8, 10}
+
+B. Set Builder Method
+
+Describe a property that every element satisfies.
+
+Example:
+
+A = {x ∈ N | x is even and x <= 10}
+
+C. Descriptive Method
+
+Describe the set using ordinary language.
+
+Example:
+
+A = The set of all even natural numbers less than or equal to 10.
+
+
+---
+
+2.1.3 Types of Sets
+
+1. Empty Set
+
+A set containing no elements.
+
+Symbol:
+
+∅
+
+Example:
+
+A = {x ∈ N | x < 0}
+
+If N = {0, 1, 2, 3, ...}, then:
+
+A = ∅
+
+2. Singleton Set
+
+A set containing exactly one element.
+
+Example:
+
+A = {5}
+
+3. Finite Set
+
+A set containing a finite number of elements.
+
+Example:
+
+A = {1, 2, 3, 4}
+
+4. Infinite Set
+
+A set containing infinitely many elements.
+
+Example:
+
+N = {0, 1, 2, 3, ...}
+
+5. Equal Sets
+
+Two sets are equal if they contain exactly the same elements.
+
+Example:
+
+A = {1, 2, 3}
+
+B = {3, 2, 1}
+
+Therefore:
+
+A = B
+
+Order does not matter in a set.
+
+6. Equivalent Sets
+
+Two sets are equivalent if there exists a bijection between them.
+
+Example:
+
+A = {1, 2, 3}
+
+B = {a, b, c}
+
+Both contain three elements.
+
+Therefore, they are equivalent.
+
+7. Disjoint Sets
+
+Two sets are disjoint if they have no common elements.
+
+Mathematically:
+
+A ∩ B = ∅
+
+Example:
+
+A = {1, 2, 3}
+
+B = {4, 5, 6}
+
+8. Universal Set
+
+The universal set contains all objects under consideration in a particular discussion.
+
+Symbol:
+
+U
+
+Example:
+
+U = {1, 2, 3, 4, 5, 6}
+
+A = {1, 2, 3}
+
+B = {4, 5, 6}
+
+
+---
+
+2.1.4 Subsets
+
+A set A is called a subset of B if every element of A also belongs to B.
+
+Notation:
+
+A ⊆ B
+
+Mathematical definition:
+
+A ⊆ B iff:
+
+For every x,
+
+x ∈ A implies x ∈ B.
+
+Example:
+
+A = {1, 2}
+
+B = {1, 2, 3, 4}
+
+Therefore:
+
+A ⊆ B
+
+ASCII DIAGRAM:
+
++----------------------+
+   |          B           |
+   |                      |
+   |    +-----------+     |
+   |    |     A     |     |
+   |    |  1, 2     |     |
+   |    +-----------+     |
+   |       3, 4           |
+   +----------------------+
+
+Proper Subset:
+
+A is a proper subset of B if:
+
+A ⊆ B and A != B.
+
+Notation:
+
+A ⊂ B
+
+Example:
+
+{1, 2} ⊂ {1, 2, 3}
+
+Important properties:
+
+1. Every set is a subset of itself.
+
+A ⊆ A
+
+2. Empty set is a subset of every set.
+
+∅ ⊆ A
+
+3. If A ⊆ B and B ⊆ C, then:
+
+A ⊆ C
+
+This property is called transitivity of subset inclusion.
+
+
+---
+
+2.1.5 Power Set
+
+The power set of A is the set of all subsets of A.
+
+Notation:
+
+P(A) or 2^A
+
+Example:
+
+A = {1, 2}
+
+All possible subsets:
+
+∅ {1} {2} {1, 2}
+
+Therefore:
+
+P(A) = {∅, {1}, {2}, {1, 2}}
+
+Number of elements in a power set:
+
+If:
+
+|A| = n
+
+Then:
+
+|P(A)| = 2^n
+
+Example:
+
+A = {a, b, c}
+
+Number of elements:
+
+|A| = 3
+
+Therefore:
+
+|P(A)| = 2^3 = 8
+
+The power set is:
+
+P(A) = { ∅, {a}, {b}, {c}, {a,b}, {a,c}, {b,c}, {a,b,c} }
+
+ASCII DIAGRAM:
+
+A = {a,b,c}
+            |
+            v
+      POWER SET
+            |
+ +----------+----------+
+ |          |          |
+ v          v          v
+∅          {a}        {b}
+ |          |          |
+ +----------+----------+
+            |
+            v
+      {a,b}, {a,c}
+      {b,c}, {a,b,c}
+
+Why is the power set important?
+
+Power sets are used in:
+
+1. Automata constructions.
+2. Subset construction of NFA to DFA.
+3. State-space analysis.
+4. Formal logic.
+5. Computational complexity.
+
+For example, the subset construction algorithm converts an NFA into a DFA by considering subsets of NFA states.
+
+
+---
+
+2.1.6 Set Operations
+
+Consider:
+
+A = {1, 2, 3, 4}
+
+B = {3, 4, 5, 6}
+
+A. Union
+
+Union contains all elements that belong to A or B or both.
+
+Notation:
+
+A ∪ B
+
+Example:
+
+A ∪ B = {1, 2, 3, 4, 5, 6}
+
+B. Intersection
+
+Intersection contains elements common to both sets.
+
+Notation:
+
+A ∩ B
+
+Example:
+
+A ∩ B = {3, 4}
+
+C. Difference
+
+A - B contains elements belonging to A but not B.
+
+Example:
+
+A - B = {1, 2}
+
+Similarly:
+
+B - A = {5, 6}
+
+D. Complement
+
+The complement of A contains all elements of the universal set that are not in A.
+
+Notation:
+
+A'
+
+or
+
+A^c
+
+Example:
+
+U = {1, 2, 3, 4, 5, 6}
+
+A = {1, 2, 3}
+
+A^c = {4, 5, 6}
+
+E. Symmetric Difference
+
+Contains elements that belong to exactly one of the two sets.
+
+Notation:
+
+A △ B
+
+Definition:
+
+A △ B = (A - B) ∪ (B - A)
+
+Example:
+
+A = {1, 2, 3}
+
+B = {3, 4, 5}
+
+A △ B = {1, 2, 4, 5}
+
+
+---
+
+2.1.7 Cartesian Product
+
+The Cartesian product of two sets A and B is the set of all ordered pairs (a,b) such that:
+
+a ∈ A and b ∈ B.
+
+Notation:
+
+A × B
+
+Mathematical definition:
+
+A × B = {(a,b) | a ∈ A and b ∈ B}
+
+Example:
+
+A = {1, 2}
+
+B = {a, b}
+
+Then:
+
+A × B = { (1,a), (1,b), (2,a), (2,b) }
+
+Important:
+
+(a,b) is generally different from (b,a).
+
+Therefore:
+
+A × B is generally not equal to B × A.
+
+Number of elements:
+
+If:
+
+|A| = m
+
+|B| = n
+
+Then:
+
+|A × B| = m × n
+
+Example:
+
+|A| = 3
+
+|B| = 4
+
+Then:
+
+|A × B| = 12
+
+
+---
+
+2.1.8 Important Set Identities
+
+1. Commutative Laws
+
+A ∪ B = B ∪ A
+
+A ∩ B = B ∩ A
+
+2. Associative Laws
+
+(A ∪ B) ∪ C = A ∪ (B ∪ C)
+
+(A ∩ B) ∩ C = A ∩ (B ∩ C)
+
+3. Distributive Laws
+
+A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)
+
+A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C)
+
+4. Identity Laws
+
+A ∪ ∅ = A
+
+A ∩ U = A
+
+5. Domination Laws
+
+A ∪ U = U
+
+A ∩ ∅ = ∅
+
+6. Idempotent Laws
+
+A ∪ A = A
+
+A ∩ A = A
+
+7. Complement Laws
+
+A ∪ A^c = U
+
+A ∩ A^c = ∅
+
+8. Double Complement Law
+
+(A^c)^c = A
+
+9. De Morgan's Laws
+
+(A ∪ B)^c = A^c ∩ B^c
+
+(A ∩ B)^c = A^c ∪ B^c
+
+These identities are frequently used in mathematical proofs and Boolean algebra.
+
+
+---
+
+2.1.9 Important Example: Power Set and Automata
+
+Suppose an NFA contains three states:
+
+Q = {q0, q1, q2}
+
+When converting the NFA into a DFA, the new states are subsets of Q.
+
+Therefore:
+
+P(Q) contains:
+
+∅
+
+{q0}
+
+{q1}
+
+{q2}
+
+{q0,q1}
+
+{q0,q2}
+
+{q1,q2}
+
+{q0,q1,q2}
+
+Total:
+
+2^3 = 8 possible subsets.
+
+Thus, the resulting DFA can have at most 8 states.
+
+This is a direct application of power-set theory.
+
+============================================================ 2.2 RELATIONS
+
+2.2.1 Introduction to Relations
+
+A relation describes a connection between elements of sets.
+
+For example:
+
+1 is less than 5.
+
+2 is equal to 2.
+
+Alice is connected to Bob.
+
+Mathematically, relations are represented using ordered pairs.
+
+A relation R from A to B is a subset of the Cartesian product:
+
+R ⊆ A × B
+
+Example:
+
+A = {1, 2, 3}
+
+B = {2, 3, 4}
+
+Define:
+
+R = {(1,2), (2,3), (3,4)}
+
+Here, R describes a relationship between elements of A and B.
+
+
+---
+
+2.2.2 Types of Relations
+
+1. Empty Relation
+
+A relation containing no ordered pairs.
+
+R = ∅
+
+2. Universal Relation
+
+A relation containing every possible ordered pair.
+
+R = A × A
+
+3. Identity Relation
+
+A relation containing pairs of the form (a,a).
+
+Example:
+
+A = {1,2,3}
+
+I = {(1,1),(2,2),(3,3)}
+
+4. Inverse Relation
+
+If:
+
+R = {(1,2),(2,3)}
+
+Then:
+
+R^-1 = {(2,1),(3,2)}
+
+5. Reflexive Relation
+
+A relation R on A is reflexive if:
+
+For every a ∈ A,
+
+(a,a) ∈ R.
+
+Example:
+
+A = {1,2,3}
+
+R = { (1,1), (2,2), (3,3), (1,2) }
+
+This relation is reflexive.
+
+6. Irreflexive Relation
+
+A relation is irreflexive if:
+
+For every a ∈ A,
+
+(a,a) ∉ R.
+
+Example:
+
+The relation < on integers is irreflexive.
+
+7. Symmetric Relation
+
+A relation is symmetric if:
+
+(a,b) ∈ R implies (b,a) ∈ R.
+
+Example:
+
+R = {(1,2),(2,1)}
+
+This relation is symmetric.
+
+8. Antisymmetric Relation
+
+A relation is antisymmetric if:
+
+If (a,b) ∈ R and (b,a) ∈ R,
+
+Then:
+
+a = b.
+
+Example:
+
+The relation ≤ on integers is antisymmetric.
+
+9. Transitive Relation
+
+A relation is transitive if:
+
+If:
+
+(a,b) ∈ R
+
+and
+
+(b,c) ∈ R
+
+Then:
+
+(a,c) ∈ R.
+
+Example:
+
+If:
+
+1 ≤ 2
+
+and
+
+2 ≤ 3
+
+Then:
+
+1 ≤ 3.
+
+
+---
+
+2.2.3 Representation of Relations
+
+Relations can be represented using:
+
+1. Ordered pairs.
+2. Directed graphs.
+3. Matrices.
+
+Example:
+
+A = {1,2,3}
+
+R = {(1,2),(2,3),(1,3)}
+
+Directed graph:
+
+1 -----> 2
+ \        |
+  \       |
+   \      v
+    ----> 3
+
+Adjacency matrix:
+
+1  2  3
++---------
+
+1 | 0  1  1 2 | 0  0  1 3 | 0  0  0
+
+A matrix entry is 1 if the corresponding ordered pair belongs to R; otherwise, it is 0.
+
+
+---
+
+2.2.4 Composition of Relations
+
+Suppose:
+
+R is a relation from A to B.
+
+S is a relation from B to C.
+
+The composition S ○ R relates a to c if there exists some b such that:
+
+(a,b) ∈ R
+
+and
+
+(b,c) ∈ S.
+
+Example:
+
+R = {(1,2),(2,3)}
+
+S = {(2,4),(3,5)}
+
+Then:
+
+S ○ R = {(1,4),(2,5)}
+
+Explanation:
+
+1 --R--> 2 --S--> 4
+
+2 --R--> 3 --S--> 5
+
+Therefore:
+
+S ○ R = {(1,4),(2,5)}
+
+
+---
+
+2.2.5 Transitive Closure
+
+The transitive closure of a relation is the smallest transitive relation containing the original relation.
+
+Example:
+
+R = {(1,2),(2,3)}
+
+But:
+
+(1,3) is missing.
+
+For transitivity, we need:
+
+(1,3).
+
+Therefore:
+
+R+ = {(1,2),(2,3),(1,3)}
+
+The transitive closure is useful in:
+
+1. Graph reachability.
+2. Database queries.
+3. Program analysis.
+4. Automata theory.
+5. Network analysis.
+
+
+---
+
+2.2.6 Warshall's Algorithm
+
+Warshall's algorithm computes the transitive closure of a directed graph using its adjacency matrix.
+
+Basic idea:
+
+Check whether an intermediate vertex k allows a path from i to j.
+
+Boolean update:
+
+R[i][j] = R[i][j] OR (R[i][k] AND R[k][j])
+
+The algorithm considers every vertex as an intermediate vertex.
+
+Time complexity:
+
+O(n^3)
+
+Example:
+
+If:
+
+1 -> 2
+
+2 -> 3
+
+Then the algorithm discovers:
+
+1 -> 3
+
+ASCII DIAGRAM:
+
+1 -----> 2 -----> 3
+ \_______________^
+      New path
+
+This algorithm is important in graph theory and computational analysis.
+
+============================================================ 2.3 FUNCTIONS
+
+2.3.1 Introduction to Functions
+
+A function is a special type of relation that assigns exactly one output to every input in its domain.
+
+Notation:
+
+f : A -> B
+
+Where:
+
+A = Domain
+
+B = Codomain
+
+A function must satisfy:
+
+1. Every element of A must have an output.
+2. Every element of A must have exactly one output.
+
+Example:
+
+f(x) = x^2
+
+Let:
+
+A = {1,2,3}
+
+B = {1,4,9,16}
+
+Then:
+
+f(1) = 1
+
+f(2) = 4
+
+f(3) = 9
+
+
+---
+
+2.3.2 Domain, Codomain and Range
+
+Domain:
+
+Set of all possible inputs.
+
+Codomain:
+
+Set of permitted outputs.
+
+Range:
+
+Set of outputs actually produced.
+
+Example:
+
+f : A -> B
+
+A = {1,2,3}
+
+B = {1,4,9,16}
+
+f(x) = x^2
+
+Then:
+
+Domain = {1,2,3}
+
+Codomain = {1,4,9,16}
+
+Range = {1,4,9}
+
+ASCII DIAGRAM:
+
+DOMAIN                 CODOMAIN
+
+    1  ----------------->  1
+    2  ----------------->  4
+    3  ----------------->  9
+                          16
+
+Notice:
+
+16 belongs to the codomain but not to the range.
+
+
+---
+
+2.3.3 Types of Functions
+
+A. Injective Function (One-to-One)
+
+A function is injective if different inputs always produce different outputs.
+
+Mathematical condition:
+
+f(a) = f(b) implies a = b.
+
+Example:
+
+f(x) = 2x
+
+For integer inputs:
+
+f(1) = 2
+
+f(2) = 4
+
+f(3) = 6
+
+No two different inputs produce the same output.
+
+B. Surjective Function (Onto)
+
+A function is surjective if every element of the codomain has at least one preimage.
+
+Mathematical condition:
+
+For every y ∈ B, there exists x ∈ A such that:
+
+f(x) = y.
+
+Example:
+
+A = {1,2,3}
+
+B = {a,b,c}
+
+f(1)=a
+
+f(2)=b
+
+f(3)=c
+
+Every codomain element is reached.
+
+Therefore, f is surjective.
+
+C. Bijective Function
+
+A function is bijective if it is both injective and surjective.
+
+Example:
+
+f : {1,2,3} -> {a,b,c}
+
+1 -> a
+
+2 -> b
+
+3 -> c
+
+Every element has exactly one corresponding element.
+
+Therefore, f is bijective.
+
+ASCII DIAGRAM:
+
+INJECTIVE:
+
+1 -----> a 2 -----> b 3 -----> c
+
+SURJECTIVE:
+
+1 -----> a 2 -----> b 3 -----> b
+
+4 -----> c
+
+BIJECTIVE:
+
+1 -----> a 2 -----> b 3 -----> c
+
+
+---
+
+2.3.4 Many-to-One Function
+
+Different inputs may produce the same output.
+
+Example:
+
+f(x) = x^2
+
+Domain:
+
+{-2,-1,0,1,2}
+
+Range:
+
+{0,1,4}
+
+Because:
+
+f(-2) = 4
+
+f(2) = 4
+
+Therefore, this function is not injective.
+
+
+---
+
+2.3.5 Composition of Functions
+
+Suppose:
+
+f : A -> B
+
+g : B -> C
+
+The composition is:
+
+(g ○ f)(x) = g(f(x))
+
+Example:
+
+f(x) = x + 2
+
+g(x) = 3x
+
+Then:
+
+(g ○ f)(x) = g(x+2)
+
+= 3(x+2)
+
+= 3x + 6
+
+Important:
+
+Function composition is generally not commutative.
+
+g ○ f != f ○ g
+
+
+---
+
+2.3.6 Inverse Functions
+
+A function has an inverse function if it is bijective.
+
+If:
+
+f : A -> B
+
+Then:
+
+f^-1 : B -> A
+
+Example:
+
+f(x) = x + 5
+
+Then:
+
+f^-1(x) = x - 5
+
+Verification:
+
+f^-1(f(x)) = x
+
+f(f^-1(x)) = x
+
+Both conditions must hold.
+
+
+---
+
+2.3.7 Important Function Properties
+
+1. Identity Function
+
+f(x) = x
+
+2. Constant Function
+
+f(x) = c
+
+3. Floor Function
+
+floor(x) gives the greatest integer less than or equal to x.
+
+Example:
+
+floor(3.7) = 3
+
+floor(-2.3) = -3
+
+4. Ceiling Function
+
+ceil(x) gives the smallest integer greater than or equal to x.
+
+Example:
+
+ceil(3.2) = 4
+
+ceil(-2.3) = -2
+
+5. Characteristic Function
+
+For a set A, its characteristic function is:
+
+chi_A(x) = 1 if x ∈ A
+
+chi_A(x) = 0 if x ∉ A
+
+Example:
+
+A = {1,3,5}
+
+Then:
+
+chi_A(3) = 1
+
+chi_A(4) = 0
+
+Characteristic functions are useful in mathematical logic and computability theory.
+
+============================================================ 2.4 EQUIVALENCE RELATIONS
+
+2.4.1 Introduction
+
+An equivalence relation is a relation that satisfies three properties:
+
+1. Reflexivity.
+2. Symmetry.
+3. Transitivity.
+
+A relation R on A is an equivalence relation if:
+
+Reflexive:
+
+aRa for every a ∈ A.
+
+Symmetric:
+
+aRb implies bRa.
+
+Transitive:
+
+aRb and bRc imply aRc.
+
+
+---
+
+2.4.2 Example: Congruence Modulo 3
+
+Define a relation on integers:
+
+a R b iff:
+
+a ≡ b (mod 3)
+
+This means:
+
+3 divides (a-b).
+
+Example:
+
+4 ≡ 1 (mod 3)
+
+Because:
+
+4 - 1 = 3
+
+Similarly:
+
+7 ≡ 1 (mod 3)
+
+And:
+
+10 ≡ 1 (mod 3)
+
+Therefore:
+
+1, 4, 7, 10, 13, ...
+
+belong to the same equivalence class.
+
+
+---
+
+2.4.3 Proof of Equivalence Relation
+
+We prove that congruence modulo 3 is an equivalence relation.
+
+Step 1: Reflexivity
+
+For every integer a:
+
+a - a = 0
+
+Since 3 divides 0:
+
+a ≡ a (mod 3).
+
+Therefore, reflexivity holds.
+
+Step 2: Symmetry
+
+Suppose:
+
+a ≡ b (mod 3)
+
+Then:
+
+3 | (a-b)
+
+Therefore:
+
+a-b = 3k
+
+for some integer k.
+
+Multiplying by -1:
+
+b-a = -3k
+
+Since -k is also an integer:
+
+3 | (b-a)
+
+Therefore:
+
+b ≡ a (mod 3).
+
+Symmetry holds.
+
+Step 3: Transitivity
+
+Suppose:
+
+a ≡ b (mod 3)
+
+and:
+
+b ≡ c (mod 3)
+
+Then:
+
+a-b = 3k
+
+b-c = 3m
+
+Adding:
+
+a-c = 3(k+m)
+
+Since k+m is an integer:
+
+a ≡ c (mod 3).
+
+Transitivity holds.
+
+Hence, congruence modulo 3 is an equivalence relation.
+
+
+---
+
+2.4.4 Equivalence Classes
+
+An equivalence class contains all elements equivalent to a particular element.
+
+Notation:
+
+[a]
+
+Definition:
+
+[a] = {x ∈ A | xRa}
+
+For integers modulo 3:
+
+[0] = {...,-6,-3,0,3,6,9,...}
+
+[1] = {...,-5,-2,1,4,7,10,...}
+
+[2] = {...,-4,-1,2,5,8,11,...}
+
+These three classes partition the integers.
+
+ASCII DIAGRAM:
+
+INTEGERS
+            |
+   +--------+--------+
+   |        |        |
+   v        v        v
+  [0]      [1]      [2]
+   |        |        |
+  0,3      1,4      2,5
+  6,9      7,10     8,11
+
+
+---
+
+2.4.5 Quotient Set
+
+The quotient set is the set of all equivalence classes.
+
+Notation:
+
+A/R
+
+For integers modulo 3:
+
+Z/3Z = {[0],[1],[2]}
+
+It contains three equivalence classes.
+
+Applications:
+
+1. Modular arithmetic.
+2. Algebraic structures.
+3. Automata minimization.
+4. Formal language theory.
+5. Construction of quotient structures.
+
+
+---
+
+2.4.6 Fundamental Theorem of Equivalence Relations
+
+Every equivalence relation on a set determines a partition of that set.
+
+Conversely, every partition of a set determines an equivalence relation.
+
+Meaning:
+
+Equivalence relations and partitions describe the same mathematical structure in two different ways.
+
+Proof idea:
+
+Let R be an equivalence relation on A.
+
+Every element belongs to its own equivalence class because R is reflexive.
+
+If two equivalence classes overlap, then their representatives are equivalent because of symmetry and transitivity.
+
+Therefore, two equivalence classes are either identical or disjoint.
+
+Also, every element belongs to some equivalence class.
+
+Hence, the equivalence classes form a partition of A.
+
+============================================================ 2.5 PARTIAL ORDERS
+
+2.5.1 Introduction
+
+A partial order is a relation that satisfies:
+
+1. Reflexivity.
+2. Antisymmetry.
+3. Transitivity.
+
+A set equipped with a partial order is called a partially ordered set or poset.
+
+Notation:
+
+(A, ≤)
+
+
+---
+
+2.5.2 Example: Subset Relation
+
+Let:
+
+A = P({a,b})
+
+Then:
+
+A = { ∅, {a}, {b}, {a,b} }
+
+Define the relation:
+
+X ≤ Y iff X ⊆ Y.
+
+This is a partial order.
+
+Why?
+
+Reflexivity:
+
+X ⊆ X.
+
+Antisymmetry:
+
+If X ⊆ Y and Y ⊆ X, then X = Y.
+
+Transitivity:
+
+If X ⊆ Y and Y ⊆ Z, then X ⊆ Z.
+
+
+---
+
+2.5.3 Hasse Diagram
+
+A Hasse diagram is a simplified graphical representation of a finite partially ordered set.
+
+For the subset relation:
+
+P({a,b})
+
+ASCII DIAGRAM:
+
+{a,b}
+         /   \
+        /     \
+      {a}     {b}
+        \     /
+         \   /
+           ∅
+
+Interpretation:
+
+∅ is below every element.
+
+{a,b} is above every element.
+
+{a} and {b} are incomparable.
+
+Important:
+
+In a Hasse diagram, reflexive loops and transitive edges are omitted.
+
+
+---
+
+2.5.4 Comparable and Incomparable Elements
+
+Two elements a and b are comparable if:
+
+a ≤ b
+
+or
+
+b ≤ a.
+
+Otherwise, they are incomparable.
+
+Example:
+
+In the subset relation:
+
+{a} and {a,b} are comparable.
+
+Because:
+
+{a} ⊆ {a,b}
+
+But:
+
+{a} and {b} are incomparable.
+
+Because neither is a subset of the other.
+
+
+---
+
+2.5.5 Total Order
+
+A partial order becomes a total order if every pair of elements is comparable.
+
+Example:
+
+(N, ≤)
+
+For any two natural numbers a and b:
+
+a ≤ b or b ≤ a.
+
+Therefore, natural numbers under the usual ≤ relation form a total order.
+
+Example of a partial order that is not total:
+
+(P({a,b}), ⊆)
+
+Because:
+
+{a} and {b} are incomparable.
+
+
+---
+
+2.5.6 Minimal and Maximal Elements
+
+Minimal Element:
+
+An element with no strictly smaller element in the poset.
+
+Maximal Element:
+
+An element with no strictly larger element in the poset.
+
+For:
+
+P({a,b})
+
+Under subset inclusion:
+
+Minimal element:
+
+∅
+
+Maximal element:
+
+{a,b}
+
+Important distinction:
+
+Minimal does not always mean least.
+
+Maximal does not always mean greatest.
+
+Least Element:
+
+An element that is less than or equal to every element.
+
+Greatest Element:
+
+An element that is greater than or equal to every element.
+
+A finite poset may have multiple minimal or maximal elements, but it can have at most one least element and at most one greatest element.
+
+============================================================ 2.6 LATTICES
+
+2.6.1 Introduction
+
+A lattice is a partially ordered set in which every pair of elements has:
+
+1. A greatest lower bound.
+2. A least upper bound.
+
+These are called:
+
+Meet and Join.
+
+Meet:
+
+a ∧ b
+
+Join:
+
+a ∨ b
+
+
+---
+
+2.6.2 Greatest Lower Bound
+
+The greatest lower bound of two elements is the largest element that is less than or equal to both.
+
+It is also called the meet.
+
+Example:
+
+Consider the divisibility relation on:
+
+A = {1,2,3,6}
+
+For elements 2 and 3:
+
+Common divisors:
+
+1
+
+Greatest common lower bound:
+
+1
+
+Therefore:
+
+2 ∧ 3 = 1
+
+
+---
+
+2.6.3 Least Upper Bound
+
+The least upper bound is the smallest element greater than or equal to both elements.
+
+It is also called the join.
+
+For the same set:
+
+A = {1,2,3,6}
+
+For elements 2 and 3:
+
+Common upper bounds:
+
+6
+
+Therefore:
+
+2 ∨ 3 = 6
+
+
+---
+
+2.6.4 Lattice Diagram
+
+Consider the divisibility order:
+
+A = {1,2,3,6}
+
+ASCII DIAGRAM:
+
+6
+         / \
+        /   \
+       2     3
+        \   /
+         \ /
+          1
+
+For 2 and 3:
+
+Meet = 1
+
+Join = 6
+
+Therefore:
+
+2 ∧ 3 = 1
+
+2 ∨ 3 = 6
+
+
+---
+
+2.6.5 Lattice Laws
+
+A lattice satisfies the following laws.
+
+1. Commutative Laws
+
+a ∧ b = b ∧ a
+
+a ∨ b = b ∨ a
+
+2. Associative Laws
+
+(a ∧ b) ∧ c = a ∧ (b ∧ c)
+
+(a ∨ b) ∨ c = a ∨ (b ∨ c)
+
+3. Idempotent Laws
+
+a ∧ a = a
+
+a ∨ a = a
+
+4. Absorption Laws
+
+a ∧ (a ∨ b) = a
+
+a ∨ (a ∧ b) = a
+
+
+---
+
+2.6.6 Bounded Lattice
+
+A bounded lattice contains:
+
+1. Least element 0.
+2. Greatest element 1.
+
+For a power-set lattice:
+
+P({a,b})
+
+Under subset inclusion:
+
+Least element:
+
+∅
+
+Greatest element:
+
+{a,b}
+
+Here:
+
+Meet = Intersection
+
+Join = Union
+
+For example:
+
+A = {a}
+
+B = {b}
+
+A ∧ B = A ∩ B = ∅
+
+A ∨ B = A ∪ B = {a,b}
+
+
+---
+
+2.6.7 Distributive Lattice
+
+A lattice is distributive if:
+
+a ∧ (b ∨ c) = (a ∧ b) ∨ (a ∧ c)
+
+And:
+
+a ∨ (b ∧ c) = (a ∨ b) ∧ (a ∨ c)
+
+The power-set lattice is distributive because set intersection and union satisfy distributive laws.
+
+
+---
+
+2.6.8 Boolean Algebra
+
+Boolean algebra is a special type of bounded distributive complemented lattice.
+
+It contains:
+
+1. AND operation.
+2. OR operation.
+3. Complement operation.
+
+Example:
+
+Boolean values:
+
+{0,1}
+
+Operations:
+
+0 AND 1 = 0
+
+1 AND 1 = 1
+
+0 OR 1 = 1
+
+1 OR 0 = 1
+
+NOT 0 = 1
+
+NOT 1 = 0
+
+Applications:
+
+1. Digital circuit design.
+2. Logic gates.
+3. Automata theory.
+4. Formal verification.
+5. Database queries.
+
+============================================================ 2.7 MATHEMATICAL INDUCTION
+
+2.7.1 Introduction
+
+Mathematical induction is a proof technique used to establish that a statement is true for all natural numbers within a specified range.
+
+It is especially important in:
+
+1. Algorithm correctness.
+2. Recursive definitions.
+3. Complexity analysis.
+4. Automata proofs.
+5. Formal language theory.
+
+
+---
+
+2.7.2 Principle of Mathematical Induction
+
+Suppose P(n) is a mathematical statement.
+
+To prove that P(n) holds for every integer n >= n0, we establish two things.
+
+Step 1: Base Case
+
+Prove:
+
+P(n0)
+
+Step 2: Inductive Step
+
+Assume:
+
+P(k)
+
+This is called the induction hypothesis.
+
+Then prove:
+
+P(k+1)
+
+If both steps hold, then:
+
+P(n) is true for every n >= n0.
+
+ASCII DIAGRAM:
+
+BASE CASE
+      |
+      v
+  P(n0) TRUE
+      |
+      v
+INDUCTIVE STEP
+      |
+      v
+
+ASSUME P(k) TRUE | v PROVE P(k+1) TRUE | v ALL n >= n0 TRUE
+
+
+---
+
+2.7.3 Example 1: Sum of Natural Numbers
+
+Prove:
+
+1 + 2 + 3 + ... + n = n(n+1)/2
+
+Step 1: Base Case
+
+For n = 1:
+
+LHS = 1
+
+RHS = 1(1+1)/2
+
+= 1
+
+Therefore:
+
+LHS = RHS.
+
+Base case holds.
+
+Step 2: Induction Hypothesis
+
+Assume the formula holds for n = k.
+
+Therefore:
+
+1 + 2 + 3 + ... + k = k(k+1)/2
+
+Step 3: Inductive Step
+
+We need to prove:
+
+1 + 2 + ... + k + (k+1)
+
+= (k+1)(k+2)/2
+
+Using the induction hypothesis:
+
+= k(k+1)/2 + (k+1)
+
+Taking common denominator:
+
+= [k(k+1) + 2(k+1)]/2
+
+Taking common factor:
+
+= (k+1)(k+2)/2
+
+This is exactly the required expression.
+
+Therefore:
+
+P(k+1) holds.
+
+Hence, by mathematical induction:
+
+1 + 2 + ... + n = n(n+1)/2
+
+for every n >= 1.
+
+
+---
+
+2.7.4 Example 2: Sum of Odd Numbers
+
+Prove:
+
+1 + 3 + 5 + ... + (2n-1) = n^2
+
+Base Case:
+
+n = 1
+
+LHS = 1
+
+RHS = 1^2 = 1
+
+True.
+
+Induction Hypothesis:
+
+Assume:
+
+1 + 3 + ... + (2k-1) = k^2
+
+Inductive Step:
+
+Add the next odd number:
+
+2(k+1)-1 = 2k+1
+
+Therefore:
+
+1 + 3 + ... + (2k-1) + (2k+1)
+
+= k^2 + 2k + 1
+
+= (k+1)^2
+
+Hence proved.
+
+
+---
+
+2.7.5 Example 3: Divisibility
+
+Prove:
+
+7^n - 1 is divisible by 6 for all n >= 1.
+
+Base Case:
+
+n = 1
+
+7^1 - 1 = 6
+
+Divisible by 6.
+
+Induction Hypothesis:
+
+Assume:
+
+7^k - 1 = 6m
+
+for some integer m.
+
+Inductive Step:
+
+Consider:
+
+7^(k+1) - 1
+
+= 7 * 7^k - 1
+
+= 7(7^k - 1) + 6
+
+Using the induction hypothesis:
+
+= 7(6m) + 6
+
+= 6(7m + 1)
+
+Since 7m+1 is an integer, the expression is divisible by 6.
+
+Hence proved.
+
+
+---
+
+2.7.6 Weakness of Incorrect Induction Proofs
+
+A common mistake is assuming the result without proving the base case.
+
+Another mistake is proving P(k) but not proving P(k+1).
+
+A valid induction proof must contain:
+
+1. Correct base case.
+2. Explicit induction hypothesis.
+3. Correct derivation of the next case.
+
+============================================================ 2.8 STRONG INDUCTION
+
+2.8.1 Introduction
+
+Strong induction is a variation of mathematical induction.
+
+In ordinary induction, we assume only:
+
+P(k)
+
+In strong induction, we assume:
+
+P(n0), P(n0+1), ..., P(k)
+
+Then prove:
+
+P(k+1).
+
+Thus, the inductive hypothesis includes all earlier cases from the starting point through k.
+
+
+---
+
+2.8.2 Principle of Strong Induction
+
+To prove P(n) for every n >= n0:
+
+Step 1:
+
+Prove the necessary initial cases.
+
+Step 2:
+
+Assume P(j) holds for every:
+
+n0 <= j <= k.
+
+Step 3:
+
+Prove P(k+1).
+
+Then P(n) holds for every n >= n0.
+
+
+---
+
+2.8.3 Example: Every Integer Greater Than 1 Has a Prime Divisor
+
+Theorem:
+
+Every integer n > 1 is either prime or has a prime divisor.
+
+Proof using strong induction:
+
+Base Case:
+
+n = 2.
+
+2 is prime.
+
+Therefore, the statement is true.
+
+Induction Hypothesis:
+
+Assume the statement is true for all integers from 2 through k.
+
+We need to prove it for k+1.
+
+Case 1:
+
+If k+1 is prime, the result is immediately true.
+
+Case 2:
+
+If k+1 is composite, then:
+
+k+1 = ab
+
+where:
+
+1 < a < k+1
+
+1 < b < k+1
+
+Therefore:
+
+2 <= a <= k
+
+2 <= b <= k
+
+By the strong induction hypothesis, a and b have prime divisors.
+
+In particular, a has a prime divisor p.
+
+Since a divides k+1:
+
+p also divides k+1.
+
+Therefore, k+1 has a prime divisor.
+
+Hence proved.
+
+
+---
+
+2.8.4 Ordinary Induction vs Strong Induction
+
+Ordinary Induction:
+
+Assume only P(k).
+
+Prove P(k+1).
+
+Strong Induction:
+
+Assume all previous cases are true.
+
+Prove P(k+1).
+
+Important:
+
+Both methods are logically equivalent in proving statements over natural numbers when applied correctly.
+
+Strong induction is especially useful when a problem depends on several smaller cases.
+
+Applications:
+
+1. Prime factorization.
+2. Recursive algorithms.
+3. Number theory.
+4. Algorithm correctness.
+5. Mathematical decomposition.
+
+============================================================ 2.9 STRUCTURAL INDUCTION
+
+2.9.1 Introduction
+
+Structural induction is a proof technique used for recursively defined mathematical structures.
+
+Unlike ordinary induction, which usually works with natural numbers, structural induction works with objects such as:
+
+1. Strings.
+2. Trees.
+3. Mathematical expressions.
+4. Formal languages.
+5. Logical formulas.
+6. Recursive data structures.
+
+
+---
+
+2.9.2 General Principle
+
+Suppose a structure is defined using:
+
+1. Base objects.
+2. Construction rules.
+
+To prove a property P for every valid structure:
+
+Step 1:
+
+Prove P holds for all base objects.
+
+Step 2:
+
+Assume P holds for existing structures.
+
+Step 3:
+
+Prove P holds for every structure produced using the construction rules.
+
+Then P holds for all recursively generated structures.
+
+
+---
+
+2.9.3 Example: Binary Strings
+
+Consider the set of binary strings.
+
+Base rule:
+
+epsilon is a binary string.
+
+Construction rules:
+
+If w is a binary string, then:
+
+w0 is a binary string.
+
+w1 is a binary string.
+
+We want to prove:
+
+Every recursively generated string contains only symbols 0 and 1.
+
+Proof:
+
+Base Case:
+
+epsilon contains no symbols outside {0,1}.
+
+Therefore, the property holds.
+
+Inductive Step:
+
+Assume w contains only 0 and 1.
+
+According to the construction rules:
+
+w0 appends a 0.
+
+w1 appends a 1.
+
+Therefore, both new strings contain only 0 and 1.
+
+Hence, by structural induction, every generated string contains only symbols from {0,1}.
+
+
+---
+
+2.9.4 Example: Binary Trees
+
+A binary tree can be defined recursively.
+
+Base Case:
+
+An empty tree is a binary tree.
+
+Construction Rule:
+
+If T1 and T2 are binary trees, then:
+
+Node(T1,T2)
+
+is also a binary tree.
+
+ASCII DIAGRAM:
+
+ROOT
+        /    \
+       /      \
+     T1        T2
+    / \       / \
+   ...       ...
+
+The left and right subtrees are themselves binary trees.
+
+
+---
+
+2.9.5 Proving a Property of Binary Trees
+
+Theorem:
+
+For a full binary tree, the number of leaves L and internal nodes I satisfy:
+
+L = I + 1
+
+A full binary tree is one in which every internal node has exactly two children.
+
+Proof by structural induction.
+
+Base Case:
+
+Consider a tree consisting of one leaf.
+
+Then:
+
+L = 1
+
+I = 0
+
+Therefore:
+
+L = I + 1
+
+Inductive Step:
+
+Assume the property holds for two full binary trees T1 and T2.
+
+For T1:
+
+L1 = I1 + 1
+
+For T2:
+
+L2 = I2 + 1
+
+Construct a new tree with a new root and T1 and T2 as its subtrees.
+
+New leaves:
+
+L = L1 + L2
+
+New internal nodes:
+
+I = I1 + I2 + 1
+
+Substituting:
+
+L = (I1 + 1) + (I2 + 1)
+
+L = I1 + I2 + 2
+
+Also:
+
+I + 1 = I1 + I2 + 1 + 1
+
+= I1 + I2 + 2
+
+Therefore:
+
+L = I + 1.
+
+Hence proved.
+
+============================================================ 2.10 RECURSIVE DEFINITIONS
+
+2.10.1 Introduction
+
+A recursive definition defines an object using previously defined or smaller instances of the same object.
+
+It generally contains:
+
+1. Base Case.
+2. Recursive Rule.
+
+Recursive definitions are fundamental in computer science.
+
+Applications:
+
+1. Recursive algorithms.
+2. Formal grammars.
+3. Tree structures.
+4. Mathematical sequences.
+5. Programming languages.
+6. Automata and formal languages.
+
+
+---
+
+2.10.2 Recursive Definition of Factorial
+
+Factorial is defined as:
+
+0! = 1
+
+n! = n * (n-1)! for n >= 1.
+
+Example:
+
+4!
+
+= 4 * 3!
+
+= 4 * 3 * 2!
+
+= 4 * 3 * 2 * 1!
+
+= 4 * 3 * 2 * 1 * 0!
+
+= 24
+
+ASCII DIAGRAM:
+
+4!
+       |
+       v
+    4 * 3!
+         |
+         v
+      3 * 2!
+           |
+           v
+        2 * 1!
+             |
+             v
+          1 * 0!
+               |
+               v
+               1
+
+Result:
+
+4! = 24
+
+
+---
+
+2.10.3 Recursive Definition of Fibonacci Numbers
+
+The Fibonacci sequence is defined by:
+
+F(0) = 0
+
+F(1) = 1
+
+F(n) = F(n-1) + F(n-2), for n >= 2.
+
+Sequence:
+
+0, 1, 1, 2, 3, 5, 8, 13, 21, ...
+
+Example:
+
+F(5):
+
+= F(4) + F(3)
+
+= 3 + 2
+
+= 5
+
+Recursive dependency diagram:
+
+F(5)
+         /    \
+      F(4)    F(3)
+      / \      / \
+   F(3) F(2) F(2) F(1)
+
+This shows how the computation depends on smaller values.
+
+
+---
+
+2.10.4 Recursive Definition of Strings
+
+Let:
+
+Sigma = {a,b}
+
+Define Sigma* recursively.
+
+Base Case:
+
+epsilon ∈ Sigma*
+
+Recursive Rule:
+
+If w ∈ Sigma*, then:
+
+wa ∈ Sigma*
+
+wb ∈ Sigma*
+
+This generates all finite strings over {a,b}.
+
+Examples:
+
+epsilon a b aa ab ba bb aaa aab ...
+
+
+---
+
+2.10.5 Recursive Definition of Natural Numbers
+
+Natural numbers can be defined recursively.
+
+Base:
+
+0 ∈ N.
+
+Successor Rule:
+
+If n ∈ N, then:
+
+n+1 ∈ N.
+
+Therefore:
+
+0, 1, 2, 3, 4, ...
+
+This is closely related to the Peano axioms.
+
+
+---
+
+2.10.6 Recursive Algorithms
+
+Example: Recursive function for factorial.
+
+Algorithm:
+
+FACTORIAL(n):
+
+if n = 0:
+    return 1
+
+else:
+    return n * FACTORIAL(n-1)
+
+For n = 4:
+
+FACTORIAL(4)
+
+= 4 * FACTORIAL(3)
+
+= 4 * 3 * FACTORIAL(2)
+
+= 4 * 3 * 2 * FACTORIAL(1)
+
+= 4 * 3 * 2 * 1 * FACTORIAL(0)
+
+= 24
+
+Important:
+
+Every recursive algorithm intended to terminate must have an appropriate stopping condition for its intended inputs.
+
+============================================================ 2.11 INFINITE SETS
+
+2.11.1 Introduction
+
+An infinite set is a set that does not contain a finite number of elements.
+
+Examples:
+
+Natural Numbers:
+
+N = {0,1,2,3,4,...}
+
+Integers:
+
+Z = {...,-3,-2,-1,0,1,2,3,...}
+
+Rational Numbers:
+
+Q = {p/q | p,q ∈ Z, q != 0}
+
+Real Numbers:
+
+R = All real numbers.
+
+
+---
+
+2.11.2 Finite vs Infinite Sets
+
+Finite Set:
+
+A set whose elements can be counted using a natural number.
+
+Example:
+
+A = {1,2,3,4}
+
+Infinite Set:
+
+A set that cannot be exhausted by counting a finite number of elements.
+
+Example:
+
+N = {0,1,2,3,...}
+
+
+---
+
+2.11.3 Properties of Infinite Sets
+
+Infinite sets behave differently from finite sets.
+
+Consider:
+
+N = {0,1,2,3,...}
+
+Remove the first element:
+
+N - {0} = {1,2,3,4,...}
+
+The remaining set is still infinite.
+
+Surprisingly, the original set and the remaining set have the same cardinality.
+
+A bijection is:
+
+f(n) = n + 1
+
+Mapping:
+
+0 -> 1
+
+1 -> 2
+
+2 -> 3
+
+3 -> 4
+
+...
+
+Therefore:
+
+|N| = |N - {0}|
+
+This is an important property of infinite sets.
+
+
+---
+
+2.11.4 Dedekind-Infinite Sets
+
+A set is Dedekind-infinite if it has a proper subset that is in bijection with the entire set.
+
+For natural numbers:
+
+N = {0,1,2,3,...}
+
+Proper subset:
+
+A = {1,2,3,...}
+
+Define:
+
+f(n) = n+1
+
+This is a bijection from N to A.
+
+Therefore, N is Dedekind-infinite.
+
+For standard set theory with the usual axiom of choice, infinite sets are Dedekind-infinite.
+
+
+---
+
+2.11.5 Countably Infinite vs Uncountable
+
+There are different sizes of infinity.
+
+Countably Infinite:
+
+A set is countably infinite if its elements can be placed in one-to-one correspondence with the natural numbers.
+
+Examples:
+
+N
+
+Z
+
+Q
+
+Uncountable:
+
+A set is uncountable if it is not finite and cannot be placed in one-to-one correspondence with N.
+
+Example:
+
+R
+
+This distinction is fundamental in computability theory.
+
+============================================================ 2.12 COUNTABILITY AND UNCOUNTABILITY
+
+2.12.1 Introduction
+
+Countability studies whether the elements of a set can be arranged in a sequence indexed by natural numbers.
+
+A set is countable if it is finite or countably infinite.
+
+A set is countably infinite if it has the same cardinality as N.
+
+
+---
+
+2.12.2 Countably Infinite Sets
+
+A set A is countably infinite if there exists a bijection:
+
+f : N -> A
+
+Example:
+
+A = {2,4,6,8,10,...}
+
+Define:
+
+f(n) = 2n
+
+for n starting at 1.
+
+Then:
+
+1 -> 2
+
+2 -> 4
+
+3 -> 6
+
+4 -> 8
+
+...
+
+Therefore, the positive even integers are countably infinite.
+
+
+---
+
+2.12.3 Countability of Integers
+
+Consider:
+
+Z = {...,-3,-2,-1,0,1,2,3,...}
+
+At first glance, it may seem that integers are larger than natural numbers because they include negative numbers.
+
+However, we can enumerate all integers.
+
+Enumeration:
+
+0, 1, -1, 2, -2, 3, -3, ...
+
+ASCII DIAGRAM:
+
+N:
+
+0   1   2   3   4   5   6   ...
+
+|   |   |   |   |   |   |
+
+v   v   v   v   v   v   v
+
+Z:
+
+0,  1, -1, 2, -2, 3, -3, ...
+
+Every integer eventually appears.
+
+Therefore:
+
+|Z| = |N|
+
+The integers are countably infinite.
+
+
+---
+
+2.12.4 Countability of Rational Numbers
+
+Rational numbers are numbers of the form:
+
+p/q
+
+where:
+
+p ∈ Z
+
+q ∈ Z and q != 0.
+
+The rational numbers are countably infinite.
+
+Why?
+
+We can arrange positive rational numbers in a two-dimensional grid.
+
+q
+     1   2   3   4
+   +---+---+---+---+
+
+p = 1 |1/1|1/2|1/3|1/4| +---+---+---+---+ p = 2 |2/1|2/2|2/3|2/4| +---+---+---+---+ p = 3 |3/1|3/2|3/3|3/4| +---+---+---+---+ p = 4 |4/1|4/2|4/3|4/4| +---+---+---+---+
+
+We can enumerate these pairs diagonally.
+
+For example:
+
+1/1
+
+1/2, 2/1
+
+3/1, 2/2, 1/3
+
+1/4, 2/3, 3/2, 4/1
+
+We skip duplicate fractions.
+
+For example:
+
+2/2 = 1/1
+
+Therefore, every positive rational number can be enumerated.
+
+Including zero and negative rationals does not change countability.
+
+Hence:
+
+|Q| = |N|
+
+
+---
+
+2.12.5 Uncountability of Real Numbers
+
+The real numbers are uncountable.
+
+A famous proof uses Cantor's diagonalization.
+
+Consider all infinite binary sequences.
+
+Suppose someone claims that every infinite binary sequence can be listed.
+
+We will construct a sequence that differs from every sequence in that list.
+
+Assume:
+
+S1 = 0 1 0 1 1 ...
+
+S2 = 1 1 0 0 1 ...
+
+S3 = 0 0 1 1 0 ...
+
+S4 = 1 0 1 0 0 ...
+
+Construct a new sequence by changing the diagonal bit.
+
+Original diagonal:
+
+0, 1, 1, 0, ...
+
+New diagonal:
+
+1, 0, 0, 1, ...
+
+The new sequence differs from:
+
+S1 in position 1.
+
+S2 in position 2.
+
+S3 in position 3.
+
+S4 in position 4.
+
+And so on.
+
+Therefore, the new sequence is not present in the supposed complete list.
+
+Contradiction.
+
+Hence, infinite binary sequences are uncountable.
+
+This gives a standard proof that the real numbers in the interval [0,1] are uncountable, using binary or decimal expansions with suitable care about non-unique representations.
+
+============================================================ 2.13 CANTOR'S DIAGONALIZATION
+
+2.13.1 Introduction
+
+Georg Cantor developed a powerful mathematical technique known as diagonalization.
+
+It demonstrates that certain infinite sets cannot be enumerated using natural numbers.
+
+The method is important in:
+
+1. Set Theory.
+2. Computability Theory.
+3. Mathematical Logic.
+4. Undecidability proofs.
+5. Complexity Theory.
+
+
+---
+
+2.13.2 Basic Idea
+
+Suppose we claim that all infinite binary sequences can be listed.
+
+We construct a new sequence by changing the diagonal element of each sequence.
+
+The new sequence must differ from every listed sequence.
+
+Therefore, the list cannot be complete.
+
+
+---
+
+2.13.3 Detailed Example
+
+Suppose we have the following infinite sequences.
+
+Sequence 1:
+
+S1 = 0 0 1 1 0 ...
+
+Sequence 2:
+
+S2 = 1 0 0 1 1 ...
+
+Sequence 3:
+
+S3 = 1 1 0 0 1 ...
+
+Sequence 4:
+
+S4 = 0 1 1 0 0 ...
+
+Take the diagonal:
+
+S1[1] = 0
+
+S2[2] = 0
+
+S3[3] = 0
+
+S4[4] = 0
+
+Original diagonal:
+
+0 0 0 0 ...
+
+Flip every bit:
+
+1 1 1 1 ...
+
+Let the newly constructed sequence be:
+
+D = 1 1 1 1 ...
+
+Now compare:
+
+D differs from S1 at position 1.
+
+D differs from S2 at position 2.
+
+D differs from S3 at position 3.
+
+D differs from S4 at position 4.
+
+The same reasoning applies to every listed sequence.
+
+Therefore:
+
+D cannot be present in the list.
+
+Contradiction.
+
+Hence, no complete enumeration exists.
+
+
+---
+
+2.13.4 Cantor's Theorem
+
+Cantor's theorem states:
+
+For every set A:
+
+|A| < |P(A)|
+
+Meaning:
+
+The power set of any set has strictly greater cardinality than the original set.
+
+Proof:
+
+We will prove that no function:
+
+f : A -> P(A)
+
+can be surjective.
+
+Suppose f is any function from A to its power set.
+
+Construct the set:
+
+D = {x ∈ A | x ∉ f(x)}
+
+Since D is a subset of A:
+
+D ∈ P(A).
+
+If f were surjective, there would exist some d ∈ A such that:
+
+f(d) = D.
+
+Now ask:
+
+Does d belong to D?
+
+Case 1:
+
+Assume d ∈ D.
+
+By the definition of D:
+
+d ∉ f(d).
+
+But f(d) = D.
+
+Therefore:
+
+d ∉ D.
+
+Contradiction.
+
+Case 2:
+
+Assume d ∉ D.
+
+By the definition of D:
+
+d ∈ f(d).
+
+But f(d) = D.
+
+Therefore:
+
+d ∈ D.
+
+Contradiction.
+
+Both cases produce contradictions.
+
+Therefore, f cannot be surjective.
+
+Since no function from A onto P(A) exists:
+
+|A| < |P(A)|.
+
+Hence proved.
+
+This is a fundamental theorem of set theory.
+
+============================================================ 2.14 CARDINALITY OF INFINITE SETS
+
+2.14.1 Introduction
+
+Cardinality measures the size of a set.
+
+For finite sets, cardinality is simply the number of elements.
+
+Example:
+
+A = {1,2,3,4}
+
+Therefore:
+
+|A| = 4
+
+For infinite sets, cardinality is determined using bijections.
+
+
+---
+
+2.14.2 Cardinality of Finite Sets
+
+If:
+
+A = {a,b,c}
+
+Then:
+
+|A| = 3
+
+If:
+
+B = {1,2,3,4,5}
+
+Then:
+
+|B| = 5
+
+
+---
+
+2.14.3 Cardinality of Infinite Sets
+
+Two sets A and B have the same cardinality if there exists a bijection:
+
+f : A -> B
+
+Example:
+
+N = {0,1,2,3,...}
+
+E = {0,2,4,6,...}
+
+Define:
+
+f(n) = 2n
+
+This function is bijective.
+
+Therefore:
+
+|N| = |E|
+
+Even though E is a proper subset of N, both have the same cardinality.
+
+
+---
+
+2.14.4 Aleph-Nought
+
+The cardinality of the natural numbers is called aleph-null.
+
+Notation:
+
+aleph_0
+
+Therefore:
+
+|N| = aleph_0
+
+Other countably infinite sets include:
+
+|Z| = aleph_0
+
+|Q| = aleph_0
+
+
+---
+
+2.14.5 Cardinality of Real Numbers
+
+The cardinality of the real numbers is called the continuum.
+
+Notation:
+
+c
+
+Therefore:
+
+|R| = c
+
+Cantor proved:
+
+aleph_0 < c
+
+This means the real numbers have strictly greater cardinality than the natural numbers.
+
+
+---
+
+2.14.6 Cardinality Hierarchy
+
+Consider:
+
+N = Natural Numbers
+
+Z = Integers
+
+Q = Rational Numbers
+
+R = Real Numbers
+
+Their cardinalities satisfy:
+
+|N| = |Z| = |Q|
+
+But:
+
+|N| < |R|
+
+ASCII DIAGRAM:
+
+COUNTABLY INFINITE
+           |
+   +-------+-------+
+   |       |       |
+   v       v       v
+   N       Z       Q
+   |       |       |
+   +-------+-------+
+           |
+           v
+   ALEPH-NULL
+           |
+           |
+           v
+    UNCOUNTABLE SETS
+           |
+           v
+           R
+           |
+           v
+      CONTINUUM
+
+
+---
+
+2.14.7 Cardinality of Power Sets
+
+For finite sets:
+
+If:
+
+|A| = n
+
+Then:
+
+|P(A)| = 2^n
+
+For infinite sets:
+
+Cantor's theorem guarantees:
+
+|A| < |P(A)|
+
+Example:
+
+|N| = aleph_0
+
+Therefore:
+
+|P(N)| > aleph_0
+
+In fact:
+
+|P(N)| = c
+
+That is:
+
+The power set of natural numbers has the same cardinality as the real numbers.
+
+
+---
+
+2.14.8 Countable Union of Countable Sets
+
+Theorem:
+
+A countable union of countable sets is countable.
+
+Suppose:
+
+A1, A2, A3, ...
+
+are countable sets.
+
+Then:
+
+A = A1 ∪ A2 ∪ A3 ∪ ...
+
+is countable.
+
+Intuitive explanation:
+
+If each set can be enumerated, we can arrange their elements in a two-dimensional table and enumerate them diagonally.
+
+Example:
+
+A1 = {a11, a12, a13, ...}
+
+A2 = {a21, a22, a23, ...}
+
+A3 = {a31, a32, a33, ...}
+
+Table:
+
+a11  a12  a13  a14 ...
+
+a21  a22  a23  a24 ...
+
+a31  a32  a33  a34 ...
+
+a41  a42  a43  a44 ...
+
+Enumerate diagonally.
+
+This gives a countable enumeration.
+
+Therefore, the union is countable.
+
+This theorem is useful in computability theory because many collections of finite descriptions can be enumerated.
+
+============================================================ CHAPTER 2 — IMPORTANT THEOREMS
+
+The following theorems are particularly important for advanced theoretical computer science.
+
+THEOREM 1: Power Set Cardinality
+
+For a finite set A:
+
+|P(A)| = 2^|A|
+
+THEOREM 2: Cantor's Theorem
+
+For every set A:
+
+|A| < |P(A)|
+
+THEOREM 3: Equivalence Relation and Partition
+
+Every equivalence relation determines a partition of a set, and every partition determines an equivalence relation.
+
+THEOREM 4: Countability of Integers
+
+The set of integers is countably infinite.
+
+|Z| = |N|
+
+THEOREM 5: Countability of Rational Numbers
+
+The rational numbers are countably infinite.
+
+|Q| = |N|
+
+THEOREM 6: Uncountability of Real Numbers
+
+The real numbers are uncountable.
+
+THEOREM 7: Mathematical Induction Principle
+
+If P(n0) holds and P(k) implies P(k+1), then P(n) holds for every n >= n0.
+
+THEOREM 8: Countable Union Theorem
+
+A countable union of countable sets is countable.
+
+THEOREM 9: Function Composition
+
+The composition of two injective functions is injective.
+
+The composition of two surjective functions is surjective.
+
+The composition of two bijective functions is bijective.
+
+THEOREM 10: Subset Inclusion
+
+If:
+
+A ⊆ B
+
+and:
+
+B ⊆ C
+
+Then:
+
+A ⊆ C
+
+============================================================ CHAPTER 2 — APPLICATIONS IN THEORY OF COMPUTATION
+
+Let us understand why this chapter is important for the remaining syllabus.
+
+1. SET THEORY
+
+Application:
+
+NFA to DFA conversion.
+
+Reason:
+
+Subset construction uses the power set of NFA states.
+
+2. RELATIONS
+
+Application:
+
+Automata state transitions.
+
+Reason:
+
+Transition systems can be represented using relations.
+
+3. FUNCTIONS
+
+Application:
+
+Transition functions.
+
+Reason:
+
+DFA transitions are defined using mathematical functions.
+
+4. EQUIVALENCE RELATIONS
+
+Application:
+
+DFA minimization.
+
+Reason:
+
+Equivalent states can be grouped into equivalence classes.
+
+5. PARTIAL ORDERS
+
+Application:
+
+Lattice-based computation and formal verification.
+
+6. LATTICES
+
+Application:
+
+Abstract interpretation and program analysis.
+
+7. MATHEMATICAL INDUCTION
+
+Application:
+
+Proving algorithm correctness.
+
+8. STRONG INDUCTION
+
+Application:
+
+Recursive mathematical proofs and algorithm analysis.
+
+9. STRUCTURAL INDUCTION
+
+Application:
+
+Proving properties of grammars, trees and formal expressions.
+
+10. RECURSIVE DEFINITIONS
+
+Application:
+
+Defining formal languages and recursive algorithms.
+
+11. INFINITE SETS
+
+Application:
+
+Understanding infinite computational domains.
+
+12. COUNTABILITY
+
+Application:
+
+Understanding the number of possible algorithms and programs.
+
+13. CANTOR'S DIAGONALIZATION
+
+Application:
+
+Proving undecidability and uncountability.
+
+14. CARDINALITY
+
+Application:
+
+Comparing the sizes of computational domains and collections of languages.
+
+============================================================ CHAPTER 2 — IMPORTANT DIFFERENCES
+
+1. RELATION vs FUNCTION
+
+Relation: An element may be related to zero, one or many elements.
+
+Function: Every domain element must have exactly one output.
+
+2. EQUIVALENCE RELATION vs PARTIAL ORDER
+
+Equivalence Relation: Reflexive, symmetric and transitive.
+
+Partial Order: Reflexive, antisymmetric and transitive.
+
+3. PARTIAL ORDER vs TOTAL ORDER
+
+Partial Order: Some elements may be incomparable.
+
+Total Order: Every pair of elements is comparable.
+
+4. MEET vs JOIN
+
+Meet: Greatest lower bound.
+
+Join: Least upper bound.
+
+5. ORDINARY INDUCTION vs STRONG INDUCTION
+
+Ordinary: Assume P(k).
+
+Strong: Assume all previous cases through k.
+
+6. MATHEMATICAL INDUCTION vs STRUCTURAL INDUCTION
+
+Mathematical Induction: Usually proves properties over natural numbers.
+
+Structural Induction: Proves properties of recursively constructed objects.
+
+7. COUNTABLE vs UNCOUNTABLE
+
+Countable: Finite or countably infinite.
+
+Uncountable: Cannot be enumerated using natural numbers.
+
+8. INJECTIVE vs SURJECTIVE
+
+Injective: Different inputs produce different outputs.
+
+Surjective: Every codomain element is reached.
+
+9. FINITE vs INFINITE SETS
+
+Finite: Contains a finite number of elements.
+
+Infinite: Contains infinitely many elements.
+
+============================================================ CHAPTER 2 — FORMULA AND NOTATION SHEET
+
+SET THEORY
+
+A ⊆ B
+
+A ∪ B
+
+A ∩ B
+
+A - B
+
+A × B
+
+|P(A)| = 2^|A|   (finite A)
+
+RELATIONS
+
+R ⊆ A × B
+
+Reflexive:
+
+aRa
+
+Symmetric:
+
+aRb => bRa
+
+Antisymmetric:
+
+aRb and bRa => a=b
+
+Transitive:
+
+aRb and bRc => aRc
+
+FUNCTIONS
+
+f : A -> B
+
+Injective:
+
+f(a)=f(b) => a=b
+
+Surjective:
+
+For every y in B, there exists x in A such that f(x)=y.
+
+Bijective:
+
+Injective + Surjective
+
+EQUIVALENCE RELATION
+
+Reflexive + Symmetric + Transitive
+
+PARTIAL ORDER
+
+Reflexive + Antisymmetric + Transitive
+
+LATTICE
+
+Meet:
+
+a ∧ b
+
+Join:
+
+a ∨ b
+
+MATHEMATICAL INDUCTION
+
+P(n0)
+
+P(k) => P(k+1)
+
+STRONG INDUCTION
+
+P(n0), ..., P(k) => P(k+1)
+
+RECURSION
+
+Base Case + Recursive Rule
+
+COUNTABILITY
+
+|N| = |Z| = |Q| = aleph_0
+
+UNCOUNTABILITY
+
+aleph_0 < |R|
+
+CANTOR'S THEOREM
+
+|A| < |P(A)|
+
+============================================================ CHAPTER 2 — COMMON MISCONCEPTIONS
+
+1. Every relation is a function.
+
+Incorrect.
+
+A function is a special type of relation.
+
+2. Every partial order is a total order.
+
+Incorrect.
+
+A partial order may contain incomparable elements.
+
+3. Every infinite set is uncountable.
+
+Incorrect.
+
+Natural numbers, integers and rational numbers are countably infinite.
+
+4. A proper subset must have fewer elements.
+
+Incorrect.
+
+For infinite sets, a proper subset can have the same cardinality as the original set.
+
+5. Strong induction is more powerful than ordinary induction.
+
+Incorrect.
+
+Both are logically equivalent proof principles over natural numbers.
+
+6. A countably infinite set must be finite.
+
+Incorrect.
+
+Countably infinite means that its elements can be enumerated using natural numbers.
+
+7. Every function has an inverse.
+
+Incorrect.
+
+A function has an inverse function from its codomain to its domain precisely when it is bijective.
+
+8. Every lattice is distributive.
+
+Incorrect.
+
+Some lattices are not distributive.
+
+9. The power set always has the same cardinality as the original set.
+
+Incorrect.
+
+Cantor's theorem establishes that the power set always has strictly greater cardinality.
+
+============================================================ CHAPTER 2 — COMPLETE CHAPTER SUMMARY
+
+In this chapter, we studied the mathematical foundations required for advanced Theory of Computation.
+
+TOPIC 1 — SET THEORY
+
+We learned sets, subsets, power sets, set operations and Cartesian products.
+
+TOPIC 2 — RELATIONS
+
+We learned reflexive, symmetric, antisymmetric and transitive relations.
+
+TOPIC 3 — FUNCTIONS
+
+We studied domain, codomain, range, injective, surjective and bijective functions.
+
+TOPIC 4 — EQUIVALENCE RELATIONS
+
+We studied equivalence classes, quotient sets and partitions.
+
+TOPIC 5 — PARTIAL ORDERS
+
+We studied posets, Hasse diagrams, comparable and incomparable elements.
+
+TOPIC 6 — LATTICES
+
+We studied meet, join, bounded lattices, distributive lattices and Boolean algebra.
+
+TOPIC 7 — MATHEMATICAL INDUCTION
+
+We studied the principle of mathematical induction and complete proof construction.
+
+TOPIC 8 — STRONG INDUCTION
+
+We studied proofs that require assumptions about all previous cases.
+
+TOPIC 9 — STRUCTURAL INDUCTION
+
+We studied proofs involving strings, trees and recursively constructed structures.
+
+TOPIC 10 — RECURSIVE DEFINITIONS
+
+We studied factorial, Fibonacci numbers, recursive strings and recursive algorithms.
+
+TOPIC 11 — INFINITE SETS
+
+We studied finite, infinite and Dedekind-infinite sets.
+
+TOPIC 12 — COUNTABILITY AND UNCOUNTABILITY
+
+We studied countably infinite sets and uncountable sets.
+
+TOPIC 13 — CANTOR'S DIAGONALIZATION
+
+We studied diagonal arguments and Cantor's theorem.
+
+TOPIC 14 — CARDINALITY OF INFINITE SETS
+
+We studied aleph-null, continuum and cardinality comparisons.
+
+============================================================ CHAPTER 2 — PROGRESS TRACKER
+
+PHASE 1 — MATHEMATICAL FOUNDATIONS
+
+Chapter 1: Introduction to Theory of Computation Status: THEORY COMPLETED
+
+Chapter 2: Discrete Mathematics for Theoretical Computer Science Status: THEORY EXPLANATION COMPLETED
+
+Chapter 3: Mathematical Logic and Proof Systems Status: NOT STARTED
+
+Chapter 4: Algebraic Structures Status: NOT STARTED
+
+
+---
+
+OVERALL PROGRESS
+
+Completed theory chapters: 2/50
+
+Phase 1 theory chapters: 2/4
+
+Overall theory progress: 4%
+
+Current Phase: PHASE 1
+
+Current Chapter: CHAPTER 2
+
+Practice Mode: NOT STARTED
+
+As instructed, we will complete the entire syllabus theory before switching to practice mode.
+
+============================================================ END OF CHAPTER 2
+
+Important study note: The proofs and examples in this chapter establish the foundations. During later chapters, we will reuse these results in DFA minimization, formal language theory, computability, and complexity theory.
