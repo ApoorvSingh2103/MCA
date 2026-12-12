@@ -1,0 +1,2365 @@
+# CHAPTER 16 — NORMAL FORMS OF CONTEXT-FREE GRAMMARS (CFG)
+
+**Level:** PhD First Year  
+**Phase:** 5 — Context-Free Languages  
+**Source:** `000_TheoryOfComputation.txt`  
+**Chapter:** 16 of 50
+
+Chapter 16 is one of the most important chapters in formal language theory. In Chapter 15, we studied how context-free grammars generate languages. Now we will study how to transform an arbitrary CFG into standardized forms without changing the language it generates.
+
+These standardized forms are called:
+
+1. Chomsky Normal Form (CNF)
+2. Greibach Normal Form (GNF)
+
+We will also study the algorithms used to eliminate ε-productions, unit productions and useless symbols.
+
+The objective is not merely to memorize conversion rules. You should understand why each transformation works, how to prove language preservation, and where normal forms are used in theoretical computer science.
+
+## 16.0 Exact syllabus
+
+Your syllabus specifies these eight topics:
+
+```text
+CHAPTER 16 — NORMAL FORMS OF CFG
+
+16.1 Chomsky Normal Form
+16.2 Greibach Normal Form
+16.3 Conversion algorithms
+16.4 Elimination of epsilon productions
+16.5 Elimination of unit productions
+16.6 Elimination of useless symbols
+16.7 Grammar normalization proofs
+16.8 Applications of normal forms
+```
+
+---
+
+# 16.1 CHOMSKY NORMAL FORM (CNF)
+
+## 16.1.1 Introduction
+
+Chomsky Normal Form is a standardized representation of a context-free grammar.
+
+An arbitrary CFG can contain productions such as:
+
+```text
+S → ABC
+A → aB
+B → b
+C → ε
+```
+
+These rules can have:
+- Multiple nonterminals on the right-hand side.
+- A mixture of terminals and nonterminals.
+- Empty productions.
+- Unit productions.
+
+CNF restricts the production structure.
+
+The restriction makes several theoretical and algorithmic problems easier to solve.
+
+## 16.1.2 Formal definition of CNF
+
+A context-free grammar is in Chomsky Normal Form if every production has one of these forms:
+
+**Type 1:**
+
+\[
+A\rightarrow BC
+\]
+
+where \(A,B,C\) are nonterminals.
+
+**Type 2:**
+
+\[
+A\rightarrow a
+\]
+
+where \(a\) is a terminal.
+
+**Optional Type 3:**
+
+\[
+S_0\rightarrow\epsilon
+\]
+
+This last production is permitted only when the language contains the empty string, and \(S_0\) must be a specially introduced start symbol that does not occur on any right-hand side.
+
+Therefore, the general CNF production forms are:
+
+\[
+\boxed{A\rightarrow BC\mid a}
+\]
+
+with the optional start-symbol exception:
+
+\[
+\boxed{S_0\rightarrow\epsilon}
+\]
+
+## 16.1.3 Understanding the two main production forms
+
+Consider:
+
+```text
+A → BC
+```
+
+This means that nonterminal A is replaced by exactly two nonterminals.
+
+ASCII diagram:
+
+```text
+             A
+            / \
+           B   C
+```
+
+Now consider:
+
+```text
+A → a
+```
+
+This means that A directly produces one terminal.
+
+ASCII diagram:
+
+```text
+             A
+             |
+             a
+```
+
+These are the only ordinary production structures permitted in CNF.
+
+## 16.1.4 Productions that are not permitted
+
+The following productions are not in CNF:
+
+```text
+A → B
+A → ε
+A → aB
+A → ABC
+A → ab
+A → BCD
+```
+
+Reasons:
+
+| Production | Reason |
+|---|---|
+| \(A\rightarrow B\) | Unit production |
+| \(A\rightarrow\epsilon\) | ε-production |
+| \(A\rightarrow aB\) | Mixed terminal and nonterminal |
+| \(A\rightarrow ABC\) | Three nonterminals |
+| \(A\rightarrow ab\) | Two terminals |
+| \(A\rightarrow BCD\) | Three nonterminals |
+
+The exception is the special start-symbol production \(S_0\rightarrow\epsilon\), when required.
+
+## 16.1.5 Example of a grammar in CNF
+
+Consider:
+
+```text
+S → AB | b
+
+A → a
+
+B → b
+```
+
+Check every production:
+
+```text
+S → AB
+```
+
+Two nonterminals: valid.
+
+```text
+S → b
+```
+
+One terminal: valid.
+
+```text
+A → a
+```
+
+One terminal: valid.
+
+```text
+B → b
+```
+
+One terminal: valid.
+
+Therefore, the grammar is in CNF.
+
+It generates:
+
+```text
+b
+ab
+```
+
+The derivations are:
+
+```text
+S
+→ b
+```
+
+and:
+
+```text
+S
+→ AB
+→ aB
+→ ab
+```
+
+## 16.1.6 Parse-tree structure under CNF
+
+In CNF, every internal nonterminal node has either:
+
+- Exactly two nonterminal children; or
+- Exactly one terminal child.
+
+Example:
+
+```text
+                  S
+                 / \
+                A   B
+                |   |
+                a   b
+```
+
+Generated string:
+
+```text
+ab
+```
+
+This restricted binary structure is important for parsing algorithms.
+
+## 16.1.7 Important CNF theorem
+
+**Theorem:** Every context-free language has an equivalent grammar in Chomsky Normal Form, with the possible exception that the empty string must be handled separately.
+
+More precisely:
+
+For every context-free language \(L\), there exists a CFG \(G'\) in CNF such that:
+
+\[
+L(G')=L
+\]
+
+If:
+
+\[
+\epsilon\in L
+\]
+
+we permit a fresh start symbol with the production:
+
+\[
+S_0\rightarrow\epsilon
+\]
+
+The theorem establishes that CNF is not a restriction on the language-generating power of CFGs.
+
+It is only a restriction on grammar representation.
+
+---
+
+# 16.2 GREIBACH NORMAL FORM (GNF)
+
+## 16.2.1 Introduction
+
+Greibach Normal Form is another standardized representation of a context-free grammar.
+
+Unlike CNF, where a production can begin with a nonterminal, GNF requires every ordinary production to begin with a terminal.
+
+This is its most important characteristic.
+
+## 16.2.2 Formal definition
+
+A CFG is in Greibach Normal Form if every production has the form:
+
+\[
+\boxed{A\rightarrow aA_1A_2\cdots A_k}
+\]
+
+where:
+
+- \(A\) is a nonterminal.
+- \(a\) is a terminal.
+- Each \(A_i\) is a nonterminal.
+- \(k\geq0\).
+
+When \(k=0\), the production is simply:
+
+\[
+A\rightarrow a
+\]
+
+The optional empty-string production is:
+
+\[
+S_0\rightarrow\epsilon
+\]
+
+under the same fresh-start-symbol exception.
+
+## 16.2.3 Understanding GNF
+
+Consider:
+
+```text
+S → aAB
+A → bA
+B → c
+```
+
+Check each production.
+
+```text
+S → aAB
+```
+
+Starts with terminal `a`.
+
+```text
+A → bA
+```
+
+Starts with terminal `b`.
+
+```text
+B → c
+```
+
+Starts with terminal `c`.
+
+Therefore, this grammar is in GNF.
+
+## 16.2.4 ASCII representation
+
+For the production:
+
+```text
+A → aBC
+```
+
+the parse-tree structure is:
+
+```text
+              A
+           /  |  \
+          a   B   C
+```
+
+The leftmost child is always a terminal.
+
+This is the defining structural property of GNF.
+
+## 16.2.5 Productions not permitted in GNF
+
+```text
+A → BC
+A → Ba
+A → ε
+A → aBCd
+A → AB
+```
+
+Why?
+
+| Production | Reason |
+|---|---|
+| \(A\rightarrow BC\) | Begins with nonterminal |
+| \(A\rightarrow Ba\) | Begins with nonterminal |
+| \(A\rightarrow\epsilon\) | Empty production |
+| \(A\rightarrow aBCd\) | Terminal appears after nonterminal symbols |
+| \(A\rightarrow AB\) | Begins with nonterminal |
+
+Again, the fresh start-symbol exception is allowed when the language contains ε.
+
+## 16.2.6 Example of a grammar in GNF
+
+Consider:
+
+```text
+S → aAB | b
+
+A → aA | a
+
+B → bB | b
+```
+
+Every production begins with a terminal.
+
+Therefore, this grammar is in GNF.
+
+It generates strings of the form:
+
+\[
+a^i b^j
+\]
+
+with the restrictions determined by the production choices.
+
+For example, to generate:
+
+```text
+aabbb
+```
+
+Use:
+
+```text
+S
+→ aAB
+→ aaAB
+→ aabB
+→ aabbB
+→ aabbb
+```
+
+Every derivation step introduces exactly one terminal at the beginning of the replaced nonterminal's expansion.
+
+## 16.2.7 Important GNF property
+
+**Theorem:** Every context-free language has an equivalent grammar in Greibach Normal Form, subject to the special handling of ε.
+
+This means:
+
+\[
+L(G)=L(G')
+\]
+
+where \(G'\) is in GNF.
+
+## 16.2.8 Why does GNF introduce one terminal per derivation step?
+
+Consider a production:
+
+\[
+A\rightarrow aBC
+\]
+
+The production introduces one terminal, namely `a`.
+
+The remaining nonterminals may later generate additional terminals.
+
+Therefore, if a derivation begins with a nonterminal and eventually generates a string of length \(n\), the number of production applications in a complete leftmost derivation is exactly \(n\), assuming ε is not involved.
+
+This property is useful in theoretical analysis of pushdown automata and derivation lengths.
+
+---
+
+# 16.3 CONVERSION ALGORITHMS
+
+This is the computational core of Chapter 16.
+
+We will learn how to transform an arbitrary CFG into CNF and GNF.
+
+First, understand the difference:
+
+```text
+CNF:
+A → BC
+A → a
+
+GNF:
+A → aBC
+A → a
+```
+
+The target production forms are different, so their conversion procedures are different.
+
+## 16.3.1 General grammar-normalization pipeline
+
+A useful preprocessing sequence is:
+
+```text
+              Original CFG
+                   |
+                   v
+       Introduce a fresh start symbol
+                   |
+                   v
+       Eliminate ε-productions
+                   |
+                   v
+        Eliminate unit productions
+                   |
+                   v
+        Remove useless symbols
+                   |
+                   v
+          Normalization stage
+              /          \
+             v            v
+            CNF          GNF
+```
+
+The order of operations is important.
+
+For example, eliminating ε-productions may create unit productions. Therefore, unit productions must be removed afterward.
+
+Likewise, transformations may create newly useless symbols, so the final grammar should be checked again.
+
+## 16.3.2 Why introduce a new start symbol?
+
+Suppose the original grammar is:
+
+```text
+S → aSb | ε
+```
+
+The start symbol S derives ε.
+
+If we eliminate ε-productions directly, we must preserve the fact that the language contains the empty string.
+
+Introduce a fresh start symbol:
+
+```text
+S0 → S | ε
+```
+
+Now S0 is the start symbol.
+
+It does not occur on the right-hand side of any production.
+
+This allows the empty string to be preserved safely while other ε-productions are eliminated.
+
+## 16.3.3 CNF conversion: main steps
+
+To convert a CFG into CNF:
+
+1. Introduce a fresh start symbol if necessary.
+2. Eliminate ε-productions.
+3. Eliminate unit productions.
+4. Eliminate useless symbols.
+5. Replace terminals in long right-hand sides with new nonterminals.
+6. Break right-hand sides containing more than two nonterminals into binary productions.
+
+We will examine these steps individually.
+
+### Step 1: Introduce a fresh start symbol
+
+Example:
+
+```text
+S → aSb | ε
+```
+
+Introduce:
+
+```text
+S0 → S | ε
+```
+
+Now S0 is the start symbol.
+
+### Step 2: Eliminate ε-productions
+
+Nullable nonterminal:
+
+\[
+S
+\]
+
+From:
+
+```text
+S → aSb
+```
+
+the nullable occurrence of S may be omitted.
+
+This creates:
+
+```text
+S → ab
+```
+
+The grammar becomes:
+
+```text
+S0 → S | ε
+
+S → aSb | ab
+```
+
+The production \(S\rightarrow\epsilon\) is removed.
+
+### Step 3: Eliminate unit productions
+
+The production:
+
+```text
+S0 → S
+```
+
+is a unit production.
+
+Transfer the non-unit productions of S to S0.
+
+We obtain:
+
+```text
+S0 → aSb | ab | ε
+
+S → aSb | ab
+```
+
+### Step 4: Eliminate useless symbols
+
+Check whether every nonterminal is:
+
+- Generating.
+- Reachable from the start symbol.
+
+In this example, S is both generating and reachable.
+
+No additional removal is needed.
+
+### Step 5: Replace terminals in long productions
+
+CNF does not permit mixed productions such as:
+
+```text
+S0 → aSb
+```
+
+Introduce:
+
+```text
+A → a
+B → b
+```
+
+Replace the terminals in the longer production:
+
+```text
+S0 → ASB
+S0 → AB
+```
+
+The second production is still not CNF because it contains only two nonterminals, so it is valid.
+
+### Step 6: Binarize long productions
+
+The production:
+
+```text
+S0 → ASB
+```
+
+contains three nonterminals.
+
+Introduce:
+
+```text
+C → SB
+```
+
+Then replace:
+
+```text
+S0 → AC
+```
+
+Final grammar:
+
+```text
+S0 → AC | AB | ε
+
+C → SB
+
+S → AC | AB
+
+A → a
+
+B → b
+```
+
+Every production has one of the permitted CNF forms.
+
+The language is:
+
+\[
+L=\{\epsilon,ab,aabb,aaabbb,\ldots\}
+\]
+
+**Important:** In this construction, the start symbol \(S_0\) does not occur on any right-hand side. The recursive nonterminal S handles the repeated pattern.
+
+## 16.3.4 Another CNF conversion example
+
+Consider:
+
+```text
+S → aAB | b
+
+A → a
+
+B → b
+```
+
+This grammar is not in CNF because:
+
+```text
+S → aAB
+```
+
+contains a terminal mixed with nonterminals and has three symbols.
+
+Introduce:
+
+```text
+X → a
+```
+
+Now replace `a` in the long production:
+
+```text
+S → XAB | b
+```
+
+Introduce:
+
+```text
+C → AB
+```
+
+Then:
+
+```text
+S → XC | b
+
+C → AB
+
+A → a
+
+B → b
+
+X → a
+```
+
+Now verify:
+
+```text
+S → XC
+```
+
+Two nonterminals.
+
+```text
+S → b
+```
+
+One terminal.
+
+```text
+C → AB
+```
+
+Two nonterminals.
+
+All remaining productions produce one terminal.
+
+Therefore, this grammar is in CNF.
+
+## 16.3.5 GNF conversion: general idea
+
+GNF conversion is more difficult than CNF conversion.
+
+The central requirement is:
+
+\[
+A\rightarrow a\alpha
+\]
+
+where \(a\) is a terminal and \(\alpha\) is a sequence of nonterminals.
+
+A production beginning with a nonterminal must be transformed.
+
+Suppose:
+
+```text
+S → AB
+
+A → a
+
+B → b
+```
+
+The production for S begins with A, not a terminal.
+
+Substitute the productions of A:
+
+```text
+S → aB
+```
+
+Now S begins with a terminal.
+
+The production:
+
+```text
+B → b
+```
+
+is already in GNF.
+
+Therefore:
+
+```text
+S → aB
+
+A → a
+
+B → b
+```
+
+is in GNF.
+
+## 16.3.6 GNF conversion example with recursion
+
+Consider:
+
+```text
+S → AB | b
+
+A → aA | a
+
+B → bB | b
+```
+
+The productions for A and B already begin with terminals.
+
+But:
+
+```text
+S → AB
+```
+
+begins with nonterminal A.
+
+Substitute the alternatives for A:
+
+```text
+A → aA | a
+```
+
+Therefore:
+
+```text
+S → aAB | aB | b
+```
+
+The grammar becomes:
+
+```text
+S → aAB | aB | b
+
+A → aA | a
+
+B → bB | b
+```
+
+Every production begins with a terminal.
+
+Therefore, the grammar is in GNF.
+
+Example derivation of `aabbb`:
+
+```text
+S
+→ aAB
+→ aaAB
+→ aabB
+→ aabbB
+→ aabbb
+```
+
+## 16.3.7 GNF conversion and left recursion
+
+Consider:
+
+```text
+A → Aa | b
+```
+
+This grammar has immediate left recursion because the right-hand side begins with A.
+
+It is not in GNF.
+
+Introduce a new nonterminal R:
+
+```text
+A → bR | b
+
+R → aR | a
+```
+
+Check:
+
+```text
+A → bR
+A → b
+R → aR
+R → a
+```
+
+Every production begins with a terminal.
+
+The grammar is in GNF.
+
+### General immediate-left-recursion pattern
+
+Suppose:
+
+\[
+A\rightarrow A\alpha_1\mid A\alpha_2\mid\beta_1\mid\beta_2
+\]
+
+where the \(\beta_i\) alternatives do not begin with A.
+
+Introduce a new nonterminal \(R\):
+
+\[
+A\rightarrow\beta_1R\mid\beta_2R\mid\beta_1\mid\beta_2
+\]
+
+\[
+R\rightarrow\alpha_1R\mid\alpha_2R\mid\alpha_1\mid\alpha_2
+\]
+
+This removes immediate left recursion.
+
+In a full GNF conversion, substitutions and left-recursion elimination must be performed systematically according to an ordering of the nonterminals.
+
+**Important limitation:** This direct formula is a teaching pattern, not a complete GNF algorithm for every arbitrary CFG. A general algorithm must also handle indirect left recursion, ε-productions, unit productions and useless symbols.
+
+---
+
+# 16.4 ELIMINATION OF EPSILON PRODUCTIONS
+
+## 16.4.1 Definition
+
+An ε-production is a production of the form:
+
+\[
+A\rightarrow\epsilon
+\]
+
+A nonterminal A is nullable if:
+
+\[
+A\Rightarrow^*\epsilon
+\]
+
+A grammar may contain direct or indirect nullable nonterminals.
+
+Our objective is to remove ε-productions while preserving the language, except that ε must be handled separately if it belongs to the original language.
+
+## 16.4.2 Example of direct nullability
+
+```text
+S → AB
+
+A → a | ε
+
+B → b
+```
+
+A is nullable because:
+
+```text
+A → ε
+```
+
+B is not nullable.
+
+S is not nullable because B cannot disappear.
+
+The language is:
+
+```text
+ab
+b
+```
+
+## 16.4.3 Example of indirect nullability
+
+```text
+S → AB
+
+A → C
+
+B → b
+
+C → ε
+```
+
+First:
+
+```text
+C → ε
+```
+
+Therefore C is nullable.
+
+Next:
+
+```text
+A → C
+```
+
+Therefore A is nullable.
+
+But S is not nullable because B produces b.
+
+The language is:
+
+```text
+b
+```
+
+## 16.4.4 Algorithm for finding nullable nonterminals
+
+Initialize:
+
+\[
+N=\{A\mid A\rightarrow\epsilon\}
+\]
+
+Then repeatedly examine every production.
+
+If:
+
+\[
+A\rightarrow X_1X_2\cdots X_n
+\]
+
+and every \(X_i\) is a nullable nonterminal, add A to N.
+
+Continue until N stops changing.
+
+### Worked example
+
+Grammar:
+
+```text
+S → AB
+
+A → C | a
+
+B → D
+
+C → ε
+
+D → ε
+```
+
+Initial nullable set:
+
+\[
+N_0=\{C,D\}
+\]
+
+Since A derives C:
+
+\[
+N_1=\{A,C,D\}
+\]
+
+Since B derives D:
+
+\[
+N_2=\{A,B,C,D\}
+\]
+
+Since S derives AB and both A and B are nullable:
+
+\[
+N_3=\{S,A,B,C,D\}
+\]
+
+Final nullable set:
+
+\[
+\boxed{N=\{S,A,B,C,D\}}
+\]
+
+## 16.4.5 Eliminating nullable occurrences
+
+Consider:
+
+```text
+S → ABC
+
+A → a | ε
+
+B → b | ε
+
+C → c
+```
+
+A and B are nullable.
+
+From:
+
+```text
+S → ABC
+```
+
+we can omit A, omit B, or omit both.
+
+Generate:
+
+```text
+S → ABC
+S → BC
+S → AC
+S → C
+```
+
+The original alternatives for A and B also contribute their terminal derivations.
+
+After removing ε-productions:
+
+```text
+S → ABC | BC | AC | C
+
+A → a
+
+B → b
+
+C → c
+```
+
+The generated language is:
+
+```text
+abc
+bc
+ac
+c
+```
+
+This is exactly the original language.
+
+## 16.4.6 Why must we preserve ε separately?
+
+Consider:
+
+```text
+S → aSb | ε
+```
+
+The language is:
+
+\[
+L=\{\epsilon,ab,aabb,aaabbb,\ldots\}
+\]
+
+If we simply remove:
+
+```text
+S → ε
+```
+
+then the empty string disappears.
+
+That changes the language.
+
+Instead, introduce a new start symbol:
+
+```text
+S0 → S | ε
+```
+
+Then eliminate ε-productions from the original grammar and preserve:
+
+```text
+S0 → ε
+```
+
+The special start-symbol exception ensures the original language is preserved.
+
+## 16.4.7 Complexity of ε-production elimination
+
+Suppose a production contains \(k\) occurrences of nullable nonterminals.
+
+Each occurrence may either be retained or omitted.
+
+Therefore, at most:
+
+\[
+2^k
+\]
+
+combinations may be generated from that production before duplicate and empty alternatives are handled.
+
+This explains why ε-elimination can increase the number of productions substantially.
+
+---
+
+# 16.5 ELIMINATION OF UNIT PRODUCTIONS
+
+## 16.5.1 Definition
+
+A unit production has exactly one nonterminal on its right-hand side:
+
+\[
+A\rightarrow B
+\]
+
+Example:
+
+```text
+S → A
+
+A → B
+
+B → C
+
+C → c
+```
+
+The derivation is:
+
+```text
+S
+→ A
+→ B
+→ C
+→ c
+```
+
+The first three steps are unit-production steps.
+
+## 16.5.2 Unit-production closure
+
+Define:
+
+\[
+U(A)=\{B\mid A\Rightarrow_{\text{unit}}^*B\}
+\]
+
+This set contains all nonterminals reachable from A using only unit productions.
+
+For example:
+
+```text
+S → A
+
+A → B
+
+B → C
+
+C → c
+```
+
+Then:
+
+\[
+U(S)=\{S,A,B,C\}
+\]
+
+Similarly:
+
+\[
+U(A)=\{A,B,C\}
+\]
+
+\[
+U(B)=\{B,C\}
+\]
+
+\[
+U(C)=\{C\}
+\]
+
+## 16.5.3 Unit-production elimination algorithm
+
+For every nonterminal A:
+
+1. Calculate \(U(A)\).
+2. For every B in \(U(A)\), inspect the non-unit productions of B.
+3. Add those productions to A.
+4. Remove all unit productions.
+
+## 16.5.4 Worked example
+
+Consider:
+
+```text
+S → A
+
+A → B | a
+
+B → C | b
+
+C → c
+```
+
+Non-unit productions:
+
+```text
+A → a
+
+B → b
+
+C → c
+```
+
+Unit closure of S:
+
+```text
+S → A → B → C
+```
+
+So S can inherit:
+
+```text
+a
+b
+c
+```
+
+Unit closure of A:
+
+```text
+A → B → C
+```
+
+So A can inherit:
+
+```text
+a
+b
+c
+```
+
+Unit closure of B:
+
+```text
+B → C
+```
+
+So B can inherit:
+
+```text
+b
+c
+```
+
+C retains:
+
+```text
+c
+```
+
+Final grammar:
+
+```text
+S → a | b | c
+
+A → a | b | c
+
+B → b | c
+
+C → c
+```
+
+No unit productions remain.
+
+The generated language is unchanged:
+
+\[
+L(G)=\{a,b,c\}
+\]
+
+## 16.5.5 Unit-production elimination with cycles
+
+Consider:
+
+```text
+A → B
+
+B → A | b
+```
+
+There is a unit-production cycle:
+
+```text
+A → B → A → B → ...
+```
+
+The unit closure is:
+
+\[
+U(A)=U(B)=\{A,B\}
+\]
+
+Both nonterminals can inherit the non-unit production:
+
+```text
+B → b
+```
+
+Final grammar:
+
+```text
+A → b
+
+B → b
+```
+
+The cycle is removed without changing the language.
+
+## 16.5.6 Important distinction
+
+A unit production is not the same as a one-terminal production.
+
+Compare:
+
+```text
+A → B
+```
+
+This is a unit production.
+
+```text
+A → a
+```
+
+This is not a unit production.
+
+It is already valid in CNF.
+
+---
+
+# 16.6 ELIMINATION OF USELESS SYMBOLS
+
+## 16.6.1 Introduction
+
+A grammar may contain symbols that do not contribute to any sentence generated from the start symbol.
+
+Such symbols are called useless symbols.
+
+There are two main reasons a nonterminal can be useless:
+
+1. It is non-generating.
+2. It is unreachable.
+
+A symbol must be both generating and reachable to be useful.
+
+## 16.6.2 Non-generating symbols
+
+A nonterminal A is generating if:
+
+\[
+A\Rightarrow^*w
+\]
+
+for some terminal string \(w\).
+
+Example:
+
+```text
+A → aA
+```
+
+A is not generating because it can never remove itself.
+
+But:
+
+```text
+B → bB | b
+```
+
+B is generating because:
+
+```text
+B → b
+```
+
+## 16.6.3 Algorithm for generating symbols
+
+Start with the set of nonterminals that have a production consisting entirely of terminals or ε.
+
+Then repeatedly add A whenever there is a production:
+
+\[
+A\rightarrow X_1X_2\cdots X_n
+\]
+
+such that every nonterminal among the \(X_i\) is already generating.
+
+Terminals require no further expansion.
+
+Stop when no new nonterminals can be added.
+
+## 16.6.4 Worked example
+
+Grammar:
+
+```text
+S → AB | a
+
+A → aA | a
+
+B → bB | b
+
+C → cC
+```
+
+Initial generating symbols:
+
+```text
+S → a
+A → a
+B → b
+```
+
+Therefore:
+
+\[
+G_0=\{S,A,B\}
+\]
+
+The recursive productions for A and B preserve their generating status.
+
+C is not generating.
+
+Remove C and all productions involving C.
+
+Result:
+
+```text
+S → AB | a
+
+A → aA | a
+
+B → bB | b
+```
+
+## 16.6.5 Unreachable symbols
+
+A nonterminal A is reachable if it can appear in a sentential form derived from the start symbol.
+
+Formally:
+
+\[
+S\Rightarrow^*\alpha A\beta
+\]
+
+Example:
+
+```text
+S → AB
+
+A → a
+
+B → b
+
+C → c
+```
+
+From S, we can reach A and B.
+
+C is never reached.
+
+Therefore, C is unreachable.
+
+## 16.6.6 Algorithm for finding reachable symbols
+
+Initialize:
+
+\[
+R=\{S\}
+\]
+
+For each reachable nonterminal A, inspect every production:
+
+\[
+A\rightarrow\alpha
+\]
+
+Add all nonterminals appearing in \(\alpha\) to R.
+
+Repeat until no new nonterminals are added.
+
+### Example
+
+```text
+S → AB
+
+A → a
+
+B → CD
+
+C → c
+
+D → d
+
+E → e
+```
+
+Start:
+
+\[
+R_0=\{S\}
+\]
+
+After inspecting S:
+
+\[
+R_1=\{S,A,B\}
+\]
+
+After inspecting B:
+
+\[
+R_2=\{S,A,B,C,D\}
+\]
+
+No new symbols appear.
+
+Therefore:
+
+\[
+R=\{S,A,B,C,D\}
+\]
+
+E is unreachable.
+
+## 16.6.7 Complete useless-symbol elimination example
+
+Consider:
+
+```text
+S → AB | a
+
+A → aA | a
+
+B → b
+
+C → cC
+
+D → d
+```
+
+First remove non-generating symbols.
+
+C is non-generating.
+
+Remove:
+
+```text
+C → cC
+```
+
+Now remove unreachable symbols.
+
+D is unreachable because it cannot be reached from S.
+
+Remove:
+
+```text
+D → d
+```
+
+Final grammar:
+
+```text
+S → AB | a
+
+A → aA | a
+
+B → b
+```
+
+The language is unchanged.
+
+## 16.6.8 Important theorem
+
+Removing useless symbols does not change the language generated by a CFG, provided the removal is performed correctly.
+
+A non-generating symbol cannot contribute to a terminal sentence.
+
+An unreachable symbol cannot occur in a derivation from the start symbol.
+
+Therefore, neither can contribute to the generated language.
+
+---
+
+# 16.7 GRAMMAR NORMALIZATION PROOFS
+
+This section is particularly important at PhD level.
+
+It is not enough to know the conversion algorithm. We must establish that the transformation preserves the generated language.
+
+## 16.7.1 What does language preservation mean?
+
+Suppose the original grammar is:
+
+\[
+G=(V,\Sigma,P,S)
+\]
+
+and the transformed grammar is:
+
+\[
+G'=(V',\Sigma,P',S')
+\]
+
+The objective is to prove:
+
+\[
+\boxed{L(G)=L(G')}
+\]
+
+This requires two inclusions:
+
+\[
+L(G)\subseteq L(G')
+\]
+
+and:
+
+\[
+L(G')\subseteq L(G)
+\]
+
+Both directions are necessary.
+
+## 16.7.2 Proof of ε-production elimination
+
+Suppose A is nullable.
+
+For a production:
+
+\[
+X\rightarrow\alpha A\beta
+\]
+
+we add:
+
+\[
+X\rightarrow\alpha\beta
+\]
+
+This corresponds to using the original derivation:
+
+\[
+A\Rightarrow^*\epsilon
+\]
+
+### Direction 1
+
+Every string generated by the original grammar can be generated by the transformed grammar.
+
+Take a derivation in the original grammar.
+
+Whenever a nullable nonterminal eventually derives ε, the transformed grammar can use the production in which that occurrence has been omitted.
+
+All other production applications remain available.
+
+Therefore:
+
+\[
+L(G)-\{\epsilon\}\subseteq L(G')
+\]
+
+If ε is part of the original language, the special start-symbol production preserves it.
+
+### Direction 2
+
+Every string generated by the transformed grammar can be generated by the original grammar.
+
+Every transformed production was obtained by deleting one or more nullable nonterminal occurrences from an original production.
+
+The original grammar can reproduce the transformed derivation by replacing each omitted nullable nonterminal with its derivation of ε.
+
+Therefore:
+
+\[
+L(G')\subseteq L(G)
+\]
+
+Combining the inclusions:
+
+\[
+L(G)=L(G')
+\]
+
+with ε preserved when necessary.
+
+## 16.7.3 Proof of unit-production elimination
+
+Suppose:
+
+\[
+A\Rightarrow_{\text{unit}}^*B
+\]
+
+and:
+
+\[
+B\rightarrow\alpha
+\]
+
+where the second production is not a unit production.
+
+The transformed grammar adds:
+
+\[
+A\rightarrow\alpha
+\]
+
+### Direction 1
+
+Any derivation in the original grammar that contains:
+
+```text
+A → B → C → ... → α
+```
+
+can be replaced by one direct production:
+
+```text
+A → α
+```
+
+Therefore, the transformed grammar can generate every original sentence.
+
+### Direction 2
+
+Every new production:
+
+```text
+A → α
+```
+
+was introduced because the original grammar had a unit-production path from A to some B, followed by:
+
+```text
+B → α
+```
+
+Thus the original grammar can reproduce every transformed production by using that unit path.
+
+Therefore:
+
+\[
+L(G)=L(G')
+\]
+
+## 16.7.4 Proof of useless-symbol elimination
+
+There are two cases.
+
+### Case 1: Removing non-generating symbols
+
+A non-generating nonterminal cannot derive a terminal-only string.
+
+If a derivation from S uses such a symbol and must eventually produce a terminal sentence, the derivation cannot succeed.
+
+Therefore, removing non-generating symbols cannot remove any terminal sentence from the language.
+
+### Case 2: Removing unreachable symbols
+
+An unreachable nonterminal never appears in any sentential form derived from S.
+
+Therefore, removing it cannot affect any derivation from the start symbol.
+
+Combining both cases:
+
+\[
+L(G)=L(G')
+\]
+
+## 16.7.5 Proof sketch of CNF conversion
+
+We establish language preservation for each transformation.
+
+The CNF conversion algorithm uses:
+
+1. Fresh-start-symbol introduction.
+2. ε-production elimination.
+3. Unit-production elimination.
+4. Useless-symbol elimination.
+5. Terminal isolation.
+6. Binarization.
+
+The first four transformations preserve the language by the arguments above.
+
+For terminal isolation, replace a terminal occurring in a longer right-hand side with a new nonterminal that produces that terminal.
+
+For example:
+
+```text
+S → aBC
+```
+
+becomes:
+
+```text
+S → XBC
+
+X → a
+```
+
+The new nonterminal X has exactly one possible terminal yield: a.
+
+Thus the replacement preserves the generated strings.
+
+For binarization, replace:
+
+```text
+A → BCD
+```
+
+with:
+
+```text
+A → BX
+
+X → CD
+```
+
+The new nonterminal X represents the suffix `CD`.
+
+Every original derivation can be simulated by the transformed grammar, and every transformed derivation corresponds to the original production.
+
+Therefore, each transformation preserves the language.
+
+Hence the final grammar generates the same language and is in CNF.
+
+## 16.7.6 Proof sketch of GNF conversion
+
+GNF conversion requires a more involved procedure.
+
+The central idea is to transform productions so that their leftmost symbol becomes a terminal.
+
+Suppose:
+
+```text
+A → Bα
+
+B → aβ | bγ
+```
+
+Substitute the productions of B:
+
+```text
+A → aβα | bγα
+```
+
+Now the alternatives begin with terminals.
+
+Repeated substitutions can eliminate leading nonterminals.
+
+If substitution introduces left recursion, eliminate that recursion using fresh nonterminals.
+
+Indirect left recursion must also be handled.
+
+After the procedure, every production has the form:
+
+\[
+A\rightarrow aA_1A_2\cdots A_k
+\]
+
+The transformations are constructed so that they preserve the terminal strings generated by the grammar.
+
+This establishes the existence of an equivalent GNF grammar.
+
+**Research-level point:** A complete formal proof of the GNF theorem requires a systematic ordering of nonterminals and a termination argument for the substitution and left-recursion elimination process. Merely replacing one leading nonterminal is not a complete proof for arbitrary CFGs.
+
+## 16.7.7 CNF and GNF: formal comparison
+
+| Property | CNF | GNF |
+|---|---|---|
+| Full name | Chomsky Normal Form | Greibach Normal Form |
+| Ordinary production | \(A\rightarrow BC\) or \(A\rightarrow a\) | \(A\rightarrow aA_1\cdots A_k\) |
+| First RHS symbol | Nonterminal or terminal | Always terminal |
+| RHS length | 1 or 2 | At least 1 |
+| Binary parse-tree structure | Yes | Not necessarily |
+| Empty string | Special start exception | Special start exception |
+| Major application | CYK parsing | PDA and derivation analysis |
+
+---
+
+# 16.8 APPLICATIONS OF NORMAL FORMS
+
+Normal forms are not merely mathematical conventions. They are used in important algorithms and theoretical results.
+
+## 16.8.1 Application 1: CYK algorithm
+
+The Cocke–Younger–Kasami (CYK) algorithm is a dynamic-programming algorithm for determining whether a string belongs to a context-free language.
+
+It requires a grammar in CNF, with ε handled separately.
+
+Suppose the grammar is:
+
+```text
+S → AB
+
+A → a
+
+B → b
+```
+
+Input:
+
+```text
+ab
+```
+
+CYK examines substrings and determines which nonterminals can generate them.
+
+For the first symbol:
+
+```text
+a
+```
+
+we obtain:
+
+```text
+A
+```
+
+For the second symbol:
+
+```text
+b
+```
+
+we obtain:
+
+```text
+B
+```
+
+For the whole string:
+
+```text
+ab
+```
+
+because:
+
+```text
+S → AB
+```
+
+we obtain S.
+
+ASCII representation:
+
+```text
+Input: a b
+
+Length 1:
+        A   B
+
+Length 2:
+          S
+```
+
+Since S appears for the complete input, the string is accepted.
+
+The CYK algorithm is a central application of CNF.
+
+## 16.8.2 Application 2: Parsing complexity
+
+For a fixed CNF grammar and an input string of length n, the CYK algorithm runs in:
+
+\[
+O(n^3)
+\]
+
+time, with grammar-dependent factors.
+
+This polynomial-time membership algorithm is important in formal-language theory.
+
+## 16.8.3 Application 3: Pushdown automata
+
+GNF has a useful relationship with pushdown automata.
+
+A GNF production:
+
+\[
+A\rightarrow aBC
+\]
+
+starts by consuming terminal a.
+
+A PDA can simulate this by:
+
+1. Reading terminal a.
+2. Replacing A on its stack with the nonterminals B and C.
+3. Continuing the computation.
+
+This is one reason GNF is useful in constructing pushdown automata from context-free grammars.
+
+## 16.8.4 Application 4: Derivation-length analysis
+
+For a grammar in GNF, every ordinary production application introduces exactly one terminal.
+
+Therefore, for a nonempty string w of length n, a complete leftmost derivation uses exactly n production applications.
+
+Formally:
+
+\[
+S\Rightarrow_{lm}^{n}w
+\]
+
+This property is useful when proving bounds on derivation length.
+
+## 16.8.5 Application 5: Formal verification
+
+Normalized grammars simplify formal reasoning.
+
+For example, binary production structure in CNF can make inductive proofs over parse trees more manageable.
+
+Applications include:
+
+- Program verification.
+- Grammar-based specification.
+- Static analysis.
+- Formal syntax validation.
+- Language-theoretic security.
+
+## 16.8.6 Application 6: Theoretical language classification
+
+Normal forms help compare grammar classes and prove structural properties of context-free languages.
+
+They are useful when studying:
+
+- Context-free language membership.
+- Grammar transformations.
+- Parsing algorithms.
+- Pushdown automata.
+- Formal language closure properties.
+- Derivation-tree structure.
+
+---
+
+# 21. ADVANCED MATHEMATICAL OBSERVATIONS
+
+## 21.1 CNF parse-tree leaf bound
+
+Consider a CNF grammar that does not use the special ε-production.
+
+For a parse tree generating a string of length n:
+
+- Every internal binary node has two children.
+- Every leaf corresponds to one terminal.
+
+A full binary tree with n leaves has:
+
+\[
+n-1
+\]
+
+internal nodes.
+
+Therefore, the total number of production applications in the parse tree is:
+
+\[
+2n-1
+\]
+
+when counting both binary nonterminal expansions and terminal-producing productions.
+
+This gives a useful structural bound.
+
+## 21.2 CNF derivation-length bound
+
+For a nonempty string w of length n generated by a CNF grammar, a complete derivation uses:
+
+- \(n-1\) binary productions.
+- \(n\) terminal productions.
+
+Total:
+
+\[
+(n-1)+n=2n-1
+\]
+
+This assumes the parse tree has the standard full binary structure.
+
+## 21.3 GNF derivation-length property
+
+For a nonempty string w of length n generated by a GNF grammar, every production contributes exactly one terminal.
+
+Thus a complete leftmost derivation has exactly n production applications.
+
+This is a stronger and simpler relationship between derivation length and output length.
+
+## 21.4 CNF and GNF do not increase language power
+
+Neither CNF nor GNF creates a stronger language class.
+
+Both represent exactly the context-free languages.
+
+Therefore:
+
+\[
+CFL_{CNF}=CFL
+\]
+
+and:
+
+\[
+CFL_{GNF}=CFL
+\]
+
+These equalities refer to the classes of languages representable by the corresponding normal-form grammars, including the special treatment of ε.
+
+---
+
+# 22. COMMON MISCONCEPTIONS
+
+1. Every CFG is already in CNF.  
+   Incorrect. Most CFGs need transformations before satisfying CNF restrictions.
+
+2. CNF allows \(A\rightarrow B\).  
+   Incorrect. This is a unit production.
+
+3. CNF allows \(A\rightarrow aB\).  
+   Incorrect. Mixed terminal/nonterminal productions are not allowed.
+
+4. GNF allows productions beginning with nonterminals.  
+   Incorrect. Every ordinary GNF production must begin with a terminal.
+
+5. Removing ε-productions always removes ε from the language.  
+   Incorrect. If ε belongs to the language, it must be preserved using a fresh start symbol.
+
+6. Every nonterminal appearing in a grammar is useful.  
+   Incorrect. It may be unreachable or non-generating.
+
+7. Unit-production elimination and ε-production elimination are the same operation.  
+   Incorrect. They solve different structural problems.
+
+8. CNF and GNF change the language generated by a grammar.  
+   Incorrect. Correct conversion preserves the language.
+
+9. A production \(A\rightarrow ab\) is in CNF.  
+   Incorrect. CNF requires a single terminal on the right-hand side, not two.
+
+10. A production \(A\rightarrow aBC\) is in GNF.  
+    Correct. It begins with one terminal followed by nonterminals.
+
+11. CNF is required for every parsing algorithm.  
+    Incorrect. CYK requires CNF, but other parsing algorithms use other grammar representations.
+
+12. GNF conversion is always a simple substitution exercise.  
+    Incorrect. General conversion requires systematic handling of indirect recursion and other grammar structures.
+
+---
+
+# 23. CHAPTER 16 — FORMULA AND CONCEPT SUMMARY
+
+| Concept | Main rule |
+|---|---|
+| CFG | \(G=(V,\Sigma,P,S)\) |
+| CNF binary rule | \(A\rightarrow BC\) |
+| CNF terminal rule | \(A\rightarrow a\) |
+| CNF ε exception | \(S_0\rightarrow\epsilon\) |
+| GNF rule | \(A\rightarrow aA_1\cdots A_k\) |
+| Nullable | \(A\Rightarrow^*\epsilon\) |
+| Unit production | \(A\rightarrow B\) |
+| Generating | \(A\Rightarrow^*w,\ w\in\Sigma^*\) |
+| Reachable | \(S\Rightarrow^*\alpha A\beta\) |
+| Language preservation | \(L(G)=L(G')\) |
+| CNF parsing | CYK algorithm |
+| CYK time complexity | \(O(n^3)\) for fixed grammar |
+| GNF derivation length | n steps for a nonempty string of length n |
+| CNF parse-tree internal nodes | \(n-1\) |
+| CNF total production applications | \(2n-1\) |
+
+## CNF versus GNF at a glance
+
+```text
+CHOMSKY NORMAL FORM
+
+A → BC
+A → a
+S0 → ε    (optional)
+
+
+GREIBACH NORMAL FORM
+
+A → aBC
+A → a
+S0 → ε    (optional)
+```
+
+## Normalization workflow
+
+```text
+                 Arbitrary CFG
+                      |
+                      v
+             Fresh start symbol
+                      |
+                      v
+              Remove ε-rules
+                      |
+                      v
+              Remove unit rules
+                      |
+                      v
+             Remove useless symbols
+                      |
+             +--------+--------+
+             |                 |
+             v                 v
+        CNF conversion     GNF conversion
+             |                 |
+             v                 v
+          A → BC             A → aBC
+          A → a
+```
+
+---
+
+# 24. CHAPTER 16 COMPLETION STATUS
+
+| Syllabus topic | Status |
+|---|---|
+| 16.1 Chomsky Normal Form | Completed |
+| 16.2 Greibach Normal Form | Completed |
+| 16.3 Conversion algorithms | Completed |
+| 16.4 Elimination of epsilon productions | Completed |
+| 16.5 Elimination of unit productions | Completed |
+| 16.6 Elimination of useless symbols | Completed |
+| 16.7 Grammar normalization proofs | Completed |
+| 16.8 Applications of normal forms | Completed |
+
+**Chapter:** 16 of 50  
+**Phase:** 5 — Context-Free Languages  
+**Theory progress:** Chapters 1–16 reached; some earlier chapters still require syllabus-alignment checks and/or completion.  
+**Practice mode:** Not started. It remains reserved until all 50 theory chapters are completed.
+
+**Next chapter:** Chapter 17 — Parsing Theory
+
+The Chapter 16 explanation is complete in this response. Its PDF has not yet been generated, so I am not attaching a download link or claiming that the PDF exists.

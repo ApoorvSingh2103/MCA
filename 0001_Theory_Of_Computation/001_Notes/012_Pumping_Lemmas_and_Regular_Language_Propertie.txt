@@ -1,0 +1,1654 @@
+# CHAPTER 12 — PUMPING LEMMAS AND REGULAR LANGUAGE PROPERTIES
+
+**Phase 4: Advanced Regular Language Theory**  
+**Level: PhD First Year → Advanced Theoretical Computer Science**
+
+The Chapter 12 topics below follow `000_TheoryOfComputation.txt`. 000_TheoryOfComputation.txt
+
+**PDF status:** I can provide the chapter explanation here, but the PDF for Chapter 12 has not been created. Data analysis, which I use to generate the PDF, is temporarily unavailable. It may become available again in approximately 13 hours and 19 minutes; this is an estimate, not a guarantee.
+
+## Chapter syllabus
+
+12.1 Pumping Lemma for Regular Languages  
+12.2 Formal Proof Techniques  
+12.3 Non-Regular Language Proofs  
+12.4 Myhill-Nerode Applications  
+12.5 Closure Properties  
+12.6 Homomorphism  
+12.7 Inverse Homomorphism  
+12.8 Quotient Operations  
+12.9 Boolean Operations  
+12.10 Decidability of Regular Languages  
+
+---
+
+# 12.0 Introduction
+
+In previous chapters, we studied:
+
+- DFA and NFA.
+- Regular expressions.
+- Equivalence of automata and regular expressions.
+- DFA minimization.
+- Myhill-Nerode theorem.
+
+Now we will study a deeper question:
+
+**How can we mathematically prove that a language is not regular?**
+
+For example, consider:
+
+L = {aⁿbⁿ | n ≥ 0}
+
+This language contains:
+
+```text
+ε
+ab
+aabb
+aaabbb
+aaaabbbb
+aaaaabbbbb
+...
+```
+
+The number of `a` symbols must equal the number of `b` symbols.
+
+A finite automaton has only a finite number of states. It cannot remember an arbitrarily large number of `a` symbols exactly.
+
+But how do we prove this mathematically?
+
+We use two important techniques:
+
+1. Pumping Lemma.
+2. Myhill-Nerode Theorem.
+
+We will also study closure properties and decidability.
+
+---
+
+# 12.1 Pumping Lemma for Regular Languages
+
+## 12.1.1 Fundamental concept
+
+The pumping lemma is a mathematical property that every regular language must satisfy.
+
+Its fundamental idea comes from the finite number of states in a DFA.
+
+Suppose a DFA contains 5 states.
+
+Now give it an input string of length 10.
+
+During computation, it must visit at least 11 state positions:
+
+- Initial state.
+- State after reading the first symbol.
+- State after reading the second symbol.
+- ...
+- State after reading the tenth symbol.
+
+But the DFA has only 5 states.
+
+Therefore, at least one state must be visited more than once.
+
+This follows from the pigeonhole principle.
+
+When a state is visited twice, a loop exists.
+
+```text
+             Input string
+       -------------------------
+       a   a   a   a   b   b
+
+       q0 → q1 → q2 → q2 → q3 → q4
+                   ↑
+                   |
+                   +---- loop
+```
+
+The loop can be traversed:
+
+- Zero times.
+- One time.
+- Two times.
+- Three times.
+- Any finite number of times.
+
+That is the central idea of pumping.
+
+## 12.1.2 Formal statement
+
+Let L be a regular language.
+
+Then there exists an integer p ≥ 1 such that every string s ∈ L with:
+
+|s| ≥ p
+
+can be divided into three parts:
+
+s = xyz
+
+such that:
+
+1. |y| > 0
+2. |xy| ≤ p
+3. For every i ≥ 0:
+
+   xyⁱz ∈ L
+
+Here:
+
+- x = prefix.
+- y = pumpable part.
+- z = remaining suffix.
+- p = pumping length.
+
+The expression:
+
+xyⁱz
+
+means that the substring y is repeated i times.
+
+Examples:
+
+For i = 0:
+
+xz
+
+For i = 1:
+
+xyz
+
+For i = 2:
+
+xyyz
+
+For i = 3:
+
+xyyyz
+
+## 12.1.3 Understanding the three conditions
+
+### Condition 1: |y| > 0
+
+The substring y cannot be empty.
+
+Why?
+
+Because we need a non-empty loop in the automaton.
+
+If y = ε, repeating y would not change the input.
+
+### Condition 2: |xy| ≤ p
+
+The substring y must occur within the first p positions of s.
+
+This guarantees that the repeated state occurs within the first p transitions.
+
+### Condition 3: xyⁱz ∈ L
+
+For every integer i ≥ 0, the pumped string must remain in L.
+
+This is the central property.
+
+If we can prove that a legal pumping operation produces a string outside L, we obtain a contradiction to regularity.
+
+## 12.1.4 Formal quantifier structure
+
+The pumping lemma has the following logical structure:
+
+```text
+There exists p ≥ 1
+
+    For every s ∈ L with |s| ≥ p
+
+        There exists a decomposition s = xyz
+
+            Such that:
+
+            |y| > 0
+            |xy| ≤ p
+
+            For every i ≥ 0:
+
+                xy^i z ∈ L
+```
+
+In mathematical notation:
+
+L regular implies:
+
+∃p ≥ 1, ∀s ∈ L, |s| ≥ p,
+
+∃x,y,z ∈ Σ*:
+
+s = xyz
+
+∧ |y| > 0
+
+∧ |xy| ≤ p
+
+∧ ∀i ≥ 0, xyⁱz ∈ L.
+
+**Important:** The decomposition is not chosen freely by us in a non-regularity proof. We must consider every decomposition satisfying the conditions.
+
+## 12.1.5 Complete proof of the pumping lemma
+
+Assume L is recognized by a DFA:
+
+M = (Q, Σ, δ, q₀, F)
+
+Let:
+
+|Q| = p
+
+We claim that p is a pumping length.
+
+Take any string:
+
+s ∈ L
+
+such that:
+
+|s| ≥ p
+
+While processing s, the DFA visits at least p+1 state positions.
+
+Let the visited states be:
+
+q₀, q₁, q₂, ..., qₚ
+
+There are p+1 positions but only p possible states.
+
+By the pigeonhole principle, there must be two positions r and t such that:
+
+0 ≤ r < t ≤ p
+
+and:
+
+qᵣ = qₜ
+
+Now divide s into three parts:
+
+s = xyz
+
+where:
+
+- x contains the first r symbols.
+- y contains the next t−r symbols.
+- z contains all remaining symbols.
+
+Therefore:
+
+|x| = r
+
+|y| = t−r > 0
+
+|xy| = t ≤ p
+
+Since:
+
+qᵣ = qₜ
+
+the substring y takes the DFA from qᵣ back to qᵣ.
+
+Thus y represents a loop.
+
+```text
+              y
+          +-------+
+          |       |
+          v       |
+        (q_r) ----+
+          |
+          | z
+          v
+        Final state
+```
+
+Because y is a loop, it can be repeated any number of times.
+
+Therefore:
+
+δ*(q₀, xyⁱz) ∈ F
+
+for every i ≥ 0.
+
+Hence:
+
+xyⁱz ∈ L
+
+This proves the pumping lemma.
+
+---
+
+# 12.2 Formal Proof Techniques
+
+The pumping lemma is particularly useful for proving that languages are not regular.
+
+However, the proof must be constructed carefully.
+
+## 12.2.1 Contradiction technique
+
+The standard method is proof by contradiction.
+
+Suppose we want to prove:
+
+L is not regular.
+
+We assume the opposite:
+
+L is regular.
+
+Then the pumping lemma must hold.
+
+We obtain a pumping length p.
+
+Next, we choose a string depending on p.
+
+Finally, we demonstrate that every legal decomposition fails for some pumping exponent.
+
+This creates a contradiction.
+
+## 12.2.2 Standard proof structure
+
+```text
+STEP 1:
+Assume L is regular.
+
+STEP 2:
+Let p be the pumping length.
+
+STEP 3:
+Choose s ∈ L such that |s| ≥ p.
+
+STEP 4:
+Consider an arbitrary decomposition:
+
+s = xyz
+
+subject to:
+
+|xy| ≤ p
+|y| > 0
+
+STEP 5:
+Determine the possible structure of y.
+
+STEP 6:
+Choose a pumping exponent i.
+
+STEP 7:
+Show that xy^i z ∉ L.
+
+STEP 8:
+Contradiction.
+
+CONCLUSION:
+L is not regular.
+```
+
+## 12.2.3 Why must the decomposition be arbitrary?
+
+This is one of the most important details.
+
+The pumping lemma guarantees that at least one valid decomposition exists.
+
+It does not allow us to choose whichever decomposition is convenient.
+
+Therefore, when proving non-regularity, we must show that every valid decomposition leads to failure for some pumping exponent.
+
+The pumping exponent may depend on the decomposition.
+
+## 12.2.4 Choosing a useful string
+
+A good string should expose the property that makes the language difficult for a finite automaton.
+
+Common examples:
+
+| Language property | Useful string |
+|---|---|
+| Equal number of a's and b's | aᵖbᵖ |
+| Equal number of 0s and 1s | 0ᵖ1ᵖ |
+| Copying one substring twice | 0ᵖ10ᵖ1 |
+| Matching counts across separated blocks | aᵖbᵖcᵖ |
+
+The string must belong to the language and have length at least p.
+
+---
+
+# 12.3 Non-Regular Language Proofs
+
+Now we will prove several languages are not regular.
+
+## Example 1: L = {aⁿbⁿ | n ≥ 0}
+
+This is one of the most important pumping lemma examples.
+
+Language:
+
+L = {ε, ab, aabb, aaabbb, ...}
+
+We want to prove:
+
+L is not regular.
+
+### Step 1: Assume regularity
+
+Assume L is regular.
+
+Let p be its pumping length.
+
+### Step 2: Choose a string
+
+Choose:
+
+s = aᵖbᵖ
+
+Clearly:
+
+s ∈ L
+
+and:
+
+|s| = 2p ≥ p
+
+### Step 3: Consider arbitrary decomposition
+
+Let:
+
+s = xyz
+
+such that:
+
+|xy| ≤ p
+
+and:
+
+|y| > 0
+
+The first p symbols of s are all a's.
+
+Therefore, both x and y must lie entirely inside the first block of a's.
+
+Thus:
+
+x = aʳ
+
+y = aᵏ
+
+z = aᵖ⁻ʳ⁻ᵏbᵖ
+
+where:
+
+k ≥ 1.
+
+### Step 4: Pump down
+
+Choose:
+
+i = 0
+
+Then:
+
+xy⁰z = xz
+
+Therefore:
+
+xz = aᵖ⁻ᵏbᵖ
+
+### Step 5: Check membership
+
+The number of a's is:
+
+p − k
+
+The number of b's is:
+
+p
+
+Since k ≥ 1:
+
+p − k ≠ p
+
+Therefore:
+
+xz ∉ L
+
+This contradicts the pumping lemma.
+
+Hence:
+
+**L = {aⁿbⁿ | n ≥ 0} is not regular.**
+
+### ASCII explanation
+
+```text
+Original string:
+
+a a a a a a b b b b b b
+|----- x -----|
+              |- y -|
+                    |---- z ----|
+
+Pump down:
+
+a a a a b b b b b b
+
+Number of a's ≠ Number of b's
+```
+
+## Example 2: L = {ww | w ∈ {0,1}*}
+
+This language contains strings formed by repeating an arbitrary binary string twice.
+
+Examples:
+
+```text
+ε
+00
+11
+0101
+1010
+00110011
+```
+
+We prove it is not regular.
+
+### Step 1
+
+Assume L is regular.
+
+Let p be the pumping length.
+
+### Step 2
+
+Choose:
+
+s = 0ᵖ10ᵖ1
+
+This is of the form:
+
+ww
+
+where:
+
+w = 0ᵖ1
+
+### Step 3
+
+Consider any legal decomposition:
+
+s = xyz
+
+with:
+
+|xy| ≤ p
+
+and:
+
+|y| > 0
+
+Since the first p symbols are all zeroes:
+
+y = 0ᵏ
+
+where:
+
+k ≥ 1.
+
+### Step 4
+
+Pump down using i = 0.
+
+The resulting string is:
+
+xz = 0ᵖ⁻ᵏ10ᵖ1
+
+This string cannot be divided into two identical halves.
+
+Its two occurrences of 1 are separated by different numbers of zeroes.
+
+Therefore:
+
+xz ∉ L
+
+Contradiction.
+
+Hence:
+
+L = {ww | w ∈ {0,1}*} is not regular.
+
+## Example 3: L = {0ⁿ1ⁿ | n ≥ 0}
+
+The proof is structurally identical to Example 1.
+
+Assume regularity and choose:
+
+s = 0ᵖ1ᵖ
+
+Since |xy| ≤ p, the substring y contains only zeroes.
+
+Pumping down removes some zeroes but leaves all p ones.
+
+The number of zeroes and ones becomes unequal.
+
+Therefore the pumped string is outside L.
+
+Hence L is not regular.
+
+## Important observation
+
+The pumping lemma is a necessary condition for regularity.
+
+It is not a complete characterization.
+
+Failure to find a pumping-lemma contradiction does not prove that a language is regular.
+
+For exact characterization, use the Myhill-Nerode theorem.
+
+---
+
+# 12.4 Myhill-Nerode Applications
+
+The Myhill-Nerode theorem is often more powerful than the pumping lemma.
+
+It gives an exact characterization of regular languages.
+
+## 12.4.1 Definition
+
+For a language L ⊆ Σ*, define:
+
+x ≡L y
+
+if and only if:
+
+For every z ∈ Σ*:
+
+xz ∈ L iff yz ∈ L.
+
+In simple language:
+
+Two prefixes are equivalent if every possible continuation produces the same membership result.
+
+## 12.4.2 Using it to prove non-regularity
+
+To prove a language is not regular, we can find infinitely many strings that are pairwise distinguishable.
+
+If there are infinitely many equivalence classes, the language cannot be regular.
+
+## 12.4.3 Worked example
+
+Consider:
+
+L = {aⁿbⁿ | n ≥ 0}
+
+Choose the following prefixes:
+
+ε, a, aa, aaa, aaaa, ...
+
+We claim that all these prefixes are pairwise distinguishable.
+
+Take two different prefixes:
+
+aⁱ and aʲ
+
+where:
+
+i ≠ j.
+
+Without loss of generality, suppose:
+
+i < j.
+
+Choose suffix:
+
+z = bⁱ
+
+Now:
+
+aⁱbⁱ ∈ L
+
+But:
+
+aʲbⁱ ∉ L
+
+because the number of a's and b's is different.
+
+Therefore:
+
+aⁱ ≢L aʲ
+
+This holds for every distinct pair.
+
+Hence there are infinitely many Nerode equivalence classes.
+
+By the Myhill-Nerode theorem:
+
+**L is not regular.**
+
+## 12.4.4 Why this method is powerful
+
+The argument also proves that any DFA recognizing L would require infinitely many states.
+
+After reading:
+
+ε, a, aa, aaa, ...
+
+the automaton would need to remember which prefix length it had processed.
+
+No finite number of states can distinguish all these prefixes.
+
+This is a direct state lower-bound argument.
+
+---
+
+# 12.5 Closure Properties
+
+A language family is closed under an operation if applying that operation to languages in the family always produces another language in the same family.
+
+Regular languages have many important closure properties.
+
+## 12.5.1 Union
+
+If L1 and L2 are regular, then:
+
+L1 ∪ L2
+
+is regular.
+
+### Proof idea
+
+Let:
+
+M1 = (Q1, Σ, δ1, q1, F1)
+
+M2 = (Q2, Σ, δ2, q2, F2)
+
+Construct a product DFA.
+
+Its state set is:
+
+Q = Q1 × Q2
+
+Its initial state is:
+
+(q1,q2)
+
+Its transition function is:
+
+δ((p,q),a) = (δ1(p,a), δ2(q,a))
+
+A product state is final if at least one component is final.
+
+Thus:
+
+F = {(p,q) | p ∈ F1 or q ∈ F2}
+
+The product DFA recognizes:
+
+L1 ∪ L2
+
+Therefore regular languages are closed under union.
+
+### Diagram
+
+```text
+              Input string
+                   |
+          +--------+--------+
+          |                 |
+          v                 v
+        DFA 1             DFA 2
+          |                 |
+          +--------+--------+
+                   |
+             Product DFA
+                   |
+             Union result
+```
+
+## 12.5.2 Intersection
+
+If L1 and L2 are regular, then:
+
+L1 ∩ L2
+
+is regular.
+
+Use the same product construction.
+
+But now a product state is final only when both components are final.
+
+F = {(p,q) | p ∈ F1 and q ∈ F2}
+
+Therefore regular languages are closed under intersection.
+
+## 12.5.3 Complement
+
+If L is regular, then:
+
+Σ* − L
+
+is regular.
+
+Suppose a complete DFA recognizes L:
+
+M = (Q,Σ,δ,q0,F)
+
+Construct:
+
+M' = (Q,Σ,δ,q0,Q−F)
+
+The new automaton has the same states and transitions, but final and non-final states are exchanged.
+
+Thus:
+
+L(M') = Σ* − L(M)
+
+Therefore regular languages are closed under complement.
+
+**Important:** The DFA must be complete. If it has missing transitions, add a dead state before swapping finality.
+
+## 12.5.4 Difference
+
+If L1 and L2 are regular:
+
+L1 − L2
+
+is regular.
+
+Because:
+
+L1 − L2 = L1 ∩ complement(L2)
+
+Both intersection and complement preserve regularity.
+
+Therefore difference preserves regularity.
+
+## 12.5.5 Concatenation
+
+If L1 and L2 are regular, then:
+
+L1L2
+
+is regular.
+
+Definition:
+
+L1L2 = {xy | x ∈ L1 and y ∈ L2}
+
+### Construction
+
+Take an automaton for L1 and another for L2.
+
+Add ε-transitions from every final state of the first automaton to the initial state of the second.
+
+```text
+       Automaton for L1
+       +-------------+
+       |             |
+       v             |
+     Start         Final
+                     |
+                     | ε
+                     v
+                   Start
+                     |
+                     v
+       +-------------+
+       | Automaton   |
+       | for L2      |
+       +-------------+
+                     |
+                   Final
+```
+
+The resulting ε-NFA recognizes L1L2.
+
+Since ε-NFAs recognize regular languages, concatenation preserves regularity.
+
+## 12.5.6 Kleene Star
+
+If L is regular, then:
+
+L*
+
+is regular.
+
+Definition:
+
+L* = {ε} ∪ L ∪ LL ∪ LLL ∪ ...
+
+### Construction
+
+Add a new initial state that is also final.
+
+Add an ε-transition from the new initial state to the old initial state.
+
+Add ε-transitions from old final states back to the old initial state.
+
+This allows the automaton to repeat the language any finite number of times.
+
+Therefore regular languages are closed under Kleene star.
+
+## 12.5.7 Reversal
+
+If L is regular, then:
+
+Lᴿ = {wᴿ | w ∈ L}
+
+is regular.
+
+Construction:
+
+1. Reverse all transitions of an NFA.
+2. Make its old final states initial choices.
+3. Make its old initial state final.
+4. Add a new initial state with ε-transitions to the old final states.
+
+The resulting ε-NFA recognizes the reversed language.
+
+---
+
+# 12.6 Homomorphism
+
+## 12.6.1 Fundamental concept
+
+A homomorphism is a mapping from strings over one alphabet to strings over another alphabet that preserves concatenation.
+
+Let:
+
+Σ = {a,b}
+
+Γ = {0,1}
+
+Suppose:
+
+h(a) = 01
+
+h(b) = 1
+
+Then:
+
+h(ab) = h(a)h(b)
+
+Therefore:
+
+h(ab) = 011
+
+Similarly:
+
+h(aab) = 01011
+
+## 12.6.2 Formal definition
+
+A homomorphism is a function:
+
+h: Σ* → Γ*
+
+satisfying:
+
+h(ε) = ε
+
+and:
+
+h(xy) = h(x)h(y)
+
+for all x,y ∈ Σ*.
+
+## 12.6.3 Closure theorem
+
+If L is regular, then h(L) is regular.
+
+### Proof idea
+
+Suppose a DFA or NFA recognizes L.
+
+For each transition labelled a, replace it with a path labelled h(a).
+
+If:
+
+h(a) = 01
+
+replace the transition by:
+
+```text
+q1 --0--> intermediate --1--> q2
+```
+
+If h(a) = ε, use an ε-transition.
+
+The resulting finite automaton recognizes h(L).
+
+Therefore h(L) is regular.
+
+## 12.6.4 Example
+
+Let:
+
+L = a*b
+
+Define:
+
+h(a) = 01
+
+h(b) = 1
+
+Then:
+
+h(L) = (01)*1
+
+This is a regular language because it is described by a regular expression.
+
+---
+
+# 12.7 Inverse Homomorphism
+
+## 12.7.1 Definition
+
+Let:
+
+h: Σ* → Γ*
+
+and let:
+
+K ⊆ Γ*.
+
+The inverse homomorphism is:
+
+h⁻¹(K) = {w ∈ Σ* | h(w) ∈ K}
+
+It contains all strings whose homomorphic images belong to K.
+
+Notice that this does not mean that h must be invertible.
+
+## 12.7.2 Closure theorem
+
+If K is regular, then h⁻¹(K) is regular.
+
+### Proof
+
+Let a DFA recognize K:
+
+M = (Q,Γ,δ,q0,F)
+
+Construct a new DFA over alphabet Σ.
+
+Use the same:
+
+- States.
+- Initial state.
+- Final states.
+
+Define the new transition function:
+
+δ'(q,a) = δ*(q,h(a))
+
+In other words, when the new DFA reads symbol a, it simulates the original DFA processing the entire string h(a).
+
+For any input w:
+
+δ'*(q0,w) = δ*(q0,h(w))
+
+Therefore the new DFA accepts w exactly when h(w) belongs to K.
+
+Hence:
+
+L(M') = h⁻¹(K)
+
+Thus inverse homomorphism preserves regularity.
+
+---
+
+# 12.8 Quotient Operations
+
+Quotients are important operations on formal languages.
+
+There are two principal forms.
+
+1. Right quotient.
+2. Left quotient.
+
+## 12.8.1 Right quotient
+
+For languages L and K:
+
+L/K = {x | there exists y ∈ K such that xy ∈ L}
+
+Interpretation:
+
+A string x belongs to L/K if we can append some string from K and obtain a string in L.
+
+### Example
+
+Let:
+
+L = {a, ab, abb, abbb, ...}
+
+K = {b}
+
+Then:
+
+L/K = {a, ab, abb, ...}
+
+because appending b to any string in L/K produces a string in L.
+
+## 12.8.2 Left quotient
+
+The left quotient is:
+
+K\L = {x | there exists y ∈ K such that yx ∈ L}
+
+Interpretation:
+
+A string x belongs to K\L if some string from K can be placed before x to produce a string in L.
+
+### Example
+
+Let:
+
+L = {ab, aab, aaab, ...}
+
+K = {a}
+
+Then:
+
+K\L = {b, ab, aab, ...}
+
+because adding a to the beginning produces a string in L.
+
+## 12.8.3 Closure theorem
+
+If L and K are regular, then both:
+
+L/K
+
+and:
+
+K\L
+
+are regular.
+
+### Right quotient proof idea
+
+Let A recognize L.
+
+A state q is accepting in the quotient automaton if there exists some y ∈ K that takes q to an accepting state of A.
+
+Because K is regular, the existence of such a continuation can be determined using a finite product construction and graph reachability.
+
+Thus the quotient is recognized by a finite automaton.
+
+### Left quotient proof idea
+
+Let A recognize L.
+
+Find all states reachable from the initial state by some string belonging to K.
+
+Use those states as possible initial states of an NFA.
+
+The resulting automaton accepts exactly those x for which some y ∈ K satisfies:
+
+yx ∈ L.
+
+Hence the left quotient is regular.
+
+---
+
+# 12.9 Boolean Operations
+
+Regular languages form a Boolean algebra.
+
+This means they are closed under the basic Boolean operations:
+
+- Union.
+- Intersection.
+- Complement.
+
+They are consequently closed under:
+
+- Difference.
+- Symmetric difference.
+
+## 12.9.1 Symmetric difference
+
+The symmetric difference of L1 and L2 is:
+
+L1 △ L2 = (L1 − L2) ∪ (L2 − L1)
+
+A string belongs to the symmetric difference if it belongs to exactly one of the languages.
+
+For product automata, the final-state condition is exclusive OR:
+
+(p ∈ F1) XOR (q ∈ F2)
+
+### Example
+
+Let:
+
+L1 = strings containing an even number of 1s.
+
+L2 = strings containing an odd number of 1s.
+
+Then:
+
+L1 △ L2 = Σ*
+
+because every binary string has either an even or an odd number of 1s, but never both.
+
+## 12.9.2 Finite Boolean combinations
+
+Because regular languages are closed under union, intersection and complement, any finite Boolean combination of regular languages is regular.
+
+However, closure under arbitrary infinite unions or arbitrary infinite intersections does not hold in general.
+
+---
+
+# 12.10 Decidability of Regular Languages
+
+A decision problem is decidable if there exists an algorithm that:
+
+1. Always terminates.
+2. Produces the correct YES/NO answer.
+
+Finite automata provide effective algorithms for many language problems.
+
+We will study seven important problems.
+
+## 12.10.1 Membership problem
+
+Question:
+
+Given DFA M and string w, is:
+
+w ∈ L(M)?
+
+### Algorithm
+
+1. Start at the initial state.
+2. Read the input string symbol by symbol.
+3. Follow the corresponding transitions.
+4. After consuming the complete input, inspect the current state.
+5. Accept if it is final; otherwise reject.
+
+### Complexity
+
+With constant-time transition lookup:
+
+O(|w|)
+
+Therefore membership is decidable.
+
+## 12.10.2 Emptiness problem
+
+Question:
+
+Is:
+
+L(M) = ∅?
+
+A DFA recognizes an empty language if no final state is reachable from the initial state.
+
+### Algorithm
+
+1. Start DFS or BFS from the initial state.
+2. Visit all reachable states.
+3. Check whether any reachable state is final.
+4. If none is final, the language is empty.
+
+### Complexity
+
+O(|Q| + |E|)
+
+where E is the transition-edge set.
+
+Therefore emptiness is decidable.
+
+## 12.10.3 Finiteness problem
+
+Question:
+
+Is L(M) finite or infinite?
+
+A regular language is infinite if and only if there exists a directed cycle that:
+
+1. Is reachable from the initial state.
+2. Can reach a final state.
+
+Why?
+
+If a useful cycle exists, we can repeat it arbitrarily many times and still reach a final state.
+
+This produces accepted strings of unbounded length.
+
+```text
+Initial
+   |
+   v
+  (A) ----> (B)
+   ^         |
+   |         |
+   +---------+
+      cycle
+        |
+        v
+      Final
+```
+
+If there is no such cycle, every accepting path has bounded length, and the language is finite.
+
+Cycle detection and graph reachability decide this problem.
+
+## 12.10.4 Equivalence problem
+
+Question:
+
+Given two DFAs M1 and M2, is:
+
+L(M1) = L(M2)?
+
+Use symmetric difference:
+
+L1 △ L2
+
+The languages are equal exactly when:
+
+L1 △ L2 = ∅
+
+### Algorithm
+
+1. Construct the product automaton.
+2. Mark a product state final if exactly one component is final.
+3. Check whether any such final state is reachable.
+4. If none is reachable, the languages are equal.
+5. Otherwise, the languages are different.
+
+Thus DFA equivalence is decidable.
+
+## 12.10.5 Inclusion problem
+
+Question:
+
+Is:
+
+L1 ⊆ L2?
+
+This is equivalent to:
+
+L1 ∩ complement(L2) = ∅
+
+### Algorithm
+
+1. Construct the complement of M2.
+2. Construct the product automaton for intersection with M1.
+3. Test whether the resulting language is empty.
+
+If it is empty, inclusion holds.
+
+Therefore inclusion is decidable.
+
+## 12.10.6 Universality problem
+
+Question:
+
+Does the DFA recognize every string over its alphabet?
+
+In other words:
+
+L(M) = Σ*
+
+This is equivalent to:
+
+complement(L(M)) = ∅
+
+### Algorithm
+
+1. Ensure the DFA is complete.
+2. Swap final and non-final states.
+3. Test emptiness.
+
+If the complement is empty, the original DFA is universal.
+
+Therefore universality is decidable.
+
+## 12.10.7 Disjointness problem
+
+Question:
+
+Are two languages disjoint?
+
+That means:
+
+L1 ∩ L2 = ∅
+
+### Algorithm
+
+1. Construct the product automaton.
+2. Make a product state final only if both components are final.
+3. Test emptiness.
+
+If no final product state is reachable, the languages are disjoint.
+
+Therefore disjointness is decidable.
+
+## 12.10.8 Summary of decidability
+
+| Problem | Method | Decidable? |
+|---|---|---|
+| Membership | Simulate DFA | Yes |
+| Emptiness | Reachability | Yes |
+| Finiteness | Cycle detection | Yes |
+| Equivalence | Symmetric difference | Yes |
+| Inclusion | Intersection with complement | Yes |
+| Universality | Complement and emptiness | Yes |
+| Disjointness | Product and emptiness | Yes |
+
+---
+
+# 12.11 Integrated Worked Example
+
+Consider two languages over:
+
+Σ = {0,1}
+
+Let:
+
+L1 = strings ending in 01.
+
+L2 = strings containing at least one 1.
+
+We want to determine:
+
+Is L1 ⊆ L2?
+
+## Step 1: Understand the languages
+
+Every string in L1 ends in 01.
+
+Therefore, every string in L1 necessarily contains a 1.
+
+So intuitively:
+
+L1 ⊆ L2
+
+But we will prove it using automata.
+
+## Step 2: Apply the inclusion identity
+
+L1 ⊆ L2 if and only if:
+
+L1 ∩ complement(L2) = ∅
+
+## Step 3: Interpret the intersection
+
+The intersection would contain strings that:
+
+- End in 01.
+- Contain no 1.
+
+No string can satisfy both conditions.
+
+Therefore:
+
+L1 ∩ complement(L2) = ∅
+
+## Step 4: Conclusion
+
+Hence:
+
+**L1 ⊆ L2**
+
+This illustrates how a language inclusion question can be reduced to an emptiness question.
+
+---
+
+# 12.12 Advanced Connections
+
+The concepts of this chapter are important beyond elementary automata theory.
+
+## 1. Finite-memory limitations
+
+The pumping lemma expresses a limitation of finite-state computation.
+
+A finite automaton cannot remember arbitrary unbounded information about an input prefix.
+
+This is why it cannot recognize languages such as:
+
+{aⁿbⁿ | n ≥ 0}
+
+## 2. Myhill-Nerode and state lower bounds
+
+Myhill-Nerode equivalence provides a systematic way to prove that an automaton needs at least a particular number of states.
+
+If a language has k pairwise distinguishable prefixes, every DFA recognizing it needs at least k states.
+
+## 3. Compiler construction
+
+Regular expressions and finite automata are used in lexical analysis.
+
+Closure operations allow complex token patterns to be assembled from simpler regular languages.
+
+## 4. Formal verification
+
+Equivalence, inclusion and emptiness algorithms are used in verification systems to compare behaviors and detect reachable error states.
+
+## 5. Automata learning
+
+Distinguishing suffixes are important in active automata learning.
+
+They help identify when two candidate states represent different future behaviors.
+
+---
+
+# 12.13 Common Misconceptions
+
+**1. Pumping lemma can prove every non-regular language.**
+
+Incorrect. Some non-regular languages are difficult to prove non-regular using the pumping lemma. Myhill-Nerode can be more effective.
+
+**2. We can choose any decomposition xyz.**
+
+Incorrect. We must consider every decomposition satisfying the pumping conditions.
+
+**3. Pumping length is always the number of states in the smallest DFA.**
+
+Incorrect. The pumping length is guaranteed to exist; it need not equal the minimal DFA's number of states.
+
+**4. If a language satisfies the pumping lemma, it must be regular.**
+
+Incorrect. The pumping lemma gives a necessary condition, not a complete characterization.
+
+**5. Complement of a partial DFA can always be obtained by swapping final states.**
+
+Incorrect. First make the DFA complete by adding a dead state for missing transitions.
+
+**6. Homomorphism and inverse homomorphism are the same operation.**
+
+Incorrect. Homomorphism maps strings forward; inverse homomorphism takes the preimage of a language.
+
+**7. Regular languages are closed under every possible language operation.**
+
+Incorrect. Closure must be proved separately for each operation.
+
+---
+
+# 12.14 Important Theorems and Formula Sheet
+
+| Concept | Main result |
+|---|---|
+| Pumping lemma | Every sufficiently long regular-language string has a pumpable segment |
+| Non-regularity proof | Contradict the pumping property |
+| Myhill-Nerode | Regular iff finite Nerode index |
+| Union | Regular ∪ Regular = Regular |
+| Intersection | Regular ∩ Regular = Regular |
+| Complement | Complement of a regular language is regular |
+| Concatenation | Product of regular languages is regular |
+| Kleene star | L regular implies L* regular |
+| Homomorphism | h(L) is regular when L is regular |
+| Inverse homomorphism | h⁻¹(K) is regular when K is regular |
+| Quotients | Left and right quotients by regular languages preserve regularity |
+| Decidability | Major DFA language problems are decidable |
+
+### Essential pumping lemma formula
+
+For regular L:
+
+∃p ≥ 1 such that:
+
+For every s ∈ L with |s| ≥ p,
+
+there exist x,y,z satisfying:
+
+s = xyz
+
+|y| > 0
+
+|xy| ≤ p
+
+∀i ≥ 0:
+
+xyⁱz ∈ L
+
+### Essential Myhill-Nerode formula
+
+x ≡L y iff:
+
+∀z ∈ Σ*:
+
+xz ∈ L ⇔ yz ∈ L
+
+### Essential inclusion formula
+
+L1 ⊆ L2 iff:
+
+L1 ∩ complement(L2) = ∅
+
+### Essential equivalence formula
+
+L1 = L2 iff:
+
+L1 △ L2 = ∅
+
+---
+
+# Chapter 12 — Completion Checklist
+
+| Topic | Theory status |
+|---|---|
+| 12.1 Pumping Lemma | Covered |
+| 12.2 Formal Proof Techniques | Covered |
+| 12.3 Non-Regular Language Proofs | Covered |
+| 12.4 Myhill-Nerode Applications | Covered |
+| 12.5 Closure Properties | Covered |
+| 12.6 Homomorphism | Covered |
+| 12.7 Inverse Homomorphism | Covered |
+| 12.8 Quotient Operations | Covered |
+| 12.9 Boolean Operations | Covered |
+| 12.10 Decidability | Covered |
+
+**Chapter 12 theory explanation is complete.**
+
+Practice mode remains deferred until all 50 chapters of the theory syllabus have been completed, as required by the project study instructions.
+
+**Next chapter:** Chapter 13 — Algebraic Automata Theory.

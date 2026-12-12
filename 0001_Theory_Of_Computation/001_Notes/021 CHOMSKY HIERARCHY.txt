@@ -1,0 +1,1756 @@
+The Chapter 21 explanation is provided below. One limitation: **data analysis is temporarily unavailable**, so the requested PDF has not been created. It is estimated to become available again in approximately 12 hours and 40 minutes; this is not guaranteed. The chapter content below is the completed study material, not a verified PDF artifact.
+
+# CHAPTER 21 — CHOMSKY HIERARCHY
+**Phase 6 — Advanced Language Theory**  
+**Level: PhD First Year**
+
+According to your syllabus, Chapter 21 contains ten sections:
+
+```text
+21.1  Type-0 grammars
+21.2  Type-1 grammars
+21.3  Type-2 grammars
+21.4  Type-3 grammars
+21.5  Unrestricted grammars
+21.6  Context-sensitive grammars
+21.7  Context-free grammars
+21.8  Regular grammars
+21.9  Language inclusion hierarchy
+21.10 Computational power comparison
+```
+
+The Chomsky hierarchy is one of the central foundations of formal language theory. It classifies grammars according to the restrictions placed on their production rules and the computational power needed to recognize the languages they generate.
+
+---
+
+# 21.0 INTRODUCTION TO CHOMSKY HIERARCHY
+
+## 21.0.1 What is the Chomsky hierarchy?
+
+The Chomsky hierarchy is a classification of formal grammars into four major types:
+
+1. Type-0 — Unrestricted grammars
+2. Type-1 — Context-sensitive grammars
+3. Type-2 — Context-free grammars
+4. Type-3 — Regular grammars
+
+Each type has different production-rule restrictions and corresponds to a different computational model.
+
+The hierarchy was introduced by linguist and computer scientist Noam Chomsky in the study of formal grammars and language structures.
+
+## 21.0.2 Main hierarchy diagram
+
+```text
+             TYPE-0 GRAMMARS
+          Unrestricted Grammars
+                   |
+                   |
+                   v
+       +---------------------------+
+       | TYPE-1 GRAMMARS           |
+       | Context-Sensitive         |
+       | Grammars                  |
+       |                           |
+       |   +-------------------+   |
+       |   | TYPE-2 GRAMMARS   |   |
+       |   | Context-Free      |   |
+       |   | Grammars          |   |
+       |   |                   |   |
+       |   |  +-------------+  |   |
+       |   |  | TYPE-3      |  |   |
+       |   |  | Regular     |  |   |
+       |   |  | Grammars    |  |   |
+       |   |  +-------------+  |   |
+       |   +-------------------+   |
+       +---------------------------+
+```
+
+The language inclusion relationship is:
+
+```text
+REG ⊊ CFL ⊊ CSL ⊊ RE
+```
+
+Where:
+
+- REG = Regular Languages
+- CFL = Context-Free Languages
+- CSL = Context-Sensitive Languages
+- RE = Recursively Enumerable Languages
+
+The symbol `⊊` means proper subset.
+
+This means every regular language is context-free, every context-free language is context-sensitive, and every context-sensitive language is recursively enumerable.
+
+However, the reverse inclusions do not hold.
+
+## 21.0.3 Grammar and machine correspondence
+
+Every level corresponds to a computational model.
+
+```text
++----------------------+---------------------------+
+| Grammar Type         | Computational Model       |
++----------------------+---------------------------+
+| Type-0               | Turing Machine            |
+| Type-1               | Linear Bounded Automaton   |
+| Type-2               | Pushdown Automaton         |
+| Type-3               | Finite Automaton           |
++----------------------+---------------------------+
+```
+
+This relationship is extremely important.
+
+It connects:
+
+- Formal grammars
+- Formal languages
+- Automata theory
+- Computational memory
+- Computability theory
+
+The more expressive the grammar, the more computational power is required to recognize its language.
+
+---
+
+# 21.1 TYPE-0 GRAMMARS
+
+## 21.1.1 Definition
+
+A Type-0 grammar is also called an unrestricted grammar.
+
+It has the least restrictive production rules among the four grammar types.
+
+A Type-0 grammar is defined as:
+
+```text
+G = (V, T, P, S)
+```
+
+Where:
+
+- V = Finite set of variables or nonterminals
+- T = Finite set of terminals
+- P = Set of production rules
+- S = Start symbol
+
+A production rule has the general form:
+
+```text
+α → β
+```
+
+Subject to:
+
+```text
+α ∈ (V ∪ T)*
+β ∈ (V ∪ T)*
+α contains at least one nonterminal
+```
+
+There is no general restriction on the relative lengths of α and β.
+
+Therefore, a Type-0 production may:
+
+- Increase string length.
+- Decrease string length.
+- Preserve string length.
+- Replace a substring using its surrounding context.
+
+## 21.1.2 Examples of Type-0 production rules
+
+Consider:
+
+```text
+AB → aBC
+```
+
+```text
+aA → abb
+```
+
+```text
+ABC → AB
+```
+
+```text
+A → abc
+```
+
+```text
+ABaC → b
+```
+
+All these rules are permitted in a Type-0 grammar because the left side contains at least one nonterminal.
+
+Notice that the production:
+
+```text
+AB → a
+```
+
+reduces the length from two symbols to one.
+
+This is allowed in Type-0 grammars.
+
+## 21.1.3 Type-0 derivation example
+
+Consider:
+
+```text
+S → aAB
+AB → aB
+B → b
+```
+
+Derivation:
+
+```text
+S
+|
+| S → aAB
+v
+aAB
+|
+| AB → aB
+v
+aaB
+|
+| B → b
+v
+aab
+```
+
+The generated string is:
+
+```text
+aab
+```
+
+A derivation is a sequence of valid production-rule applications.
+
+## 21.1.4 Computational model: Turing Machine
+
+Type-0 grammars generate exactly the recursively enumerable languages.
+
+These languages are recognized by Turing machines.
+
+A Turing machine has:
+
+- An infinite tape in the standard model.
+- A read/write head.
+- A finite control.
+- A transition function.
+
+ASCII diagram:
+
+```text
+             +------------------+
+             |   FINITE CONTROL |
+             +------------------+
+                      |
+                      v
+             +------------------+
+             | READ / WRITE     |
+             | HEAD             |
+             +------------------+
+                      |
+                      v
+
+Tape:
+
+... | a | b | a | B | B | B | ...
+      ^
+      |
+  Head position
+```
+
+The Turing machine can move its head, read symbols, write symbols, and change state.
+
+Unlike a finite automaton or PDA, it has unrestricted tape access.
+
+## 21.1.5 Recursively enumerable languages
+
+A language L is recursively enumerable if there exists a Turing machine M such that:
+
+```text
+w ∈ L  =>  M accepts w
+```
+
+For a string not in L:
+
+```text
+w ∉ L
+```
+
+The machine may:
+
+1. Reject and halt, or
+2. Continue computing forever.
+
+This distinction is important.
+
+A Turing machine recognizer is not necessarily a decider.
+
+A decider must halt on every input.
+
+## 21.1.6 Important result
+
+```text
+Type-0 Languages
+       =
+Recursively Enumerable Languages
+       =
+Languages recognized by Turing Machines
+```
+
+This is the most powerful class in the Chomsky hierarchy.
+
+---
+
+# 21.2 TYPE-1 GRAMMARS
+
+## 21.2.1 Definition
+
+A Type-1 grammar is called a context-sensitive grammar (CSG).
+
+A context-sensitive grammar allows a nonterminal to be rewritten depending on the context in which it appears.
+
+A common production form is:
+
+```text
+αAβ → αγβ
+```
+
+Where:
+
+- A is a nonterminal.
+- α and β represent surrounding context.
+- γ is a nonempty string of grammar symbols.
+
+The surrounding context is preserved while A is replaced by γ.
+
+## 21.2.2 Non-contracting production rules
+
+A standard equivalent formulation uses non-contracting productions.
+
+For every production:
+
+```text
+α → β
+```
+
+the condition is:
+
+```text
+|α| ≤ |β|
+```
+
+This means the length of the resulting string cannot be smaller than the original string.
+
+There is one conventional exception:
+
+```text
+S → ε
+```
+
+This exception is allowed when the empty string belongs to the language and S does not occur on the right-hand side of any production.
+
+## 21.2.3 Examples
+
+Valid non-contracting rules:
+
+```text
+A → aB
+```
+
+Length:
+
+```text
+1 → 2
+```
+
+Another:
+
+```text
+AB → aBC
+```
+
+Length:
+
+```text
+2 → 3
+```
+
+Another:
+
+```text
+aB → ab
+```
+
+Length:
+
+```text
+2 → 2
+```
+
+Invalid under the ordinary non-contracting condition:
+
+```text
+AB → a
+```
+
+Length:
+
+```text
+2 → 1
+```
+
+This is a contracting production.
+
+## 21.2.4 Example of a context-sensitive language
+
+Consider:
+
+```text
+L = { aⁿbⁿcⁿ | n ≥ 1 }
+```
+
+Examples:
+
+```text
+abc
+aabbcc
+aaabbbccc
+aaaabbbbcccc
+```
+
+The number of `a`, `b`, and `c` symbols must be equal.
+
+Additionally, they must occur in this order:
+
+```text
+a-block → b-block → c-block
+```
+
+This language is context-sensitive but not context-free.
+
+Why?
+
+A context-free grammar cannot enforce equality among all three unbounded blocks.
+
+A context-sensitive grammar can generate it.
+
+## 21.2.5 Context-sensitive grammar example
+
+One grammar for this language is:
+
+```text
+S  → aSBC
+S  → aBC
+
+CB → BC
+
+aB → ab
+bB → bb
+
+bC → bc
+cC → cc
+```
+
+The grammar starts by generating the required number of `a` symbols and auxiliary symbols `B` and `C`.
+
+The rule:
+
+```text
+CB → BC
+```
+
+reorders the auxiliary symbols so that all B symbols precede all C symbols.
+
+The terminalization rules then convert:
+
+```text
+B → b
+C → c
+```
+
+in the required contexts.
+
+For n = 1:
+
+```text
+S
+|
+| S → aBC
+v
+aBC
+|
+| aB → ab
+v
+abC
+|
+| bC → bc
+v
+abc
+```
+
+For n = 2:
+
+```text
+S
+|
+| S → aSBC
+v
+aSBC
+|
+| S → aBC
+v
+aaBCBC
+|
+| CB → BC
+v
+aaBBCC
+|
+| aB → ab
+v
+aabBCC
+|
+| bB → bb
+v
+aabbCC
+|
+| bC → bc
+v
+aabbcC
+|
+| cC → cc
+v
+aabbcc
+```
+
+Thus the grammar generates:
+
+```text
+abc
+aabbcc
+aaabbbccc
+...
+```
+
+The important property is that no production decreases string length.
+
+## 21.2.6 Computational model: Linear Bounded Automaton
+
+A Linear Bounded Automaton (LBA) is a restricted Turing machine.
+
+Its tape usage is bounded by a linear function of the input length.
+
+If the input length is n, the available tape space is at most:
+
+```text
+c × n
+```
+
+for some constant c, under the chosen LBA model.
+
+ASCII diagram:
+
+```text
+Input:
+
+a a a b b b c c c
+
++-----------------------------+
+|                             |
+|      BOUNDED TAPE            |
+|                             |
++-----------------------------+
+
+       Read / Write Head
+              |
+              v
+       +-------------+
+       | LBA CONTROL |
+       +-------------+
+```
+
+The machine can read and write tape symbols, but it cannot use an unbounded amount of tape independent of the input length.
+
+## 21.2.7 Important theorem
+
+```text
+Context-Sensitive Languages
+              =
+Languages accepted by Linear Bounded Automata
+```
+
+This is a fundamental equivalence in formal language theory.
+
+---
+
+# 21.3 TYPE-2 GRAMMARS
+
+## 21.3.1 Definition
+
+A Type-2 grammar is called a context-free grammar (CFG).
+
+Every production must have exactly one nonterminal on the left side.
+
+General form:
+
+```text
+A → γ
+```
+
+Where:
+
+- A is a single nonterminal.
+- γ is any string of terminals and nonterminals.
+- γ may be ε.
+
+Unlike context-sensitive grammars, the production does not depend on surrounding context.
+
+## 21.3.2 Example
+
+Consider:
+
+```text
+S → aSb
+S → ε
+```
+
+This grammar generates:
+
+```text
+ε
+ab
+aabb
+aaabbb
+aaaabbbb
+```
+
+Therefore:
+
+```text
+L = { aⁿbⁿ | n ≥ 0 }
+```
+
+## 21.3.3 Derivation
+
+For the string:
+
+```text
+aaabbb
+```
+
+Derivation:
+
+```text
+S
+|
+| S → aSb
+v
+aSb
+|
+| S → aSb
+v
+aaSbb
+|
+| S → aSb
+v
+aaaSbbb
+|
+| S → ε
+v
+aaabbb
+```
+
+The grammar generates matching numbers of `a` and `b`.
+
+## 21.3.4 Why is it context-free?
+
+Consider the production:
+
+```text
+S → aSb
+```
+
+It can be applied whenever S occurs.
+
+The surrounding symbols do not affect whether the production is valid.
+
+The left side contains only one nonterminal.
+
+Therefore, the grammar is context-free.
+
+## 21.3.5 Computational model: Pushdown Automaton
+
+Context-free languages are recognized by nondeterministic pushdown automata.
+
+A PDA contains:
+
+- Finite control.
+- Input tape.
+- Stack.
+
+The stack provides unbounded last-in-first-out memory.
+
+ASCII diagram:
+
+```text
+              INPUT
+        a a a b b b
+              |
+              v
+      +----------------+
+      |                |
+      |      PDA       |
+      |                |
+      +----------------+
+              |
+              v
+         +---------+
+         | Stack   |
+         |---------|
+         |   A     |
+         |   A     |
+         |   A     |
+         |   Z0    |
+         +---------+
+```
+
+The stack can store information about previously read symbols.
+
+## 21.3.6 Important result
+
+```text
+Type-2 Languages
+       =
+Context-Free Languages
+       =
+Languages generated by CFGs
+       =
+Languages recognized by NPDAs
+```
+
+---
+
+# 21.4 TYPE-3 GRAMMARS
+
+## 21.4.1 Definition
+
+A Type-3 grammar is called a regular grammar.
+
+It is the most restricted grammar type in the Chomsky hierarchy.
+
+A regular grammar can be:
+
+1. Right-linear.
+2. Left-linear.
+
+## 21.4.2 Right-linear grammar
+
+A right-linear grammar has productions of the forms:
+
+```text
+A → aB
+A → a
+```
+
+An optional epsilon production may be permitted under suitable start-symbol conventions:
+
+```text
+A → ε
+```
+
+Here:
+
+- A and B are nonterminals.
+- a is a terminal.
+
+The nonterminal, if present, occurs at the right end.
+
+## 21.4.3 Example
+
+Consider:
+
+```text
+S → aS
+S → bA
+A → bA
+A → a
+```
+
+This is a right-linear grammar.
+
+Every production has at most one nonterminal, and it occurs at the right end.
+
+## 21.4.4 Left-linear grammar
+
+A left-linear grammar has productions of the forms:
+
+```text
+A → Ba
+A → a
+```
+
+The nonterminal, if present, occurs at the left end.
+
+Example:
+
+```text
+S → Aa
+A → Ab
+A → b
+```
+
+## 21.4.5 Important warning
+
+Do not arbitrarily mix left-linear and right-linear production forms in one grammar.
+
+For example:
+
+```text
+S → aA
+A → Bb
+B → c
+```
+
+is right-linear.
+
+But a grammar containing both:
+
+```text
+A → aB
+```
+
+and:
+
+```text
+B → Ca
+```
+
+with inconsistent left/right placement may no longer be a regular grammar.
+
+The safe rule is to use one consistent linear orientation.
+
+## 21.4.6 Computational model: Finite Automaton
+
+Regular grammars are equivalent in expressive power to finite automata.
+
+ASCII diagram:
+
+```text
+          Input
+            |
+            v
+     +--------------+
+     | Finite       |
+     | Automaton    |
+     +--------------+
+            |
+            v
+       State change
+            |
+            v
+       Accept / Reject
+```
+
+A finite automaton has only a finite number of states.
+
+It does not have an auxiliary unbounded stack or tape.
+
+## 21.4.7 Example: Regular language
+
+Consider:
+
+```text
+L = (ab)*
+```
+
+It generates:
+
+```text
+ε
+ab
+abab
+ababab
+abababab
+```
+
+A regular expression describes this language directly.
+
+A finite automaton can recognize it.
+
+A regular grammar can also generate it:
+
+```text
+S → aA
+A → bS
+S → ε
+```
+
+The grammar is right-linear.
+
+---
+
+# 21.5 UNRESTRICTED GRAMMARS
+
+## 21.5.1 Meaning
+
+Unrestricted grammar is another name for Type-0 grammar.
+
+It is called unrestricted because there is no general restriction on the lengths of the left and right sides of a production.
+
+The only essential restriction is:
+
+```text
+The left side must contain at least one nonterminal.
+```
+
+General form:
+
+```text
+α → β
+```
+
+where α contains at least one nonterminal.
+
+## 21.5.2 Comparison with restricted grammars
+
+```text
+Type-3:
+A → aB
+
+Type-2:
+A → aBC
+
+Type-1:
+AB → aBC
+
+Type-0:
+ABC → a
+```
+
+Observe:
+
+- Type-3 restricts the left side to one nonterminal and the right side to a linear form.
+- Type-2 restricts the left side to one nonterminal.
+- Type-1 restricts productions to be non-contracting, with the standard epsilon exception.
+- Type-0 has no general length restriction.
+
+## 21.5.3 Computational interpretation
+
+Type-0 grammars correspond to unrestricted Turing machine computation.
+
+A Turing machine recognizer may:
+
+- Accept an input.
+- Reject an input.
+- Run forever on an input.
+
+This is why Type-0 languages correspond to recursively enumerable languages rather than necessarily decidable languages.
+
+---
+
+# 21.6 CONTEXT-SENSITIVE GRAMMARS
+
+This section revisits Type-1 grammars in greater depth.
+
+## 21.6.1 Why is context sensitivity useful?
+
+Some languages require relationships among multiple distant portions of a string.
+
+For example:
+
+```text
+L = { aⁿbⁿcⁿ | n ≥ 1 }
+```
+
+The machine must verify:
+
+```text
+Number of a = Number of b = Number of c
+```
+
+A single stack is insufficient for this general three-way equality requirement.
+
+A context-sensitive grammar can generate the language.
+
+## 21.6.2 Context-dependent rewriting
+
+Consider a production:
+
+```text
+uAv → uwv
+```
+
+Here A is rewritten only when it appears between contexts u and v.
+
+The surrounding context remains unchanged.
+
+Conceptual diagram:
+
+```text
+Before:
+
+u A v
+
+  |
+  | Rewrite A in context u...v
+  v
+
+After:
+
+u w v
+```
+
+The production depends on the context in which A appears.
+
+## 21.6.3 Non-contracting property
+
+A context-sensitive grammar normally satisfies:
+
+```text
+|α| ≤ |β|
+```
+
+for every production:
+
+```text
+α → β
+```
+
+The derivation does not shorten the current sentential form.
+
+This property is closely related to the bounded-tape behavior of an LBA.
+
+## 21.6.4 Example: LBA recognizing aⁿbⁿcⁿ
+
+The LBA can use marking symbols to match groups.
+
+Input:
+
+```text
+aaabbbccc
+```
+
+The machine repeatedly performs the following logical steps:
+
+1. Find the first unmarked `a`.
+2. Mark it.
+3. Find an unmarked `b` and mark it.
+4. Find an unmarked `c` and mark it.
+5. Repeat until no unmarked `a` remains.
+6. Check that no unmatched `b` or `c` remains.
+
+Conceptual marking process:
+
+```text
+Original:
+
+aaabbbccc
+
+Pass 1:
+
+X a a Y b b Z c c
+
+Pass 2:
+
+X X a Y Y b Z Z c
+
+Pass 3:
+
+X X X Y Y Y Z Z Z
+
+All groups matched.
+Accept.
+```
+
+Here:
+
+- X marks a matched `a`.
+- Y marks a matched `b`.
+- Z marks a matched `c`.
+
+The LBA uses only the input-bounded tape area.
+
+## 21.6.5 Important distinction
+
+```text
+CFL:
+{ aⁿbⁿ | n ≥ 0 }
+
+CSL:
+{ aⁿbⁿcⁿ | n ≥ 1 }
+```
+
+The second language is more expressive because it requires matching three unbounded blocks.
+
+---
+
+# 21.7 CONTEXT-FREE GRAMMARS
+
+## 21.7.1 Formal definition
+
+A context-free grammar is:
+
+```text
+G = (V, T, P, S)
+```
+
+Its production rules have the form:
+
+```text
+A → γ
+```
+
+where A is a single nonterminal.
+
+## 21.7.2 Example: Balanced parentheses
+
+Consider:
+
+```text
+S → SS
+S → (S)
+S → ε
+```
+
+This grammar generates correctly balanced parentheses.
+
+Examples:
+
+```text
+ε
+()
+(())
+()()
+(()())
+```
+
+Rejected examples are not generated:
+
+```text
+)(
+(()
+()))
+```
+
+## 21.7.3 Derivation example
+
+Generate:
+
+```text
+(())
+```
+
+Derivation:
+
+```text
+S
+|
+| S → (S)
+v
+(S)
+|
+| S → (S)
+v
+((S))
+|
+| S → ε
+v
+(())
+```
+
+## 21.7.4 Parse tree
+
+```text
+             S
+           / | \
+          (  S  )
+            /|\
+           ( S )
+             |
+             ε
+```
+
+A parse tree represents the hierarchical structure of a derivation.
+
+## 21.7.5 Computational model
+
+The corresponding computational model is a pushdown automaton.
+
+The stack provides memory for nested structures.
+
+Examples of structures naturally handled by stack-based computation include:
+
+- Balanced parentheses.
+- Nested blocks.
+- Arithmetic expression syntax.
+- Recursive grammatical structures.
+
+---
+
+# 21.8 REGULAR GRAMMARS
+
+## 21.8.1 Definition
+
+A regular grammar is a grammar whose productions are consistently right-linear or left-linear.
+
+Right-linear form:
+
+```text
+A → aB
+A → a
+```
+
+Left-linear form:
+
+```text
+A → Ba
+A → a
+```
+
+Under the usual conventions, optional epsilon productions are also allowed.
+
+## 21.8.2 Example
+
+Consider:
+
+```text
+S → aS
+S → bA
+A → bA
+A → ε
+```
+
+This grammar generates strings of the form:
+
+```text
+a*b*
+```
+
+Examples:
+
+```text
+ε
+a
+b
+aa
+ab
+aab
+aabb
+aaabb
+```
+
+More precisely, the grammar allows any number of `a` symbols followed by any number of `b` symbols.
+
+## 21.8.3 Finite automaton correspondence
+
+A right-linear grammar can be converted into a finite automaton.
+
+General conversion idea:
+
+For every nonterminal, create a state.
+
+For a production:
+
+```text
+A → aB
+```
+
+create a transition:
+
+```text
+A --a--> B
+```
+
+For a production:
+
+```text
+A → a
+```
+
+create a transition on `a` to a final state.
+
+For:
+
+```text
+A → ε
+```
+
+make A an accepting state, subject to the grammar's epsilon conventions.
+
+## 21.8.4 Example conversion
+
+Grammar:
+
+```text
+S → aA
+A → bS
+S → ε
+```
+
+Automaton:
+
+```text
+             a
+       +----------+
+       |          v
+    +-----+     +-----+
+    |  S  |     |  A  |
+    +-----+     +-----+
+       ^           |
+       |           |
+       +-----------+
+              b
+
+       S is accepting
+```
+
+The automaton recognizes:
+
+```text
+(ab)*
+```
+
+## 21.8.5 Important theorem
+
+```text
+Regular Grammars
+       =
+Regular Expressions
+       =
+Finite Automata
+```
+
+All three formalisms describe exactly the regular languages.
+
+---
+
+# 21.9 LANGUAGE INCLUSION HIERARCHY
+
+This is one of the most important theoretical sections of the chapter.
+
+## 21.9.1 Main inclusion theorem
+
+The language classes satisfy:
+
+```text
+REG ⊆ CFL ⊆ CSL ⊆ RE
+```
+
+In fact, every inclusion is proper:
+
+```text
+REG ⊊ CFL ⊊ CSL ⊊ RE
+```
+
+Let's understand each inclusion.
+
+## 21.9.2 Regular languages are context-free
+
+Every regular language is context-free.
+
+Reason:
+
+A regular grammar is a restricted form of context-free grammar.
+
+Example:
+
+```text
+L = (ab)*
+```
+
+It is regular and therefore also context-free.
+
+## 21.9.3 Context-free languages are context-sensitive
+
+Every context-free language is context-sensitive.
+
+A CFG production:
+
+```text
+A → γ
+```
+
+does not depend on surrounding context.
+
+Under the standard grammar conventions, it can be represented within the context-sensitive framework.
+
+Therefore:
+
+```text
+CFL ⊆ CSL
+```
+
+## 21.9.4 Context-sensitive languages are recursively enumerable
+
+Every context-sensitive language is decidable by a linear bounded automaton.
+
+An LBA has only finitely many configurations for a fixed input length, assuming a fixed finite machine description and a fixed linear space bound.
+
+A deterministic simulation can explore the finite configuration graph and determine whether an accepting configuration is reachable.
+
+Therefore, context-sensitive languages are decidable.
+
+Every decidable language is recursively enumerable.
+
+Hence:
+
+```text
+CSL ⊆ RE
+```
+
+## 21.9.5 Why are the inclusions strict?
+
+### REG is strictly contained in CFL
+
+Consider:
+
+```text
+L1 = { aⁿbⁿ | n ≥ 0 }
+```
+
+This language is context-free but not regular.
+
+Thus:
+
+```text
+REG ⊊ CFL
+```
+
+### CFL is strictly contained in CSL
+
+Consider:
+
+```text
+L2 = { aⁿbⁿcⁿ | n ≥ 1 }
+```
+
+This language is context-sensitive but not context-free.
+
+Thus:
+
+```text
+CFL ⊊ CSL
+```
+
+### CSL is strictly contained in RE
+
+Every context-sensitive language is decidable.
+
+But some recursively enumerable languages are undecidable.
+
+For example, the Turing machine halting language:
+
+```text
+HALT = { <M,w> | M halts on input w }
+```
+
+is recursively enumerable but undecidable.
+
+Therefore it cannot be context-sensitive.
+
+Thus:
+
+```text
+CSL ⊊ RE
+```
+
+## 21.9.6 Complete hierarchy diagram
+
+```text
++------------------------------------------------+
+| TYPE-0: RECURSIVELY ENUMERABLE LANGUAGES       |
+|                                                |
+|   +----------------------------------------+   |
+|   | TYPE-1: CONTEXT-SENSITIVE LANGUAGES    |   |
+|   |                                        |   |
+|   |    +------------------------------+    |   |
+|   |    | TYPE-2: CONTEXT-FREE         |    |   |
+|   |    | LANGUAGES                    |    |   |
+|   |    |                              |    |   |
+|   |    |    +--------------------+    |    |   |
+|   |    |    | TYPE-3: REGULAR    |    |    |   |
+|   |    |    | LANGUAGES          |    |    |   |
+|   |    |    +--------------------+    |    |   |
+|   |    +------------------------------+    |   |
+|   +----------------------------------------+   |
++------------------------------------------------+
+```
+
+---
+
+# 21.10 COMPUTATIONAL POWER COMPARISON
+
+The Chomsky hierarchy is not merely a grammar classification.
+
+It is also a classification of computational memory and machine power.
+
+## 21.10.1 Comparison table
+
+| Feature | Type-3 | Type-2 | Type-1 | Type-0 |
+|---|---|---|---|---|
+| Grammar | Regular | Context-free | Context-sensitive | Unrestricted |
+| Machine | FA | NPDA | LBA | TM |
+| Memory | Finite state | Stack | Linear-bounded tape | Unrestricted tape |
+| Language class | REG | CFL | CSL | RE |
+| Production restriction | Linear | Single NT on LHS | Non-contracting | Unrestricted |
+| Recognition | Always halts | PDA recognition | Decidable | May not halt |
+| Relative power | Lowest | Higher | Higher | Highest |
+
+## 21.10.2 Memory comparison
+
+### Type-3: Finite automaton
+
+Memory is limited to a finite number of states.
+
+```text
+Input
+  |
+  v
++--------+
+| State  |
++--------+
+  |
+  v
+Next state
+```
+
+### Type-2: Pushdown automaton
+
+Memory includes an unbounded stack.
+
+```text
+Input
+  |
+  v
++--------+
+|  PDA   |
++--------+
+  |
+  v
++--------+
+| Stack  |
+|   A    |
+|   A    |
+|   Z0   |
++--------+
+```
+
+### Type-1: Linear bounded automaton
+
+Memory is a tape bounded linearly by the input length.
+
+```text
++--------------------------+
+| Bounded work tape        |
+| a | b | c | X | Y | Z    |
++--------------------------+
+              ^
+           Head
+```
+
+### Type-0: Turing machine
+
+The standard model has an unbounded tape.
+
+```text
+... | B | a | b | c | B | B | ...
+              ^
+             Head
+```
+
+## 21.10.3 Language examples by level
+
+| Language | Classification |
+|---|---|
+| `(ab)*` | Regular |
+| `{aⁿbⁿ \| n ≥ 0}` | Context-free, not regular |
+| `{aⁿbⁿcⁿ \| n ≥ 1}` | Context-sensitive, not context-free |
+| `HALT` | Recursively enumerable, undecidable |
+
+Remember that membership in a lower class implies membership in all higher classes.
+
+For example:
+
+```text
+(ab)* ∈ REG
+```
+
+Therefore:
+
+```text
+(ab)* ∈ CFL
+(ab)* ∈ CSL
+(ab)* ∈ RE
+```
+
+---
+
+# 21.11 IMPORTANT THEOREMS AND RESULTS
+
+### Theorem 1: Regular grammar equivalence
+
+```text
+Regular Grammar
+       ⇔
+Finite Automaton
+```
+
+### Theorem 2: Context-free grammar equivalence
+
+```text
+CFG
+       ⇔
+Nondeterministic PDA
+```
+
+### Theorem 3: Context-sensitive grammar equivalence
+
+```text
+CSG
+       ⇔
+Linear Bounded Automaton
+```
+
+### Theorem 4: Type-0 grammar equivalence
+
+```text
+Unrestricted Grammar
+       ⇔
+Turing Machine Recognizer
+```
+
+### Theorem 5: Language hierarchy
+
+```text
+REG ⊊ CFL ⊊ CSL ⊊ RE
+```
+
+### Theorem 6: Context-sensitive languages are decidable
+
+Every context-sensitive language is decidable.
+
+### Theorem 7: Not every recursively enumerable language is decidable
+
+The halting problem is a standard example.
+
+---
+
+# 21.12 COMMON MISCONCEPTIONS AND GATE EXAM TRAPS
+
+1. Type-0 grammars are unrestricted grammars.
+
+2. Type-1 grammars are context-sensitive grammars.
+
+3. Type-2 grammars are context-free grammars.
+
+4. Type-3 grammars are regular grammars.
+
+5. Every regular language is context-free.
+
+6. Every context-free language is context-sensitive.
+
+7. Every context-sensitive language is recursively enumerable.
+
+8. The reverse inclusions are not generally true.
+
+9. Type-0 languages are recursively enumerable, not necessarily decidable.
+
+10. Context-sensitive languages are decidable.
+
+11. A PDA recognizes context-free languages, not all context-sensitive languages.
+
+12. An LBA is a restricted Turing machine.
+
+13. A regular grammar must be consistently right-linear or left-linear.
+
+14. The language `{aⁿbⁿcⁿ | n ≥ 1}` is not context-free.
+
+15. The language `{aⁿbⁿ | n ≥ 0}` is context-free but not regular.
+
+---
+
+# 21.13 CHAPTER SUMMARY
+
+```text
+CHOMSKY HIERARCHY
+       |
+       +-- TYPE-0
+       |      |
+       |      +-- Unrestricted Grammar
+       |      +-- Turing Machine
+       |      +-- Recursively Enumerable
+       |
+       +-- TYPE-1
+       |      |
+       |      +-- Context-Sensitive Grammar
+       |      +-- Linear Bounded Automaton
+       |      +-- Context-Sensitive Languages
+       |
+       +-- TYPE-2
+       |      |
+       |      +-- Context-Free Grammar
+       |      +-- Pushdown Automaton
+       |      +-- Context-Free Languages
+       |
+       +-- TYPE-3
+              |
+              +-- Regular Grammar
+              +-- Finite Automaton
+              +-- Regular Languages
+```
+
+The most important mathematical relationship:
+
+```text
+REG ⊊ CFL ⊊ CSL ⊊ RE
+```
+
+The most important computational relationship:
+
+```text
+Finite Automaton
+       |
+       v
+Pushdown Automaton
+       |
+       v
+Linear Bounded Automaton
+       |
+       v
+Turing Machine
+```
+
+The hierarchy demonstrates how increasing memory and computational power allows machines to recognize increasingly complex language classes.
+
+---
+
+# CHAPTER 21 PROGRESS
+
+```text
+PHASE 6 — ADVANCED LANGUAGE THEORY
+
+Chapter 21: Chomsky Hierarchy
+
+21.1  Type-0 grammars                 COMPLETED
+21.2  Type-1 grammars                 COMPLETED
+21.3  Type-2 grammars                 COMPLETED
+21.4  Type-3 grammars                 COMPLETED
+21.5  Unrestricted grammars           COMPLETED
+21.6  Context-sensitive grammars      COMPLETED
+21.7  Context-free grammars           COMPLETED
+21.8  Regular grammars                COMPLETED
+21.9  Language inclusion hierarchy    COMPLETED
+21.10 Computational power comparison COMPLETED
+
+PDF: Pending — not generated.
+```
+
+**Practice mode remains postponed until the entire syllabus has been completed**, as specified in your study plan.
+
+Next in the syllabus is **Chapter 22 — Context-Sensitive Languages**.

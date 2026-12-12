@@ -1,0 +1,2205 @@
+The Chapter 14 explanation is provided below. One limitation: **I could not create the requested Chapter 14 PDF** because the data analysis capability is temporarily unavailable. It may become available again in approximately **13 hours and 10 minutes**. This is an estimate, not a guarantee. No Chapter 14 PDF has been created yet.
+
+# CHAPTER 14 — ADVANCED AUTOMATA MODELS
+
+Level: PhD First Year  
+Phase: 4 — Advanced Regular Language Theory
+
+This chapter follows all 10 topics in your uploaded `000_TheoryOfComputation.txt` syllabus.
+
+## Chapter syllabus
+
+```text
+14.1  Moore machines
+14.2  Mealy machines
+14.3  Finite transducers
+14.4  Two-way finite automata
+14.5  Counter automata
+14.6  Register automata
+14.7  Weighted automata
+14.8  Probabilistic automata
+14.9  Cellular automata
+14.10 Alternating finite automata
+```
+
+---
+
+# 1. INTRODUCTION TO ADVANCED AUTOMATA MODELS
+
+## 1.1 Why do we need advanced automata?
+
+Until now, we have primarily studied DFA and NFA.
+
+A DFA answers a recognition question:
+
+```text
+Does the input string belong to language L?
+```
+
+For example:
+
+```text
+L = { w ∈ {0,1}* : w contains an even number of 1s }
+```
+
+A DFA can recognize this language by maintaining two states:
+
+- Even: an even number of 1s has been read.
+- Odd: an odd number of 1s has been read.
+
+However, many computational problems require more than simply accepting or rejecting an input.
+
+Consider these problems:
+
+1. A traffic-light controller must produce outputs.
+2. A text-processing system must transform input strings into output strings.
+3. A machine may need to move its input head in both directions.
+4. A computational system may need to count occurrences of symbols.
+5. A database system may need to remember previously encountered identifiers.
+6. A shortest-path problem must calculate minimum costs.
+7. A randomized algorithm may make probabilistic decisions.
+8. A distributed system may update many cells simultaneously.
+9. A logical computation may need existential and universal branching.
+
+Advanced automata models are designed to study these problems.
+
+## 1.2 Historical and theoretical background
+
+Classical finite automata emerged from mathematical models of sequential circuits and finite-state computation.
+
+As computer science developed, researchers extended these models to investigate:
+
+- Sequential output generation.
+- Finite-state string transformations.
+- Input-head movement.
+- Restricted forms of memory.
+- Quantitative computation.
+- Randomized computation.
+- Parallel computation.
+- Logical branching.
+
+These extensions are important because they help us understand which computational capabilities arise from finite control and which require additional resources.
+
+## 1.3 General classification
+
+```text
+                 ADVANCED AUTOMATA
+                         |
+        +----------------+----------------+
+        |                |                |
+        v                v                v
+    Output models    Memory models    Computational
+        |                |              semantics
+        |                |                |
+    +---+---+       +----+----+       +---+----------+
+    |       |       |         |       |   |          |
+   Moore  Mealy   Counter  Register  Weighted Probabilistic
+    |       |       |         |       |   |
+    +-------+       +---------+       +---+
+        |
+        v
+  Finite transducers
+
+Additional models:
+  - Two-way finite automata
+  - Cellular automata
+  - Alternating finite automata
+```
+
+Important distinction:
+
+Not all advanced automata models have the same computational power. Some are equivalent to ordinary finite automata for language recognition, while others can recognize languages beyond the regular languages.
+
+---
+
+# 14.1 MOORE MACHINES
+
+## 14.1.1 Introduction
+
+A Moore machine is a finite-state machine in which the output depends only on the current state.
+
+Unlike a classical DFA, which produces an acceptance result, a Moore machine produces an output symbol associated with every state.
+
+Applications include:
+
+- Digital circuit design.
+- Traffic-light controllers.
+- Embedded systems.
+- Communication protocols.
+- Sequential control systems.
+
+## 14.1.2 Formal definition
+
+A Moore machine is a six-tuple:
+
+```text
+M = (Q, Σ, Γ, δ, λ, q0)
+```
+
+Where:
+
+```text
+Q  = finite set of states
+
+Σ  = input alphabet
+
+Γ  = output alphabet
+
+δ  = transition function
+
+λ  = output function
+
+q0 = initial state
+```
+
+The transition function is:
+
+```text
+δ : Q × Σ → Q
+```
+
+The output function is:
+
+```text
+λ : Q → Γ
+```
+
+The important feature is:
+
+```text
+Output depends only on the current state.
+```
+
+## 14.1.3 Working principle
+
+Suppose the machine is currently in state q.
+
+It receives input a.
+
+The next state is:
+
+```text
+q' = δ(q,a)
+```
+
+The output associated with the new state is:
+
+```text
+Output = λ(q')
+```
+
+The initial state also has an output, λ(q0), if the convention includes the initial output.
+
+## 14.1.4 ASCII diagram
+
+Consider a parity detector.
+
+It produces:
+
+- E when the number of 1s read is even.
+- O when the number of 1s read is odd.
+
+```text
+                 1
+          +------------+
+          |            |
+          v            |
+       +------+      +------+
+  ---> | qE/E |      | qO/O |
+       +------+      +------+
+          ^            |
+          |            |
+          +------------+
+                 1
+
+      0 loops on both states
+```
+
+State outputs:
+
+```text
+λ(qE) = E
+λ(qO) = O
+```
+
+Transitions:
+
+```text
+δ(qE,0) = qE
+δ(qE,1) = qO
+
+δ(qO,0) = qO
+δ(qO,1) = qE
+```
+
+## 14.1.5 Worked example
+
+Input:
+
+```text
+1011
+```
+
+Initially:
+
+```text
+State = qE
+Output = E
+```
+
+Now process each symbol.
+
+| Step | Input | Current state | Output |
+|---|---|---|---|
+| 0 | — | qE | E |
+| 1 | 1 | qO | O |
+| 2 | 0 | qO | O |
+| 3 | 1 | qE | E |
+| 4 | 1 | qO | O |
+
+Output sequence, including the initial-state output:
+
+```text
+EOOEO
+```
+
+If the convention suppresses the initial output, the output sequence is:
+
+```text
+OOEO
+```
+
+This convention must always be stated when comparing Moore and Mealy output sequences.
+
+## 14.1.6 Extended transition function
+
+The ordinary transition function handles one input symbol.
+
+We extend it to strings:
+
+```text
+δ* : Q × Σ* → Q
+```
+
+Definition:
+
+```text
+δ*(q, ε) = q
+```
+
+For a ∈ Σ and w ∈ Σ*:
+
+```text
+δ*(q, wa) = δ(δ*(q,w), a)
+```
+
+The output after reading w, including the initial output, is:
+
+```text
+λ(δ*(q0,w))
+```
+
+For the complete output sequence, we evaluate λ at each state visited along the computation.
+
+## 14.1.7 Important property
+
+Two computations that reach the same Moore state must produce the same current output.
+
+Why?
+
+Because:
+
+```text
+λ : Q → Γ
+```
+
+is a function.
+
+For a particular state q, there is exactly one output λ(q).
+
+This is the defining characteristic of a Moore machine.
+
+---
+
+# 14.2 MEALY MACHINES
+
+## 14.2.1 Introduction
+
+A Mealy machine is another finite-state machine that produces outputs.
+
+The main difference is:
+
+```text
+Moore machine:
+Output depends on the state.
+
+Mealy machine:
+Output depends on the current state
+and current input symbol.
+```
+
+Mealy machines are useful when an output should be generated immediately after processing an input.
+
+## 14.2.2 Formal definition
+
+A Mealy machine is:
+
+```text
+M = (Q, Σ, Γ, δ, λ, q0)
+```
+
+Where:
+
+```text
+Q  = finite set of states
+Σ  = input alphabet
+Γ  = output alphabet
+δ  = transition function
+λ  = output function
+q0 = initial state
+```
+
+The transition function is:
+
+```text
+δ : Q × Σ → Q
+```
+
+The output function is:
+
+```text
+λ : Q × Σ → Γ
+```
+
+Notice the difference in the output function.
+
+For a Moore machine:
+
+```text
+λ : Q → Γ
+```
+
+For a Mealy machine:
+
+```text
+λ : Q × Σ → Γ
+```
+
+## 14.2.3 Working principle
+
+Suppose the machine is in state q and receives input a.
+
+It performs two operations:
+
+1. Produces output λ(q,a).
+2. Moves to state δ(q,a).
+
+Thus:
+
+```text
+Current state + Input
+          |
+          v
+      Mealy machine
+          |
+       +--+--+
+       |     |
+       v     v
+     Output Next state
+```
+
+## 14.2.4 Example: parity detector
+
+We use the same problem:
+
+```text
+Input alphabet = {0,1}
+
+Output alphabet = {E,O}
+```
+
+The output represents the parity after processing the current input symbol.
+
+Transitions:
+
+```text
+From qE:
+
+Input 0:
+    Next state = qE
+    Output = E
+
+Input 1:
+    Next state = qO
+    Output = O
+
+
+From qO:
+
+Input 0:
+    Next state = qO
+    Output = O
+
+Input 1:
+    Next state = qE
+    Output = E
+```
+
+ASCII diagram:
+
+```text
+             1/O
+       +-------------+
+       |             |
+       v             |
+    +------+      +------+
+ -> |  qE  |      |  qO  |
+    +------+      +------+
+       ^             |
+       |             |
+       +-------------+
+             1/E
+
+     qE --0/E--> qE
+     qO --0/O--> qO
+```
+
+The transition labels have the form:
+
+```text
+input/output
+```
+
+## 14.2.5 Worked example
+
+Input:
+
+```text
+1011
+```
+
+| Input | Current state | Output | Next state |
+|---|---|---|---|
+| 1 | qE | O | qO |
+| 0 | qO | O | qO |
+| 1 | qO | E | qE |
+| 1 | qE | O | qO |
+
+Output:
+
+```text
+OOEO
+```
+
+There is exactly one output per input symbol.
+
+## 14.2.6 Moore versus Mealy
+
+| Property | Moore | Mealy |
+|---|---|---|
+| Output depends on | State | State and input |
+| Output function | Q → Γ | Q × Σ → Γ |
+| Output placement | States | Transitions |
+| Initial output | Usually included | Usually absent |
+| Output timing | State-based | Input-transition-based |
+| State requirements | May need more states | May use fewer states |
+
+## 14.2.7 Conversion from Moore to Mealy
+
+Suppose a Moore transition is:
+
+```text
+q --a--> r
+```
+
+The Moore output associated with the destination state is:
+
+```text
+λ(r)
+```
+
+We can label the corresponding Mealy transition:
+
+```text
+q --a/λ(r)--> r
+```
+
+Therefore:
+
+```text
+Mealy output = Moore output of destination state
+```
+
+This preserves the output sequence after the initial-state output convention is handled.
+
+## 14.2.8 Conversion from Mealy to Moore
+
+This conversion is more complicated.
+
+Suppose two transitions enter the same state but produce different outputs.
+
+Example:
+
+```text
+q1 --a/0--> r
+
+q2 --b/1--> r
+```
+
+A Moore machine cannot assign both outputs to the same state r.
+
+Therefore, we split r into separate states:
+
+```text
+r0 : output 0
+r1 : output 1
+```
+
+The resulting machine may have more states.
+
+### Important theorem
+
+Moore and Mealy machines have equivalent finite-state input/output expressive power under the standard output-alignment convention.
+
+They may differ in the number of states and the timing of outputs.
+
+---
+
+# 14.3 FINITE TRANSDUCERS
+
+## 14.3.1 Introduction
+
+Moore and Mealy machines produce outputs while processing input.
+
+Finite transducers generalize this idea.
+
+A finite-state transducer reads an input string and produces an output string.
+
+For example:
+
+```text
+Input:
+    abba
+
+Output:
+    ABBA
+```
+
+Other applications include:
+
+- Text conversion.
+- Lexical processing.
+- String rewriting.
+- Natural-language processing.
+- Protocol translation.
+- Finite-state morphology.
+
+## 14.3.2 Formal definition
+
+A common nondeterministic finite-state transducer is represented as:
+
+```text
+T = (Q, Σ, Γ, Δ, I, F)
+```
+
+Where:
+
+```text
+Q = finite set of states
+
+Σ = input alphabet
+
+Γ = output alphabet
+
+Δ = transition relation
+
+I = set of initial states
+
+F = set of final states
+```
+
+A transition may have the form:
+
+```text
+(q, a, u, q')
+```
+
+where:
+
+```text
+q  = current state
+a  = input symbol, possibly ε
+u  = output string
+q' = next state
+```
+
+During a successful computation:
+
+1. The machine consumes the input.
+2. It follows transitions.
+3. It concatenates the output strings.
+4. It finishes in an accepting state.
+
+## 14.3.3 Example 1: Convert lowercase to uppercase
+
+Input alphabet:
+
+```text
+Σ = {a,b}
+```
+
+Output alphabet:
+
+```text
+Γ = {A,B}
+```
+
+One-state transducer:
+
+```text
+       a/A
+    +-------+
+    |       |
+    v       |
+   +---------+
+   |    q    |
+   +---------+
+    ^       |
+    +-------+
+       b/B
+```
+
+Transitions:
+
+```text
+q --a/A--> q
+
+q --b/B--> q
+```
+
+Input:
+
+```text
+abba
+```
+
+Output:
+
+```text
+ABBA
+```
+
+## 14.3.4 Example 2: Delete all a symbols
+
+We want:
+
+```text
+Input:  aababa
+
+Output: bb
+```
+
+Construct a transducer with one state q:
+
+```text
+q --a/ε--> q
+
+q --b/b--> q
+```
+
+The symbol a produces no output.
+
+The symbol b produces b.
+
+Processing:
+
+```text
+Input:   a  a  b  a  b  a
+Output:        b     b
+```
+
+Final output:
+
+```text
+bb
+```
+
+## 14.3.5 Functions and relations
+
+A deterministic transducer with appropriate totality and final-output conditions may define a function:
+
+```text
+f : Σ* → Γ*
+```
+
+A nondeterministic transducer may produce multiple possible outputs for the same input.
+
+It therefore defines a relation:
+
+```text
+R ⊆ Σ* × Γ*
+```
+
+This distinction is important.
+
+```text
+Transducer:
+    May compute a function or relation.
+
+DFA:
+    Recognizes a language.
+```
+
+## 14.3.6 Rational relations
+
+Relations recognized by finite-state transducers are called rational relations.
+
+For example, consider a relation that maps each word to its uppercase form:
+
+```text
+R = {(w, uppercase(w)) : w ∈ {a,b}*}
+```
+
+A finite transducer recognizes this relation.
+
+Rational relations are closed under union and relational composition.
+
+However, do not assume that every rational relation is a function. Functionality and determinism are separate properties.
+
+---
+
+# 14.4 TWO-WAY FINITE AUTOMATA
+
+## 14.4.1 Introduction
+
+A classical DFA reads the input from left to right.
+
+Its input head moves only in one direction.
+
+A two-way finite automaton can move its input head:
+
+```text
+Left  <---
+
+Right --->
+```
+
+It can revisit previously read input positions.
+
+The input remains read-only.
+
+This model is useful for studying the effect of repeated input scanning without adding writable memory.
+
+## 14.4.2 Formal definition
+
+A two-way finite automaton can be represented by:
+
+```text
+M = (Q, Σ, δ, q0, F)
+```
+
+The input is surrounded by endmarkers:
+
+```text
+⊢ w ⊣
+```
+
+A transition has the form:
+
+```text
+δ(q,a) = (q', D)
+```
+
+where:
+
+```text
+q  = current state
+
+a  = currently scanned symbol
+
+q' = next state
+
+D  = movement direction, L or R
+```
+
+Boundary rules prevent illegal movement beyond the endmarkers.
+
+## 14.4.3 ASCII diagram
+
+Input:
+
+```text
+⊢  a  b  a  a  b  ⊣
+       ^
+       |
+    Input head
+```
+
+The head can move:
+
+```text
+<----------------
+---------------->
+```
+
+The machine can revisit positions, but it cannot modify the input.
+
+## 14.4.4 Example: First and last symbols are equal
+
+Consider:
+
+```text
+L = {w ∈ {a,b}+ : first(w) = last(w)}
+```
+
+A two-way automaton can:
+
+1. Read the first symbol.
+2. Store whether it is a or b in its finite control.
+3. Move right until it reaches the right endmarker.
+4. Move left to inspect the final symbol.
+5. Accept if the first and last symbols match.
+
+The finite control stores only one bit of information:
+
+```text
+First symbol = a or b
+```
+
+No stack or counter is required.
+
+## 14.4.5 Main theorem
+
+Theorem:
+
+```text
+Two-way finite automata recognize
+exactly the regular languages.
+```
+
+This means:
+
+```text
+L is recognizable by a two-way FA
+    ⇔
+L is regular.
+```
+
+### Proof: One-way DFA implies two-way FA
+
+A two-way automaton can simply simulate a one-way DFA by moving right at every step.
+
+Therefore:
+
+```text
+Regular ⊆ Two-way regular.
+```
+
+### Proof idea: Two-way FA implies regular
+
+The difficult direction is showing that repeated scanning does not increase language-recognition power.
+
+A two-way machine has:
+
+- A finite set of control states.
+- A read-only input.
+- No writable tape.
+- Only finitely many possible crossing behaviors at an input boundary.
+
+We can summarize the machine's behavior at boundaries using finite information about states and possible head movements.
+
+A one-way finite automaton can maintain these finite summaries while scanning the input from left to right.
+
+This constructs an equivalent one-way finite automaton.
+
+Therefore:
+
+```text
+Two-way regular ⊆ Regular.
+```
+
+Combining both directions:
+
+```text
+Two-way FA = DFA = NFA
+```
+
+in language-recognition power.
+
+## 14.4.6 State complexity
+
+Although two-way finite automata do not recognize more languages than DFAs, they can be exponentially more succinct for some language families.
+
+That is:
+
+```text
+Same expressive power
+        does not imply
+Same description size.
+```
+
+This distinction is important in automata complexity.
+
+---
+
+# 14.5 COUNTER AUTOMATA
+
+## 14.5.1 Introduction
+
+A finite automaton has finite memory.
+
+It cannot directly store an arbitrary integer.
+
+A counter automaton extends finite control with one or more counters.
+
+A counter stores an integer value and may support operations such as:
+
+- Increment.
+- Decrement.
+- Zero testing.
+- Sometimes comparison with constants.
+
+The exact computational power depends on which operations are permitted.
+
+## 14.5.2 Basic model
+
+A configuration may be represented as:
+
+```text
+(q, i, c)
+```
+
+Where:
+
+```text
+q = current state
+
+i = input-head position
+
+c = counter value
+```
+
+A transition can update both the state and counter.
+
+For example:
+
+```text
+(q, a, c) → (q', c+1)
+```
+
+means the machine reads a and increments the counter.
+
+## 14.5.3 Example: Recognizing aⁿbⁿ
+
+Consider:
+
+```text
+L = {aⁿbⁿ : n ≥ 0}
+```
+
+A DFA cannot recognize this language because it requires comparing two unbounded quantities.
+
+A one-counter automaton can recognize it.
+
+### Algorithm
+
+Phase 1:
+
+Read a symbols and increment the counter.
+
+Phase 2:
+
+When the first b appears, switch to a new state.
+
+Read b symbols and decrement the counter.
+
+At the end:
+
+Accept exactly when the counter is zero.
+
+The machine must also reject:
+
+- A symbol a after entering the b phase.
+- A decrement that would make the counter negative.
+- An input ending with a positive counter.
+
+### ASCII example
+
+Input:
+
+```text
+a a a b b b
+```
+
+Counter changes:
+
+```text
+Input:      a   a   a   b   b   b
+Operation: +1  +1  +1  -1  -1  -1
+Counter:    1   2   3   2   1   0
+```
+
+The counter returns to zero.
+
+Therefore the input is accepted.
+
+For input:
+
+```text
+a a b b b
+```
+
+The counter becomes negative during the third b, so the machine rejects.
+
+## 14.5.4 Why is a counter more powerful than finite control?
+
+A finite automaton has a fixed number of states.
+
+It cannot distinguish arbitrarily many counter values.
+
+A counter automaton can distinguish:
+
+```text
+0, 1, 2, 3, 4, 5, ...
+```
+
+through its integer storage.
+
+Thus, it can recognize certain nonregular languages.
+
+## 14.5.5 One counter versus multiple counters
+
+The phrase "counter automaton" does not specify one unique model.
+
+We must distinguish:
+
+| Model feature | Possible choices |
+|---|---|
+| Number of counters | One or multiple |
+| Counter domain | Nonnegative or signed integers |
+| Counter tests | Zero test or richer comparisons |
+| Input movement | One-way or two-way |
+| Computation | Deterministic or nondeterministic |
+| Counter operations | Increment/decrement or richer updates |
+
+With enough counters and suitable instruction semantics, counter machines can simulate general computation.
+
+Therefore, every theorem about counter automata must state the precise model.
+
+---
+
+# 14.6 REGISTER AUTOMATA
+
+## 14.6.1 Motivation
+
+Classical automata process symbols from a finite alphabet.
+
+But real systems often process values from an infinite domain.
+
+Examples:
+
+```text
+User IDs
+Transaction IDs
+Timestamps
+Object identifiers
+Network addresses
+Database keys
+```
+
+Suppose an input contains arbitrary identifiers.
+
+A classical DFA cannot have one separate transition for every possible identifier because the domain may be infinite.
+
+Register automata solve this problem using a bounded number of registers.
+
+## 14.6.2 Definition
+
+A register automaton contains:
+
+1. A finite set of control states.
+2. An input data domain D.
+3. A finite collection of registers.
+4. Equality tests between the current input datum and stored values.
+5. Register-update operations.
+
+Suppose there are k registers:
+
+```text
+r1, r2, ..., rk
+```
+
+Each register stores either:
+
+- A value from D.
+- An empty marker.
+
+A transition may check whether the current input value equals a stored value.
+
+## 14.6.3 Example: Detect a repeated identifier
+
+Suppose we want to accept a sequence if an identifier appears again.
+
+Use one register r.
+
+Algorithm:
+
+1. Initially, r is empty.
+2. Read the first identifier d.
+3. Store d in r.
+4. Continue reading identifiers.
+5. If a later identifier equals r, accept.
+
+### Example 1
+
+Input:
+
+```text
+[id7, id3, id7]
+```
+
+Execution:
+
+```text
+Step 1:
+    Read id7
+    Store id7 in r
+
+Step 2:
+    Read id3
+    id3 != id7
+
+Step 3:
+    Read id7
+    id7 = r
+
+    ACCEPT
+```
+
+### Example 2
+
+Input:
+
+```text
+[id7, id3, id9]
+```
+
+No later identifier matches the stored value.
+
+The machine does not accept.
+
+## 14.6.4 Equality-based data abstraction
+
+A central idea in register automata is that values can often be treated abstractly.
+
+If equality is the only operation available, the machine does not care whether the stored value is:
+
+```text
+id7
+```
+
+or:
+
+```text
+id999
+```
+
+It only cares whether a new value is equal to the stored value.
+
+This creates symmetry under renaming data values.
+
+Formally, if a bijection π renames all data values consistently, an equality-only register automaton behaves identically on the renamed input.
+
+## 14.6.5 Limitations
+
+A basic equality-register automaton cannot automatically perform:
+
+```text
+x + 1
+x - 1
+x < y
+x × y
+```
+
+Adding arithmetic or ordering operations creates different models with different computational properties.
+
+Applications include:
+
+- Verification of systems with unbounded identifiers.
+- XML processing.
+- Data-word languages.
+- Communication protocols.
+- Infinite-domain databases.
+
+---
+
+# 14.7 WEIGHTED AUTOMATA
+
+## 14.7.1 Introduction
+
+A DFA produces a Boolean answer:
+
+```text
+Accept or Reject
+```
+
+But many problems require a numerical answer.
+
+Examples:
+
+- What is the minimum cost of a path?
+- How many accepting paths exist?
+- What is the total score of a sequence?
+- What is the best possible alignment score?
+- What is the accumulated transition cost?
+
+Weighted automata associate weights with transitions and combine them according to an algebraic structure.
+
+## 14.7.2 Semiring foundation
+
+Weighted automata commonly use a semiring:
+
+```text
+(K, ⊕, ⊗, 0, 1)
+```
+
+A semiring has:
+
+1. An associative addition-like operation ⊕ with identity 0.
+2. An associative multiplication-like operation ⊗ with identity 1.
+3. Distributivity of multiplication over addition.
+4. An absorbing zero for multiplication.
+
+Formally:
+
+```text
+a ⊕ (b ⊕ c) = (a ⊕ b) ⊕ c
+
+a ⊗ (b ⊗ c) = (a ⊗ b) ⊗ c
+
+a ⊗ (b ⊕ c)
+    = (a ⊗ b) ⊕ (a ⊗ c)
+```
+
+The symbols ⊕ and ⊗ do not necessarily mean ordinary addition and multiplication.
+
+Their meaning depends on the chosen semiring.
+
+## 14.7.3 Important semirings
+
+### A. Boolean semiring
+
+```text
+K = {false, true}
+
+⊕ = OR
+
+⊗ = AND
+```
+
+This gives ordinary language recognition.
+
+The result is true if at least one accepting path exists.
+
+### B. Natural-number semiring
+
+```text
+K = N
+
+⊕ = +
+
+⊗ = ×
+```
+
+This can count paths in suitable automata.
+
+### C. Tropical or min-plus semiring
+
+```text
+K = N ∪ {∞}
+
+a ⊕ b = min(a,b)
+
+a ⊗ b = a+b
+```
+
+This calculates minimum path cost.
+
+### D. Probability-related weights
+
+Weights may represent probabilities, but the path-combination rules must correctly reflect the probabilistic model. A probability semiring is not interchangeable with every arbitrary set of numbers in [0,1].
+
+## 14.7.4 Worked example: Minimum path cost
+
+Suppose a weighted automaton has two accepting paths for the same input.
+
+Path 1:
+
+```text
+Cost = 2 + 5 = 7
+```
+
+Path 2:
+
+```text
+Cost = 3 + 1 = 4
+```
+
+Using the min-plus semiring:
+
+```text
+Total value = min(7,4)
+```
+
+Therefore:
+
+```text
+Total value = 4
+```
+
+The weighted automaton returns the minimum path cost.
+
+## 14.7.5 Matrix representation
+
+A weighted automaton can be represented using matrices.
+
+Let M_a be the transition-weight matrix for symbol a.
+
+For a word:
+
+```text
+w = a1a2...an
+```
+
+the corresponding matrix product is:
+
+```text
+M_w = M_a1 ⊗ M_a2 ⊗ ... ⊗ M_an
+```
+
+The final value can be calculated using initial and final weight vectors:
+
+```text
+Value(w) = α ⊗ M_w ⊗ β
+```
+
+Here the vector and matrix operations use the selected semiring.
+
+This representation is important in algebraic automata theory and computational applications.
+
+## 14.7.6 Applications
+
+Weighted automata are used in:
+
+- Speech recognition.
+- Natural-language processing.
+- Sequence alignment.
+- Error correction.
+- Shortest-path algorithms.
+- Quantitative verification.
+- Machine learning.
+
+Important distinction:
+
+A weighted automaton may compute a function from strings to weights rather than simply recognize a language.
+
+---
+
+# 14.8 PROBABILISTIC AUTOMATA
+
+## 14.8.1 Introduction
+
+A deterministic automaton has exactly one next state for each state and input symbol.
+
+An NFA allows multiple possible next states.
+
+A probabilistic automaton assigns probabilities to transitions.
+
+The machine's behavior is described by probability distributions over states.
+
+## 14.8.2 Formal definition
+
+A probabilistic automaton can be represented by:
+
+```text
+A = (Q, Σ, P, q0, F)
+```
+
+Where:
+
+```text
+Q  = finite set of states
+
+Σ  = input alphabet
+
+P  = transition probability function
+
+q0 = initial state
+
+F  = accepting states
+```
+
+For every state q and input symbol a:
+
+```text
+Σ P(q,a,r) = 1
+    over all r ∈ Q
+```
+
+The outgoing transition probabilities must sum to 1.
+
+## 14.8.3 Example
+
+Suppose from q0, on input a:
+
+```text
+Move to qAccept with probability 0.7
+
+Move to qReject with probability 0.3
+```
+
+ASCII diagram:
+
+```text
+                   0.7
+             +------------>
+             |
+           +----+
+Input a -->| q0 |
+           +----+
+             |
+             +------------>
+                   0.3
+
+              qAccept     qReject
+```
+
+The acceptance probability is:
+
+```text
+P_A(a) = 0.7
+```
+
+## 14.8.4 Cutpoint acceptance
+
+A common definition uses a threshold λ.
+
+The language is:
+
+```text
+Lλ(A) = {w : P_A(w) > λ}
+```
+
+For example, suppose:
+
+```text
+P_A(a) = 0.7
+```
+
+If:
+
+```text
+λ = 0.6
+```
+
+then a is accepted.
+
+If:
+
+```text
+λ = 0.8
+```
+
+then a is not accepted.
+
+The same probabilistic machine can therefore define different languages under different cutpoints.
+
+## 14.8.5 Bounded-error recognition
+
+A common bounded-error requirement is:
+
+For members:
+
+```text
+P_A(w) ≥ 1 - ε
+```
+
+For nonmembers:
+
+```text
+P_A(w) ≤ ε
+```
+
+where:
+
+```text
+0 ≤ ε < 1/2
+```
+
+This creates a clear separation between acceptance and rejection probabilities.
+
+## 14.8.6 Isolated cutpoints
+
+An isolated cutpoint means there is a positive gap between the acceptance probabilities of yes-instances and no-instances.
+
+This is important because it makes the classification robust against small probability variations.
+
+A key result is that probabilistic finite automata with isolated cutpoint recognize regular languages.
+
+By contrast, strict cutpoint semantics without an isolation condition can produce nonregular languages.
+
+Therefore, the acceptance convention matters greatly.
+
+## 14.8.7 Applications
+
+- Randomized algorithms.
+- Pattern recognition.
+- Communication systems.
+- Probabilistic protocols.
+- Stochastic verification.
+
+---
+
+# 14.9 CELLULAR AUTOMATA
+
+## 14.9.1 Introduction
+
+A cellular automaton is a computational model consisting of many cells arranged in a regular structure.
+
+Each cell has a state.
+
+At every time step, all cells update simultaneously according to a local rule.
+
+Unlike an ordinary DFA, which has one active state at a time, a cellular automaton evolves an entire configuration.
+
+Applications include:
+
+- Mathematical modelling.
+- Parallel computation.
+- Artificial life.
+- Physical systems.
+- Pattern formation.
+- Distributed computation.
+
+## 14.9.2 Formal definition
+
+A one-dimensional cellular automaton can be defined by:
+
+```text
+CA = (S, r, f)
+```
+
+where:
+
+```text
+S = finite cell-state set
+
+r = neighborhood radius
+
+f = local update function
+```
+
+For radius r, the local update function is:
+
+```text
+f : S^(2r+1) → S
+```
+
+For radius 1:
+
+```text
+f : S³ → S
+```
+
+The new state of cell i is:
+
+```text
+s_i(t+1)
+    =
+f(s_(i-1)(t), s_i(t), s_(i+1)(t))
+```
+
+All cells update simultaneously.
+
+## 14.9.3 ASCII diagram
+
+At time t:
+
+```text
+... [A] [B] [C] [A] [B] ...
+         \  |  /
+          \ | /
+           \|/
+```
+
+At time t+1, the middle cell is computed from its neighborhood:
+
+```text
+... [ ] [ ] [NEW] [ ] [ ] ...
+```
+
+Each cell applies the same local rule.
+
+## 14.9.4 Example: Elementary cellular automaton Rule 90
+
+Let:
+
+```text
+S = {0,1}
+```
+
+The local rule is:
+
+```text
+s_i(t+1)
+    =
+s_(i-1)(t) XOR s_(i+1)(t)
+```
+
+The center cell does not influence the next state.
+
+Here XOR means:
+
+```text
+0 XOR 0 = 0
+
+0 XOR 1 = 1
+
+1 XOR 0 = 1
+
+1 XOR 1 = 0
+```
+
+### Initial configuration
+
+```text
+000010000
+```
+
+At the next time step:
+
+```text
+000101000
+```
+
+Then:
+
+```text
+001010100
+```
+
+Continuing this process creates a triangular pattern related to the Sierpinski triangle.
+
+The exact finite-array evolution depends on the boundary conditions.
+
+## 14.9.5 Computational significance
+
+Some cellular automata are computationally universal.
+
+This means that, with an appropriate encoding of data and suitable initial configurations, they can simulate general computation.
+
+However, not every cellular automaton is universal.
+
+The computational behavior depends on:
+
+- The local update rule.
+- The initial configuration.
+- The array size.
+- Boundary conditions.
+- Whether the array is finite or infinite.
+
+## 14.9.6 Relation to finite automata
+
+A cellular automaton is not simply a DFA.
+
+A DFA updates one finite control state based on one input symbol.
+
+A cellular automaton updates a spatial configuration of cells simultaneously.
+
+For a finite array of fixed width, the global configuration space is finite, so the system can be represented as a finite transition system.
+
+For an unbounded array, the configuration space can be infinite and the computational behavior can be much richer.
+
+---
+
+# 14.10 ALTERNATING FINITE AUTOMATA
+
+## 14.10.1 Introduction
+
+An NFA accepts a word if at least one computation path accepts.
+
+This is existential branching.
+
+Alternating finite automata extend this idea by allowing two types of states:
+
+1. Existential states.
+2. Universal states.
+
+Existential states behave like logical OR.
+
+Universal states behave like logical AND.
+
+This creates a connection between automata theory and logic.
+
+## 14.10.2 Existential states
+
+Suppose a state has two possible successors:
+
+```text
+q → q1
+q → q2
+```
+
+At an existential state, the computation accepts if at least one successor accepts.
+
+Formally:
+
+```text
+Accept(q) =
+    Accept(q1) OR Accept(q2)
+```
+
+## 14.10.3 Universal states
+
+At a universal state, every successor must accept.
+
+Formally:
+
+```text
+Accept(q) =
+    Accept(q1) AND Accept(q2)
+```
+
+## 14.10.4 ASCII diagram
+
+```text
+             q
+        Existential
+          /     \
+         /       \
+        v         v
+       q1         q2
+       |           |
+       |           |
+    Accept      Reject
+```
+
+Because q is existential, the whole computation accepts: one branch accepts.
+
+Now consider:
+
+```text
+             q
+          Universal
+          /     \
+         /       \
+        v         v
+       q1         q2
+       |           |
+       |           |
+    Accept      Reject
+```
+
+Because q is universal, the whole computation rejects: not every branch accepts.
+
+## 14.10.5 Formal definition
+
+An alternating finite automaton can be described using:
+
+```text
+A = (Q, Σ, δ, q0, F, owner)
+```
+
+where:
+
+```text
+Q     = finite set of states
+
+Σ     = input alphabet
+
+δ     = transition specification
+
+q0    = initial state
+
+F     = accepting states
+
+owner = state-type assignment
+```
+
+The owner function classifies states as:
+
+```text
+Existential (E)
+
+Universal (A)
+```
+
+A common formalism uses positive Boolean formulas over successor states rather than simply listing a set of successors.
+
+The essential acceptance rules remain:
+
+```text
+Existential = OR
+
+Universal = AND
+```
+
+Acceptance is evaluated over configurations consisting of a state and the remaining input.
+
+## 14.10.6 Worked example
+
+Suppose an existential state q has successors q1 and q2.
+
+Assume:
+
+```text
+q1 accepts
+q2 rejects
+```
+
+Then:
+
+```text
+Accept(q)
+    = true OR false
+    = true
+```
+
+Now suppose q is universal:
+
+```text
+Accept(q)
+    = true AND false
+    = false
+```
+
+Thus the same successor outcomes produce different results depending on the type of state.
+
+## 14.10.7 Main theorem
+
+Theorem:
+
+```text
+Alternating finite automata
+recognize exactly the regular languages.
+```
+
+That is:
+
+```text
+A language is recognized by an AFA
+    ⇔
+It is regular.
+```
+
+### Proof: NFA implies AFA
+
+An NFA can be represented as an alternating automaton in which every branching state is existential.
+
+Therefore:
+
+```text
+NFA ⊆ AFA.
+```
+
+### Proof idea: AFA implies regular
+
+An alternating automaton has finitely many states.
+
+Its acceptance conditions can be represented by Boolean combinations of possible successor configurations.
+
+For a fixed input position, the relevant configurations can be summarized by finite sets or Boolean formulas over the finite state set.
+
+A deterministic finite automaton can track the corresponding acceptance information.
+
+This produces an equivalent finite automaton.
+
+Therefore:
+
+```text
+AFA ⊆ Regular.
+```
+
+Combining both directions:
+
+```text
+DFA = NFA = AFA
+```
+
+in language-recognition power.
+
+## 14.10.8 Succinctness
+
+Although alternating finite automata recognize only regular languages, they can represent some languages much more compactly than equivalent DFAs.
+
+The conversion to a DFA may require exponentially many states.
+
+This illustrates an important theoretical distinction:
+
+```text
+Expressive power ≠ representation size.
+```
+
+Alternation is also a foundational idea in computational complexity theory, where it is used to study the relationships between time, space, and branching computation.
+
+---
+
+# 15. COMPARATIVE ANALYSIS OF ADVANCED AUTOMATA
+
+| Model | Main mechanism | Primary purpose |
+|---|---|---|
+| Moore machine | Output attached to states | State-based output |
+| Mealy machine | Output attached to transitions | Reactive output |
+| Finite transducer | Input/output transitions | String transformation |
+| Two-way FA | Left/right input-head movement | Repeated scanning |
+| Counter automaton | Integer counter | Counting and comparison |
+| Register automaton | Finite data registers | Processing infinite data domains |
+| Weighted automaton | Semiring weights | Costs, counts, scores |
+| Probabilistic automaton | Transition probabilities | Randomized recognition |
+| Cellular automaton | Local parallel updates | Distributed computation |
+| Alternating FA | Existential/universal branching | Logical branching |
+
+## 15.1 Important power comparisons
+
+These models cannot all be placed in one simple hierarchy.
+
+Some important comparisons are:
+
+```text
+DFA = NFA = Two-way FA
+```
+
+for finite-word language recognition.
+
+Also:
+
+```text
+DFA = NFA = Alternating FA
+```
+
+for finite-word language recognition.
+
+But:
+
+```text
+Counter automata
+```
+
+can recognize certain nonregular languages, depending on the counter model.
+
+Register automata operate on data words over potentially infinite domains, so their language model differs from ordinary finite-alphabet automata.
+
+Weighted and probabilistic automata may compute quantitative values rather than simply recognize Boolean languages.
+
+---
+
+# 16. PROBLEM-SOLVING TECHNIQUES
+
+When solving an advanced automata problem, follow this method.
+
+## Step 1: Identify the model
+
+Determine whether the problem uses:
+
+```text
+Moore
+Mealy
+Transducer
+Two-way FA
+Counter automaton
+Register automaton
+Weighted automaton
+Probabilistic automaton
+Cellular automaton
+Alternating FA
+```
+
+## Step 2: Write the formal definition
+
+Specify the state set, alphabet, transition mechanism, output or acceptance condition, and any additional memory.
+
+## Step 3: Understand the configuration
+
+A configuration might contain:
+
+```text
+DFA:
+    (state, input position)
+
+Counter automaton:
+    (state, input position, counter values)
+
+Register automaton:
+    (state, input position, register contents)
+
+Two-way automaton:
+    (state, head position)
+```
+
+## Step 4: Trace the computation
+
+Use a small input and calculate every transition.
+
+## Step 5: Identify the extra computational resource
+
+Ask:
+
+- Does the model produce outputs?
+- Does it store an integer?
+- Does it store data values?
+- Does it move in both directions?
+- Does it use probabilities?
+- Does it use weights?
+- Does it branch universally?
+
+## Step 6: Compare expressive power
+
+Do not claim that a model is more powerful merely because it has a more complicated transition mechanism.
+
+A proof is required.
+
+## Step 7: Prove the result
+
+For a simulation, define how one model represents the configurations of the other.
+
+For a separation, identify a language or computational task that the weaker model cannot handle and prove the limitation.
+
+---
+
+# 17. COMMON MISCONCEPTIONS
+
+1. Moore and Mealy machines are fundamentally different in computational power.  
+   Incorrect. They have equivalent finite-state input/output expressive power under the standard output-alignment convention.
+
+2. A finite transducer always defines a function.  
+   Incorrect. A nondeterministic transducer may define a relation.
+
+3. Two-way finite automata recognize nonregular languages.  
+   Incorrect. They recognize exactly the regular languages, although they can be more succinct.
+
+4. Every counter automaton has the same computational power.  
+   Incorrect. The number of counters, zero tests, input movement and transition rules matter.
+
+5. Register automata can perform arbitrary arithmetic.  
+   Incorrect. Basic equality-register models generally compare and store data values; arithmetic requires additional operations.
+
+6. Weighted automata always accept or reject.  
+   Incorrect. They may compute numerical values.
+
+7. Probabilistic automata have one universal acceptance definition.  
+   Incorrect. Cutpoint, isolation and bounded-error conventions affect their power.
+
+8. Cellular automata are ordinary finite automata.  
+   Incorrect. They update spatial configurations in parallel.
+
+9. Alternating automata recognize nonregular languages.  
+   Incorrect. Alternating finite automata recognize exactly the regular languages over finite words.
+
+---
+
+# 18. CHAPTER SUMMARY
+
+The central concepts of Chapter 14 are:
+
+**Moore machines:** Output depends on the current state.
+
+**Mealy machines:** Output depends on the current state and input symbol.
+
+**Finite transducers:** Model finite-state input/output relations and string transformations.
+
+**Two-way finite automata:** Allow left and right input-head movement but recognize exactly the regular languages.
+
+**Counter automata:** Add integer counters and can recognize some nonregular languages.
+
+**Register automata:** Process data words using a bounded number of registers.
+
+**Weighted automata:** Use semirings to calculate costs, counts, or scores.
+
+**Probabilistic automata:** Use transition probabilities and acceptance probabilities.
+
+**Cellular automata:** Evolve configurations through simultaneous local updates.
+
+**Alternating finite automata:** Use existential and universal branching while retaining regular-language recognition power for finite words.
+
+## Important formulas
+
+Moore machine:
+
+```text
+λ : Q → Γ
+```
+
+Mealy machine:
+
+```text
+λ : Q × Σ → Γ
+```
+
+Transducer relation:
+
+```text
+R ⊆ Σ* × Γ*
+```
+
+Two-way automaton transition:
+
+```text
+δ(q,a) = (q', L or R)
+```
+
+Counter update example:
+
+```text
+c' = c + 1
+```
+
+Register equality test:
+
+```text
+current_data = register_value
+```
+
+Weighted automaton:
+
+```text
+Value(w) = α ⊗ M_w ⊗ β
+```
+
+Probabilistic acceptance:
+
+```text
+Lλ(A) = {w : P_A(w) > λ}
+```
+
+Cellular automaton:
+
+```text
+s_i(t+1)
+    =
+f(s_(i-1)(t), s_i(t), s_(i+1)(t))
+```
+
+Alternating acceptance:
+
+```text
+Existential = OR
+
+Universal = AND
+```
+
+---
+
+# PROGRESS TRACKER
+
+| Item | Status |
+|---|---|
+| Chapter | 14 — Advanced Automata Models |
+| Syllabus topics | 14.1–14.10 covered |
+| Theory explanation | Completed in this response |
+| ASCII diagrams | Included |
+| Worked examples | Included |
+| PDF | Not created |
+| Practice mode | Not started |
+| Next chapter | Chapter 15 — Context-Free Grammars |
+
+Practice mode remains inactive until the full theory syllabus has been completed.

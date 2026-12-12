@@ -1,0 +1,2129 @@
+# CHAPTER 10 — EQUIVALENCE OF FINITE AUTOMATA AND REGULAR EXPRESSIONS
+
+**Subject:** Theory of Computation  
+**Level:** PhD First Year  
+**Phase:** 3 — Finite Automata Theory  
+**Chapter:** 10 of 50  
+**Study approach:** Mathematical foundations, formal definitions, theorem proofs, constructions, examples, and computational reasoning.
+
+I have checked your uploaded `000_TheoryOfComputation.txt` and will follow its exact Chapter 10 topics.
+
+An important correction: Chapter 10 in your syllabus is **not Pumping Lemma**. It is **Equivalence of Finite Automata and Regular Expressions**. Pumping Lemmas and Regular Language Properties belong to Chapter 12.
+
+## Chapter 10 syllabus
+
+```text
+CHAPTER 10 — EQUIVALENCE OF FINITE AUTOMATA
+                  AND REGULAR EXPRESSIONS
+
+10.1 Kleene's theorem
+10.2 DFA and regular languages
+10.3 NFA and regular languages
+10.4 Thompson construction
+10.5 Subset construction
+10.6 GNFA
+10.7 Automata to regular expressions
+10.8 Regular expressions to automata
+10.9 Formal equivalence proofs
+```
+
+---
+
+# 10.1 KLEENE'S THEOREM
+
+## 10.1.1 Introduction
+
+Kleene's theorem is one of the most fundamental theorems in automata theory.
+
+It establishes a mathematical equivalence between two different computational representations:
+
+1. Finite Automata
+2. Regular Expressions
+
+A finite automaton is a machine that recognizes strings.
+
+A regular expression is an algebraic representation that describes strings.
+
+Although their structures are different, both have exactly the same expressive power.
+
+In other words:
+
+Every language that can be described using a regular expression can be recognized by a finite automaton.
+
+And every language that can be recognized by a finite automaton can be described using a regular expression.
+
+This is called Kleene's theorem.
+
+## 10.1.2 Formal statement
+
+Let Σ be a finite alphabet and L be a language over Σ.
+
+Then:
+
+```text
+L is regular
+
+IF AND ONLY IF
+
+L is accepted by a finite automaton
+
+IF AND ONLY IF
+
+L is described by a regular expression.
+```
+
+Mathematically:
+
+```text
+REG = Languages described by Regular Expressions
+    = Languages accepted by Finite Automata
+```
+
+Here, REG denotes the class of all regular languages.
+
+## 10.1.3 Understanding the theorem visually
+
+```text
+             REGULAR LANGUAGES
+                     |
+          +----------+----------+
+          |                     |
+          v                     v
+  REGULAR EXPRESSIONS     FINITE AUTOMATA
+                                  |
+                         +--------+--------+
+                         |                 |
+                         v                 v
+                        DFA               NFA
+```
+
+All these representations describe the same class of languages.
+
+However, their representation sizes can be very different.
+
+For example, a regular expression may be short while its equivalent DFA may require many states.
+
+## 10.1.4 Two directions of Kleene's theorem
+
+The theorem has two major directions.
+
+### Direction 1: Regular Expression → Finite Automaton
+
+We need to prove:
+
+Every regular expression has an equivalent finite automaton.
+
+The standard construction is:
+
+```text
+Regular Expression
+        |
+        v
+Thompson Construction
+        |
+        v
+      ε-NFA
+        |
+        v
+  Subset Construction
+        |
+        v
+       DFA
+```
+
+### Direction 2: Finite Automaton → Regular Expression
+
+We need to prove:
+
+Every finite automaton has an equivalent regular expression.
+
+The standard construction is:
+
+```text
+Finite Automaton
+        |
+        v
+       GNFA
+        |
+        v
+ State Elimination
+        |
+        v
+Regular Expression
+```
+
+Here, GNFA means Generalized Nondeterministic Finite Automaton.
+
+We will prove both directions in detail.
+
+---
+
+# 10.2 DFA AND REGULAR LANGUAGES
+
+## 10.2.1 What is a DFA?
+
+A Deterministic Finite Automaton is a mathematical machine that reads an input string one symbol at a time.
+
+For every current state and input symbol, exactly one next state exists.
+
+A DFA is formally represented by a five-tuple:
+
+```text
+M = (Q, Σ, δ, q0, F)
+```
+
+Where:
+
+- Q = finite set of states
+- Σ = input alphabet
+- δ = transition function
+- q0 = initial state
+- F = set of final or accepting states
+
+The transition function is:
+
+```text
+δ : Q × Σ → Q
+```
+
+This means that one state and one input symbol determine exactly one next state.
+
+## 10.2.2 Extended transition function
+
+The ordinary transition function processes one symbol.
+
+The extended transition function processes an entire string.
+
+It is represented by:
+
+```text
+δ*(q, w)
+```
+
+Its recursive definition is:
+
+```text
+δ*(q, ε) = q
+
+δ*(q, wa) = δ(δ*(q, w), a)
+```
+
+Here:
+
+- q is a state.
+- w is a string.
+- a is an input symbol.
+- ε is the empty string.
+
+The language accepted by DFA M is:
+
+```text
+L(M) = { w ∈ Σ* | δ*(q0,w) ∈ F }
+```
+
+A string is accepted if processing the entire string leaves the DFA in an accepting state.
+
+## 10.2.3 Example: Binary strings ending in 1
+
+Consider:
+
+```text
+Σ = {0,1}
+```
+
+We want a DFA that accepts all binary strings whose final symbol is 1.
+
+Examples accepted:
+
+```text
+1
+01
+11
+101
+1001
+1101
+```
+
+Examples rejected:
+
+```text
+ε
+0
+10
+100
+1110
+```
+
+We need two states.
+
+```text
+q0 = The last symbol is not 1,
+     or no symbol has been read.
+
+q1 = The last symbol is 1.
+```
+
+State q1 is accepting.
+
+### DFA diagram
+
+```text
+                 1
+          +------------+
+          |            |
+          v            |
+       -> q0 --------> q1*
+          ^             |
+          |             |
+          +------0------+
+
+q0 --0--> q0
+q0 --1--> q1
+q1 --0--> q0
+q1 --1--> q1
+```
+
+The star indicates an accepting state.
+
+### Transition table
+
+| Current state | Input 0 | Input 1 |
+|---|---|---|
+| q0 | q0 | q1 |
+| q1 | q0 | q1 |
+
+### Step-by-step computation
+
+Input:
+
+```text
+1011
+```
+
+Computation:
+
+```text
+Initial state: q0
+
+Read 1:
+q0 → q1
+
+Read 0:
+q1 → q0
+
+Read 1:
+q0 → q1
+
+Read 1:
+q1 → q1
+```
+
+Final state:
+
+```text
+q1
+```
+
+Since q1 is accepting:
+
+```text
+1011 is ACCEPTED.
+```
+
+### Corresponding regular expression
+
+The language can also be described by:
+
+```text
+(0+1)*1
+```
+
+This expression means:
+
+- Any binary prefix.
+- The final symbol must be 1.
+
+Therefore:
+
+```text
+L(DFA) = L(Regular Expression)
+```
+
+This illustrates the equivalence between a DFA and a regular expression.
+
+---
+
+# 10.3 NFA AND REGULAR LANGUAGES
+
+## 10.3.1 What is an NFA?
+
+A Nondeterministic Finite Automaton is a finite-state machine in which a state and input symbol may lead to multiple possible next states.
+
+Unlike a DFA, an NFA can have:
+
+- Zero next states.
+- One next state.
+- Multiple next states.
+
+Formal representation:
+
+```text
+M = (Q, Σ, δ, q0, F)
+```
+
+For an NFA, the transition function is:
+
+```text
+δ : Q × Σ → 2^Q
+```
+
+Here:
+
+```text
+2^Q = Power set of Q
+```
+
+Therefore, the transition function returns a set of states rather than one state.
+
+## 10.3.2 Nondeterministic acceptance
+
+An NFA accepts an input if at least one complete computation path consumes the entire input and reaches a final state.
+
+This is an existential condition.
+
+Formally:
+
+```text
+w is accepted
+
+IF AND ONLY IF
+
+δ*(q0,w) ∩ F ≠ ∅
+```
+
+This means that at least one reachable state must be accepting.
+
+Important:
+
+An NFA does not require every possible path to accept.
+
+Only one accepting path is sufficient.
+
+## 10.3.3 Example: NFA for strings containing substring 01
+
+Consider:
+
+```text
+Σ = {0,1}
+```
+
+Language:
+
+```text
+L = { w ∈ {0,1}* | w contains substring 01 }
+```
+
+Examples:
+
+```text
+01
+001
+010
+101
+1101
+000101
+```
+
+The NFA can remain in its scanning state while also guessing that a particular 0 begins the required substring.
+
+### NFA diagram
+
+```text
+                 0,1
+              +-------+
+              |       |
+              v       |
+          --> q0 -----+
+              |
+              | 0
+              v
+              q1
+              |
+              | 1
+              v
+             q2*
+              ^ |
+              | |
+              +-+
+              0,1
+```
+
+Transitions:
+
+```text
+δ(q0,0) = {q0,q1}
+
+δ(q0,1) = {q0}
+
+δ(q1,0) = ∅
+
+δ(q1,1) = {q2}
+
+δ(q2,0) = {q2}
+
+δ(q2,1) = {q2}
+```
+
+### Computation for input 001
+
+Initially:
+
+```text
+Active states = {q0}
+```
+
+Read first 0:
+
+```text
+δ(q0,0) = {q0,q1}
+
+Active states = {q0,q1}
+```
+
+Read second 0:
+
+```text
+δ(q0,0) = {q0,q1}
+
+δ(q1,0) = ∅
+
+Active states = {q0,q1}
+```
+
+Read 1:
+
+```text
+δ(q0,1) = {q0}
+
+δ(q1,1) = {q2}
+
+Active states = {q0,q2}
+```
+
+Since q2 is final:
+
+```text
+001 is ACCEPTED.
+```
+
+## 10.3.4 Relationship between DFA and NFA
+
+The important theorem is:
+
+```text
+Every DFA is an NFA.
+
+Every NFA has an equivalent DFA.
+```
+
+Therefore:
+
+```text
+DFA and NFA have equal expressive power.
+```
+
+Both recognize exactly the regular languages.
+
+However, they can differ significantly in the number of states required.
+
+---
+
+# 10.4 THOMPSON CONSTRUCTION
+
+## 10.4.1 Introduction
+
+Thompson's construction is a systematic algorithm for converting regular expressions into ε-NFAs.
+
+It is one of the most important constructive results in automata theory.
+
+The basic idea is:
+
+Instead of constructing a complete automaton directly, build small automaton fragments for simple expressions and combine them.
+
+Each fragment has:
+
+```text
+One entry state
+One exit state
+```
+
+The fragments are combined using epsilon transitions.
+
+An epsilon transition consumes no input symbol.
+
+## 10.4.2 Why do we need Thompson's construction?
+
+Consider:
+
+```text
+R = (a+b)*ab
+```
+
+Manually constructing an NFA for a complex expression can become difficult.
+
+Thompson's construction provides a recursive procedure.
+
+```text
+Regular Expression
+        |
+        v
+Break into subexpressions
+        |
+        v
+Build small ε-NFA fragments
+        |
+        v
+Combine the fragments
+        |
+        v
+Final ε-NFA
+```
+
+## 10.4.3 Basic construction rules
+
+### Rule 1: Symbol
+
+For expression:
+
+```text
+a
+```
+
+Construct:
+
+```text
+START ----a----> FINAL
+```
+
+This machine accepts exactly one string:
+
+```text
+{a}
+```
+
+### Rule 2: Empty string
+
+For expression:
+
+```text
+ε
+```
+
+Construct:
+
+```text
+START ----ε----> FINAL
+```
+
+No input is consumed.
+
+### Rule 3: Empty language
+
+For expression:
+
+```text
+∅
+```
+
+Construct two distinct states with no path from the start to the final state.
+
+```text
+START              FINAL
+
+      No connecting path
+```
+
+It accepts no strings.
+
+### Rule 4: Union
+
+Consider:
+
+```text
+R + S
+```
+
+We want to accept either R or S.
+
+Create:
+
+- A new start state.
+- A new final state.
+- Epsilon transitions to both fragments.
+- Epsilon transitions from both fragments to the new final state.
+
+Diagram:
+
+```text
+                    ε
+              +----------> [R] -----ε-----+
+              |                           |
+NEW START ----+                           +----> NEW FINAL
+              |                           |
+              +----------> [S] -----ε-----+
+                    ε
+```
+
+The machine can choose either branch.
+
+Mathematically:
+
+```text
+L(R+S) = L(R) ∪ L(S)
+```
+
+### Rule 5: Concatenation
+
+Consider:
+
+```text
+RS
+```
+
+The machine must first process R and then S.
+
+Connect the final state of R to the initial state of S using an epsilon transition.
+
+```text
+START ---- [R] ----ε---- [S] ---- FINAL
+```
+
+Mathematically:
+
+```text
+L(RS) = L(R)L(S)
+```
+
+### Rule 6: Kleene star
+
+Consider:
+
+```text
+R*
+```
+
+Kleene star means zero or more repetitions.
+
+We need to support:
+
+1. Zero repetitions.
+2. One repetition.
+3. Multiple repetitions.
+
+Create a new start state and a new final state.
+
+Add these epsilon transitions:
+
+```text
+New start → New final
+
+New start → Start of R
+
+Final of R → Start of R
+
+Final of R → New final
+```
+
+Conceptual diagram:
+
+```text
+              +-------------------+
+              |                   |
+              v                   |
+NEW START --ε--> [ R ] -----------+
+    |
+    |
+    +----------------------ε----> NEW FINAL
+
+Final of R can also exit to NEW FINAL.
+```
+
+The direct epsilon path permits zero repetitions.
+
+The loop permits repeated execution of R.
+
+## 10.4.4 Complete worked example
+
+Construct an ε-NFA for:
+
+```text
+R = (a+b)*ab
+```
+
+First, divide the expression:
+
+```text
+(a+b)*ab
+
+       |
+       +-- a+b
+       |
+       +-- Kleene star
+       |
+       +-- concatenate a
+       |
+       +-- concatenate b
+```
+
+Step 1:
+
+Construct the union fragment:
+
+```text
+a+b
+```
+
+Step 2:
+
+Apply Kleene star to the union fragment:
+
+```text
+(a+b)*
+```
+
+Step 3:
+
+Construct the fragment for:
+
+```text
+a
+```
+
+Step 4:
+
+Construct the fragment for:
+
+```text
+b
+```
+
+Step 5:
+
+Concatenate all fragments:
+
+```text
+(a+b)* · a · b
+```
+
+The resulting automaton accepts all strings over `{a,b}` that end with `ab`.
+
+Examples:
+
+```text
+ab
+aab
+bab
+aaab
+bbab
+abab
+```
+
+The important point is that Thompson construction is mechanical: each operator has a fixed construction rule.
+
+---
+
+# 10.5 SUBSET CONSTRUCTION
+
+## 10.5.1 Introduction
+
+Subset construction is the standard method for converting an NFA into an equivalent DFA.
+
+It is also called the powerset construction.
+
+The central idea is:
+
+A single DFA state represents a set of possible NFA states.
+
+Why is this necessary?
+
+An NFA can be in multiple possible states after reading the same input.
+
+A DFA must have exactly one current state.
+
+We solve this problem by treating the entire set of possible NFA states as one DFA state.
+
+## 10.5.2 Mathematical definition
+
+Suppose an NFA is:
+
+```text
+N = (Q, Σ, δ, q0, F)
+```
+
+The equivalent DFA is:
+
+```text
+D = (QD, Σ, Δ, S0, FD)
+```
+
+Where:
+
+```text
+QD ⊆ 2^Q
+```
+
+The DFA states are subsets of the NFA states.
+
+For an NFA without epsilon transitions:
+
+```text
+S0 = {q0}
+```
+
+The transition function is:
+
+```text
+Δ(S,a) = ∪ δ(q,a), for all q ∈ S
+```
+
+The accepting states are:
+
+```text
+FD = {S ⊆ Q | S ∩ F ≠ ∅}
+```
+
+Important:
+
+A subset is accepting if it contains at least one accepting NFA state.
+
+It does not need all its states to be accepting.
+
+## 10.5.3 Epsilon-NFA subset construction
+
+If epsilon transitions are present, we need epsilon closure.
+
+Define:
+
+```text
+ε-closure(S)
+```
+
+as the set of all states reachable from S using zero or more epsilon transitions.
+
+The initial DFA state is:
+
+```text
+S0 = ε-closure({q0})
+```
+
+The transition is:
+
+```text
+Δ(S,a) = ε-closure(move(ε-closure(S),a))
+```
+
+This formula is very important.
+
+It means:
+
+1. Take epsilon closure of the current set.
+2. Follow all transitions labelled a.
+3. Take epsilon closure again.
+
+## 10.5.4 Complete worked example
+
+Consider an NFA recognizing binary strings containing substring `01`.
+
+States:
+
+```text
+Q = {q0,q1,q2}
+
+Initial state = q0
+
+Final state = q2
+```
+
+Transitions:
+
+```text
+δ(q0,0) = {q0,q1}
+δ(q0,1) = {q0}
+
+δ(q1,0) = ∅
+δ(q1,1) = {q2}
+
+δ(q2,0) = {q2}
+δ(q2,1) = {q2}
+```
+
+NFA diagram:
+
+```text
+             0,1
+          +-------+
+          |       |
+          v       |
+       -> q0 --0--> q1 --1--> q2*
+                              ^ |
+                              | |
+                              +-+
+                              0,1
+```
+
+### Step 1: Initial DFA state
+
+```text
+A = {q0}
+```
+
+### Step 2: Calculate transitions from A
+
+For input 0:
+
+```text
+δ(q0,0) = {q0,q1}
+
+Therefore:
+
+A --0--> B
+
+B = {q0,q1}
+```
+
+For input 1:
+
+```text
+δ(q0,1) = {q0}
+
+Therefore:
+
+A --1--> A
+```
+
+### Step 3: Calculate transitions from B
+
+```text
+B = {q0,q1}
+```
+
+For input 0:
+
+```text
+δ(q0,0) = {q0,q1}
+
+δ(q1,0) = ∅
+
+Union = {q0,q1}
+
+B --0--> B
+```
+
+For input 1:
+
+```text
+δ(q0,1) = {q0}
+
+δ(q1,1) = {q2}
+
+Union = {q0,q2}
+
+B --1--> C
+```
+
+Where:
+
+```text
+C = {q0,q2}
+```
+
+### Step 4: Calculate transitions from C
+
+```text
+C = {q0,q2}
+```
+
+For input 0:
+
+```text
+δ(q0,0) = {q0,q1}
+
+δ(q2,0) = {q2}
+
+Union = {q0,q1,q2}
+
+C --0--> D
+```
+
+Where:
+
+```text
+D = {q0,q1,q2}
+```
+
+For input 1:
+
+```text
+δ(q0,1) = {q0}
+
+δ(q2,1) = {q2}
+
+Union = {q0,q2}
+
+C --1--> C
+```
+
+### Step 5: Calculate transitions from D
+
+```text
+D = {q0,q1,q2}
+```
+
+For input 0:
+
+```text
+δ(q0,0) = {q0,q1}
+
+δ(q1,0) = ∅
+
+δ(q2,0) = {q2}
+
+Union = {q0,q1,q2}
+
+D --0--> D
+```
+
+For input 1:
+
+```text
+δ(q0,1) = {q0}
+
+δ(q1,1) = {q2}
+
+δ(q2,1) = {q2}
+
+Union = {q0,q2}
+
+D --1--> C
+```
+
+### Step 6: Identify accepting states
+
+Original NFA final state:
+
+```text
+F = {q2}
+```
+
+A DFA subset is accepting if it contains q2.
+
+Therefore:
+
+```text
+C = {q0,q2}       ACCEPTING
+
+D = {q0,q1,q2}    ACCEPTING
+```
+
+### Final DFA transition table
+
+| DFA state | NFA subset | Input 0 | Input 1 |
+|---|---|---|---|
+| A | {q0} | B | A |
+| B | {q0,q1} | B | C |
+| C | {q0,q2} | D | C |
+| D | {q0,q1,q2} | D | C |
+
+Final states:
+
+```text
+C, D
+```
+
+### Final DFA diagram
+
+```text
+                  0
+             +---------+
+             |         |
+             v         |
+          -> A --0--> B
+             ^         |
+             |         | 1
+             +---1-----+
+                       |
+                       v
+                      C*
+                     /  \
+                  0 /    \ 1
+                   v      |
+                  D* -----+
+                     1
+```
+
+The transition table is the authoritative representation of this DFA.
+
+### Important theorem
+
+If an NFA has n states, the equivalent DFA has at most:
+
+```text
+2^n states
+```
+
+For our example:
+
+```text
+n = 3
+
+Maximum possible DFA states = 2^3 = 8
+```
+
+We obtained only four reachable states.
+
+Not every possible subset must be reachable.
+
+---
+
+# 10.6 GENERALIZED NONDETERMINISTIC FINITE AUTOMATON (GNFA)
+
+## 10.6.1 Introduction
+
+A GNFA is a generalized form of a finite automaton.
+
+In an ordinary NFA, transitions are labelled with individual alphabet symbols.
+
+In a GNFA, transitions are labelled with regular expressions.
+
+For example:
+
+```text
+Ordinary NFA:
+
+q0 ----a----> q1
+q0 ----b----> q2
+```
+
+GNFA:
+
+```text
+q0 ----(a+b)----> q1
+```
+
+A single GNFA edge may represent many possible strings.
+
+## 10.6.2 Formal idea
+
+A GNFA has:
+
+- A finite set of states.
+- One initial state.
+- One final state.
+- Regular-expression labels on transitions.
+
+For any two states i and j, the edge label Rij represents the language of strings that can be consumed while moving directly from i to j.
+
+If there is no edge:
+
+```text
+Rij = ∅
+```
+
+If there are multiple parallel edges, combine their labels using union.
+
+Example:
+
+```text
+q0 ----a----> q1
+q0 ----b----> q1
+```
+
+Can be represented as:
+
+```text
+q0 ----(a+b)----> q1
+```
+
+## 10.6.3 GNFA normalization
+
+Before state elimination, convert the automaton into a standard GNFA form.
+
+Perform these operations:
+
+1. Add a new start state.
+2. Connect it to the old start using epsilon.
+3. Add a new final state.
+4. Connect every old final state to the new final using epsilon.
+5. Ensure the new start has no incoming transitions.
+6. Ensure the new final has no outgoing transitions.
+7. Combine parallel edges using union.
+
+Diagram:
+
+```text
+NEW START
+    |
+    | ε
+    v
++----------------------+
+|                      |
+|   Original Automaton |
+|                      |
++----------------------+
+    |
+    | ε
+    v
+ NEW FINAL
+```
+
+This structure makes state elimination easier.
+
+---
+
+# 10.7 AUTOMATA TO REGULAR EXPRESSIONS
+
+## 10.7.1 State elimination method
+
+State elimination is a method for converting a finite automaton into a regular expression.
+
+The central idea is simple:
+
+Remove intermediate states one by one while preserving the language.
+
+Eventually, only the new start and new final states remain.
+
+The label between them is the required regular expression.
+
+## 10.7.2 State elimination formula
+
+Suppose we eliminate state q.
+
+For every remaining pair of states i and j, update the transition label:
+
+```text
+Rij(new) = Rij(old) + Rik(Rkk)*Rkj
+```
+
+Here, q is the state being eliminated.
+
+The terms mean:
+
+```text
+Rij = Existing direct path from i to j
+
+Rik = Path from i to q
+
+Rkk = Loop on q
+
+Rkj = Path from q to j
+```
+
+The expression:
+
+```text
+Rik(Rkk)*Rkj
+```
+
+represents:
+
+1. Reach q from i.
+2. Loop at q zero or more times.
+3. Leave q and reach j.
+
+The direct path and the path through q are combined using union.
+
+## 10.7.3 Worked example
+
+Consider:
+
+```text
+START ----a----> q1 ----b----> FINAL
+```
+
+We want to eliminate q1.
+
+Identify the expressions:
+
+```text
+R(start,q1) = a
+
+R(q1,q1) = ∅
+
+R(q1,final) = b
+
+R(start,final) = ∅
+```
+
+Apply the formula:
+
+```text
+R(start,final)
+
+= R(start,final)
+  + R(start,q1)(R(q1,q1))*R(q1,final)
+```
+
+Substitute:
+
+```text
+= ∅ + a(∅)*b
+```
+
+We know:
+
+```text
+∅* = ε
+```
+
+Therefore:
+
+```text
+= ∅ + aεb
+```
+
+Since epsilon is the identity for concatenation:
+
+```text
+= ab
+```
+
+Final result:
+
+```text
+START ----ab----> FINAL
+```
+
+The equivalent regular expression is:
+
+```text
+ab
+```
+
+## 10.7.4 Example with a loop
+
+Consider:
+
+```text
+START ----a----> q1 ----b----> FINAL
+                  ^ |
+                  | |
+                  +-c
+```
+
+Here, q1 has a self-loop labelled c.
+
+Therefore:
+
+```text
+R(start,q1) = a
+
+R(q1,q1) = c
+
+R(q1,final) = b
+```
+
+Apply state elimination:
+
+```text
+R(start,final) = a(c)*b
+```
+
+Final expression:
+
+```text
+ac*b
+```
+
+It represents:
+
+```text
+ab
+acb
+accb
+acccb
+accccb
+...
+```
+
+This is the central idea of state elimination.
+
+---
+
+# 10.8 REGULAR EXPRESSIONS TO AUTOMATA
+
+We have already studied Thompson construction, but this section focuses on the complete conversion process.
+
+## 10.8.1 General algorithm
+
+Given a regular expression R:
+
+```text
+Step 1:
+Read the expression.
+
+Step 2:
+Identify atomic expressions.
+
+Step 3:
+Construct fragments for symbols,
+epsilon, and empty language.
+
+Step 4:
+Combine fragments using union,
+concatenation, and Kleene star.
+
+Step 5:
+Obtain the equivalent epsilon-NFA.
+
+Step 6:
+If required, apply subset construction.
+
+Step 7:
+Obtain the equivalent DFA.
+```
+
+Diagram:
+
+```text
+           REGULAR EXPRESSION
+                   |
+                   v
+          Thompson Construction
+                   |
+                   v
+                 ε-NFA
+                   |
+                   v
+            Subset Construction
+                   |
+                   v
+                  DFA
+```
+
+## 10.8.2 Worked example
+
+Convert:
+
+```text
+R = (0+1)*01
+```
+
+Interpretation:
+
+```text
+Any binary prefix followed by 01.
+```
+
+Therefore, the language contains all binary strings ending in `01`.
+
+Examples:
+
+```text
+01
+001
+101
+0001
+1101
+```
+
+The conceptual NFA is:
+
+```text
+              0,1
+           +-------+
+           |       |
+           v       |
+        -> q0 --0--> q1 --1--> q2*
+```
+
+Interpretation:
+
+- q0 scans the arbitrary prefix.
+- The NFA can choose a 0 as the beginning of the final suffix.
+- q1 waits for 1.
+- q2 is reached after the required suffix 01 is consumed.
+
+This automaton and the expression describe the same language.
+
+For a fully mechanical conversion, Thompson's construction adds the required epsilon transitions and intermediate states.
+
+---
+
+# 10.9 FORMAL EQUIVALENCE PROOFS
+
+This is the most mathematical section of the chapter.
+
+We will establish the main equivalence results formally.
+
+## 10.9.1 Proof 1: Every DFA is an NFA
+
+Let:
+
+```text
+D = (Q,Σ,δ,q0,F)
+```
+
+be a DFA.
+
+Construct an NFA:
+
+```text
+N = (Q,Σ,δN,q0,F)
+```
+
+Define:
+
+```text
+δN(q,a) = {δ(q,a)}
+```
+
+The NFA transition returns a singleton set.
+
+Therefore, it has exactly one possible next state for every input symbol.
+
+Consequently, its computation is identical to the DFA computation.
+
+For every string w:
+
+```text
+δN*(q0,w) = {δ*(q0,w)}
+```
+
+Thus:
+
+```text
+w ∈ L(N)  iff  w ∈ L(D)
+```
+
+Therefore:
+
+```text
+L(N) = L(D)
+```
+
+Hence, every DFA is an NFA.
+
+Q.E.D.
+
+## 10.9.2 Proof 2: Every NFA has an equivalent DFA
+
+Let:
+
+```text
+N = (Q,Σ,δ,q0,F)
+```
+
+Construct a DFA whose states are subsets of Q.
+
+Define:
+
+```text
+QD = 2^Q
+```
+
+Initial state:
+
+```text
+S0 = {q0}
+```
+
+Transition:
+
+```text
+Δ(S,a) = ∪ δ(q,a)
+          q∈S
+```
+
+Accepting states:
+
+```text
+FD = {S ⊆ Q | S ∩ F ≠ ∅}
+```
+
+### Required invariant
+
+For every input string w:
+
+```text
+Δ*(S0,w) = ReachNFA(q0,w)
+```
+
+In words:
+
+After reading w, the DFA's current subset is exactly the set of all states that the NFA could reach after reading w.
+
+### Proof by induction
+
+Base case:
+
+For w = ε:
+
+```text
+Δ*(S0,ε) = S0 = {q0}
+```
+
+The NFA also begins in q0.
+
+Therefore, the invariant holds.
+
+Inductive hypothesis:
+
+Assume the invariant holds for string w.
+
+That is:
+
+```text
+Δ*(S0,w) = ReachNFA(q0,w)
+```
+
+Inductive step:
+
+Consider the string wa.
+
+The DFA transition is:
+
+```text
+Δ(Δ*(S0,w),a)
+```
+
+By the inductive hypothesis:
+
+```text
+= Δ(ReachNFA(q0,w),a)
+```
+
+By the subset transition definition, this is exactly the union of all NFA states reachable by reading a from the current reachable-state set.
+
+Therefore:
+
+```text
+Δ*(S0,wa) = ReachNFA(q0,wa)
+```
+
+The invariant holds for wa.
+
+By mathematical induction, it holds for every string w.
+
+### Acceptance equivalence
+
+The DFA accepts w if:
+
+```text
+Δ*(S0,w) ∩ F ≠ ∅
+```
+
+This is exactly the NFA acceptance condition.
+
+Therefore:
+
+```text
+L(D) = L(N)
+```
+
+Hence, every NFA has an equivalent DFA.
+
+Q.E.D.
+
+## 10.9.3 Proof 3: Thompson construction is correct
+
+We prove that the automaton produced by Thompson construction recognizes the language of its regular expression.
+
+Use structural induction on the expression R.
+
+Our claim is:
+
+```text
+There is a path from the fragment's entry
+to its exit labelled w
+
+IF AND ONLY IF
+
+w ∈ L(R).
+```
+
+### Base cases
+
+For R = a:
+
+The fragment contains one transition labelled a.
+
+Therefore, the only accepted string is a.
+
+```text
+L(a) = {a}
+```
+
+For R = ε:
+
+The fragment contains an epsilon transition.
+
+It accepts the empty string.
+
+```text
+L(ε) = {ε}
+```
+
+For R = ∅:
+
+There is no path from entry to exit.
+
+It accepts no string.
+
+```text
+L(∅) = ∅
+```
+
+### Inductive case 1: Union
+
+Suppose the construction is correct for R and S.
+
+For R+S, the new start branches into either fragment.
+
+The final state can be reached through either branch.
+
+Therefore:
+
+```text
+L(R+S) = L(R) ∪ L(S)
+```
+
+### Inductive case 2: Concatenation
+
+Suppose the construction is correct for R and S.
+
+For RS, the machine must complete R before entering S.
+
+Therefore, an accepted string can be divided into:
+
+```text
+w = xy
+```
+
+where:
+
+```text
+x ∈ L(R)
+
+y ∈ L(S)
+```
+
+Thus:
+
+```text
+L(RS) = L(R)L(S)
+```
+
+### Inductive case 3: Kleene star
+
+For R*, the construction allows zero or more traversals of the R fragment.
+
+Therefore, accepted strings are concatenations of zero or more strings from L(R).
+
+Thus:
+
+```text
+L(R*) = (L(R))*
+```
+
+All structural cases are correct.
+
+Therefore, Thompson construction produces an equivalent epsilon-NFA for every regular expression.
+
+Q.E.D.
+
+## 10.9.4 Proof 4: State elimination preserves language
+
+We need to prove that eliminating a GNFA state does not change the language represented between the remaining states.
+
+Suppose q is eliminated.
+
+Any path from i to j has two possibilities.
+
+**Case 1: The path does not visit q.**
+
+Its language is represented by:
+
+```text
+Rij
+```
+
+**Case 2: The path visits q.**
+
+Such a path can be decomposed into:
+
+```text
+i → q
+
+zero or more loops at q
+
+q → j
+```
+
+Its expression is:
+
+```text
+Riq(Rqq)*Rqj
+```
+
+Combining both possibilities:
+
+```text
+R'ij = Rij + Riq(Rqq)*Rqj
+```
+
+This represents exactly all paths from i to j after q is eliminated.
+
+Therefore, state elimination preserves the accepted language.
+
+Repeatedly eliminating states eventually leaves only the new start and final states.
+
+The remaining edge label is an equivalent regular expression.
+
+Q.E.D.
+
+---
+
+# 10.10 COMPLETE PROOF OF KLEENE'S THEOREM
+
+We can now combine the previous results.
+
+### First direction
+
+Assume L is described by a regular expression R.
+
+By Thompson construction:
+
+```text
+R → ε-NFA
+```
+
+By subset construction:
+
+```text
+ε-NFA → DFA
+```
+
+Both transformations preserve the language.
+
+Therefore, L is accepted by a finite automaton.
+
+### Second direction
+
+Assume L is accepted by a finite automaton.
+
+Normalize the automaton as a GNFA.
+
+Apply state elimination.
+
+The resulting regular expression describes exactly the same language.
+
+Therefore, L has an equivalent regular expression.
+
+### Final conclusion
+
+```text
+L is regular
+
+    ⇕
+L is accepted by a finite automaton
+
+    ⇕
+L is described by a regular expression
+```
+
+Hence:
+
+```text
+REG = FA = RE
+```
+
+This is Kleene's theorem.
+
+---
+
+# 10.11 COMPARISON OF CONSTRUCTIONS
+
+| Construction | Input | Output | Main purpose |
+|---|---|---|---|
+| Thompson | Regular Expression | ε-NFA | Expression to automaton |
+| Subset construction | NFA | DFA | Determinization |
+| GNFA normalization | FA | GNFA | Prepare for elimination |
+| State elimination | GNFA | Regular Expression | Automaton to expression |
+
+### Complete conversion map
+
+```text
+              REGULAR EXPRESSION
+                      |
+                      |
+               Thompson Method
+                      |
+                      v
+                    ε-NFA
+                      |
+                      |
+              Subset Construction
+                      |
+                      v
+                     DFA
+                      |
+                      |
+               GNFA Conversion
+                      |
+                      v
+                    GNFA
+                      |
+                      |
+               State Elimination
+                      |
+                      v
+              REGULAR EXPRESSION
+```
+
+---
+
+# 10.12 IMPORTANT THEOREMS AND RESULTS
+
+Remember these results carefully.
+
+**Theorem 1: DFA and NFA equivalence**
+
+Every DFA has an equivalent NFA, and every NFA has an equivalent DFA.
+
+**Theorem 2: Thompson construction**
+
+Every regular expression has an equivalent epsilon-NFA.
+
+**Theorem 3: Subset construction**
+
+An NFA with n states can be converted into a DFA with at most 2^n states.
+
+**Theorem 4: State elimination**
+
+Every finite automaton can be converted into an equivalent regular expression.
+
+**Theorem 5: Kleene's theorem**
+
+A language is regular if and only if it is accepted by a finite automaton if and only if it is described by a regular expression.
+
+---
+
+# 10.13 COMMON MISCONCEPTIONS
+
+1. An NFA does not require every computation path to accept. One accepting path is enough.
+
+2. A DFA and an NFA do not necessarily have the same number of states.
+
+3. Every DFA is an NFA, but the reverse conversion may require exponentially many states.
+
+4. An epsilon transition does not consume an input symbol.
+
+5. In subset construction, a DFA state represents a set of NFA states.
+
+6. A subset is accepting if at least one of its members is accepting.
+
+7. The empty subset is a valid DFA state and behaves as a dead state.
+
+8. Thompson construction produces an epsilon-NFA, not necessarily a DFA.
+
+9. State elimination must account for self-loops.
+
+10. Equivalence means equality of languages, not equality of machine structures.
+
+---
+
+# 10.14 CHAPTER SUMMARY
+
+| Topic | Main concept |
+|---|---|
+| Kleene's theorem | Equivalence of regular expressions and finite automata |
+| DFA | Deterministic finite-state machine |
+| NFA | Nondeterministic finite-state machine |
+| Thompson construction | RE to ε-NFA |
+| Subset construction | NFA to DFA |
+| GNFA | Automaton with regular-expression-labelled edges |
+| State elimination | GNFA to RE |
+| Formal equivalence | Mathematical proof of language equality |
+
+### Essential formulas
+
+DFA language:
+
+```text
+L(M) = {w | δ*(q0,w) ∈ F}
+```
+
+NFA transition:
+
+```text
+δ : Q × Σ → 2^Q
+```
+
+NFA acceptance:
+
+```text
+δ*(q0,w) ∩ F ≠ ∅
+```
+
+Epsilon-NFA active-state update:
+
+```text
+NewSet = ε-closure(move(ε-closure(S),a))
+```
+
+Subset construction:
+
+```text
+Δ(S,a) = ∪ δ(q,a)
+          q∈S
+```
+
+GNFA state elimination:
+
+```text
+R'ij = Rij + Riq(Rqq)*Rqj
+```
+
+Kleene's theorem:
+
+```text
+REG = DFA = NFA = Regular Expressions
+```
+
+---
+
+# CHAPTER 10 COMPLETION STATUS
+
+**Chapter 10 — Theory explanation completed.**
+
+All nine syllabus topics have been covered:
+
+```text
+[✓] 10.1 Kleene's theorem
+[✓] 10.2 DFA and regular languages
+[✓] 10.3 NFA and regular languages
+[✓] 10.4 Thompson construction
+[✓] 10.5 Subset construction
+[✓] 10.6 GNFA
+[✓] 10.7 Automata to regular expressions
+[✓] 10.8 Regular expressions to automata
+[✓] 10.9 Formal equivalence proofs
+```
+
+📘 **Chapter 10 PDF created:**
+
+:chatgpt-content-reference{index="0"}[Download Chapter 10 — Equivalence of Finite Automata and Regular Expressions](sandbox:/mnt/data/Chapter_10_Equivalence_of_Finite_Automata_and_Regular_Expressions.pdf)
+
+### Progress tracker
+
+| Item | Status |
+|---|---|
+| Syllabus | 50 chapters |
+| Phase 1 — Mathematical Foundations | Chapters 1–4 taught |
+| Phase 2 — Formal Languages | Chapters 5–6 taught |
+| Phase 3 — Finite Automata Theory | Chapters 7–10 taught |
+| Current chapter | Chapter 10 completed |
+| Next chapter | Chapter 11 — Automata Minimization |
+| Practice mode | Deferred until all theory chapters are completed |
+
+**Next chapter:** Chapter 11 — Automata Minimization.

@@ -1,0 +1,2747 @@
+# CHAPTER 15 — CONTEXT-FREE GRAMMARS (CFG)
+
+**Level:** PhD First Year  
+**Phase:** 5 — Context-Free Languages  
+**Syllabus:** `000_TheoryOfComputation.txt`  
+**Chapter topics:** 15.1–15.12
+
+Chapter 15 is a fundamental part of Theory of Computation. It introduces grammars capable of describing nested structures, recursive patterns, balanced expressions, and programming-language syntax.
+
+A context-free grammar is more powerful than a regular grammar because it can describe certain nonregular languages, such as:
+
+\[
+L=\{a^n b^n\mid n\geq 0\}
+\]
+
+We will study the mathematical foundations, derivations, parse trees, ambiguity, grammar equivalence, simplification algorithms, and grammar-construction techniques.
+
+The following is the exact Chapter 15 topic list from your syllabus. 000_TheoryOfComputation.txt
+
+## Chapter 15 syllabus
+
+```text
+CHAPTER 15 — CONTEXT-FREE GRAMMARS
+
+15.1  CFG fundamentals
+15.2  Formal definition
+15.3  Derivations
+15.4  Parse trees
+15.5  Ambiguity
+15.6  Inherently ambiguous languages
+15.7  Grammar equivalence
+15.8  Grammar simplification
+15.9  Useless symbols
+15.10 Nullable productions
+15.11 Unit productions
+15.12 CFG construction techniques
+```
+
+---
+
+# 15.1 CFG FUNDAMENTALS
+
+## 15.1.1 What is a context-free grammar?
+
+A context-free grammar (CFG) is a mathematical system that generates strings according to a collection of production rules.
+
+Consider:
+
+```text
+S → aSb
+S → ε
+```
+
+Here:
+
+- `S` is a nonterminal.
+- `a` and `b` are terminals.
+- `ε` represents the empty string.
+- `→` represents a production rule.
+
+Starting with `S`, we repeatedly apply production rules.
+
+Example:
+
+```text
+S
+→ aSb
+→ aaSbb
+→ aabb
+```
+
+The generated language is:
+
+\[
+L(G)=\{a^n b^n\mid n\geq 0\}
+\]
+
+This grammar generates:
+
+```text
+ε
+ab
+aabb
+aaabbb
+aaaabbbb
+...
+```
+
+It does not generate:
+
+```text
+aab
+abb
+abab
+ba
+```
+
+### Why is it called context-free?
+
+In a context-free grammar, a production replaces one nonterminal independently of its surrounding symbols.
+
+For example:
+
+```text
+A → aAb
+```
+
+Whenever `A` occurs in a sentential form, it can be replaced by `aAb`, regardless of what symbols appear before or after it.
+
+Compare:
+
+```text
+Context-free:
+A → aAb
+```
+
+with a context-sensitive production:
+
+```text
+xAy → xaby
+```
+
+The second production requires `A` to occur between `x` and `y`.
+
+Therefore:
+
+```text
+CFG:
+Replacement depends only on the nonterminal.
+
+Context-sensitive grammar:
+Replacement may depend on surrounding context.
+```
+
+## 15.1.2 Why do we need CFGs?
+
+Regular languages can describe many simple patterns, but they cannot describe every nested or recursively balanced structure.
+
+Consider balanced parentheses:
+
+```text
+()
+(())
+()()
+((()))
+```
+
+A finite automaton cannot recognize arbitrary balanced parentheses because it needs to remember an unbounded nesting depth.
+
+A CFG can describe them naturally:
+
+```text
+S → (S)
+S → SS
+S → ε
+```
+
+ASCII representation:
+
+```text
+             S
+          /  |  \
+         (   S   )
+             |
+             S
+```
+
+This recursive structure allows arbitrarily deep nesting.
+
+## 15.1.3 Applications of CFGs
+
+CFGs are used in:
+
+1. Programming-language syntax.
+2. Compiler construction.
+3. Expression parsing.
+4. Natural-language processing.
+5. XML-like nested structures.
+6. Mathematical expression representation.
+7. Syntax-directed translation.
+8. Formal verification.
+9. Language-theoretic security.
+10. Specification of recursive data structures.
+
+### Important distinction
+
+A CFG describes syntax, not necessarily meaning.
+
+For example:
+
+```text
+x + y
+```
+
+may be syntactically valid even if the programming language does not define addition for the types of `x` and `y`.
+
+Semantic analysis is a separate stage.
+
+---
+
+# 15.2 FORMAL DEFINITION
+
+## 15.2.1 Mathematical definition
+
+A context-free grammar is a four-tuple:
+
+\[
+G=(V,\Sigma,P,S)
+\]
+
+where:
+
+| Symbol | Meaning |
+|---|---|
+| \(V\) | Finite set of nonterminals |
+| \(\Sigma\) | Finite set of terminals |
+| \(P\) | Finite set of production rules |
+| \(S\) | Start symbol |
+
+The following conditions hold:
+
+\[
+V\cap\Sigma=\varnothing
+\]
+
+and:
+
+\[
+S\in V
+\]
+
+Every production has the form:
+
+\[
+A\rightarrow\alpha
+\]
+
+where:
+
+\[
+A\in V
+\]
+
+and:
+
+\[
+\alpha\in(V\cup\Sigma)^*
+\]
+
+The left-hand side must contain exactly one nonterminal.
+
+The right-hand side can contain any finite sequence of terminals and nonterminals, including the empty string.
+
+## 15.2.2 Example
+
+Consider:
+
+```text
+S → aSb
+S → ε
+```
+
+The grammar is:
+
+\[
+G=(V,\Sigma,P,S)
+\]
+
+where:
+
+\[
+V=\{S\}
+\]
+
+\[
+\Sigma=\{a,b\}
+\]
+
+\[
+P=\{S\rightarrow aSb,\ S\rightarrow\epsilon\}
+\]
+
+The start symbol is:
+
+\[
+S
+\]
+
+## 15.2.3 Terminal and nonterminal symbols
+
+### Terminals
+
+Terminals are symbols that appear in the final generated string.
+
+Example:
+
+```text
+a, b, +, *, (, )
+```
+
+### Nonterminals
+
+Nonterminals represent syntactic categories or intermediate structures.
+
+Example:
+
+```text
+S, A, B, E, T, F
+```
+
+A terminal cannot be expanded using a grammar production.
+
+A nonterminal can be replaced using an applicable production.
+
+## 15.2.4 Sentential forms
+
+A sentential form is any string over terminals and nonterminals that can be derived from the start symbol.
+
+Formally:
+
+\[
+S\Rightarrow^*\alpha
+\]
+
+where:
+
+\[
+\alpha\in(V\cup\Sigma)^*
+\]
+
+For the grammar:
+
+```text
+S → aSb
+S → ε
+```
+
+Possible sentential forms include:
+
+```text
+S
+aSb
+aaSbb
+aaabb b
+aabb
+```
+
+More clearly, the derivation:
+
+```text
+S
+→ aSb
+→ aaSbb
+→ aaεbb
+→ aabb
+```
+
+produces the sentence `aabb`.
+
+## 15.2.5 Language generated by a CFG
+
+The language generated by grammar \(G\) is:
+
+\[
+L(G)=\{w\in\Sigma^*\mid S\Rightarrow^*w\}
+\]
+
+In simple terms:
+
+A string belongs to the language if it can be derived from the start symbol and contains only terminals.
+
+### Example
+
+For:
+
+```text
+S → aSb
+S → ε
+```
+
+we have:
+
+\[
+L(G)=\{\epsilon,ab,aabb,aaabbb,\ldots\}
+\]
+
+or:
+
+\[
+L(G)=\{a^n b^n\mid n\geq0\}
+\]
+
+## 15.2.6 Context-free language
+
+A language \(L\) is context-free if there exists at least one CFG \(G\) such that:
+
+\[
+L=L(G)
+\]
+
+Important:
+
+A language may have several different grammars.
+
+Therefore, grammar representation is not necessarily unique.
+
+---
+
+# 15.3 DERIVATIONS
+
+A derivation describes how a grammar generates a string by repeatedly applying production rules.
+
+## 15.3.1 One-step derivation
+
+Suppose:
+
+```text
+S → aSb
+```
+
+Then:
+
+\[
+S\Rightarrow aSb
+\]
+
+This is a one-step derivation.
+
+The symbol \(\Rightarrow\) represents one production application.
+
+## 15.3.2 Multiple-step derivation
+
+The symbol:
+
+\[
+\Rightarrow^*
+\]
+
+means zero or more derivation steps.
+
+For example:
+
+```text
+S
+→ aSb
+→ aaSbb
+→ aaεbb
+→ aabb
+```
+
+Therefore:
+
+\[
+S\Rightarrow^*aabb
+\]
+
+## 15.3.3 Derivation of aⁿbⁿ
+
+Grammar:
+
+```text
+S → aSb
+S → ε
+```
+
+To generate:
+
+\[
+aaabbb
+\]
+
+Perform:
+
+```text
+S
+⇒ aSb
+⇒ aaSbb
+⇒ aaaSbbb
+⇒ aaaεbbb
+⇒ aaabbb
+```
+
+Each recursive application introduces:
+
+- One `a` on the left.
+- One `b` on the right.
+
+The final application removes the nonterminal.
+
+Therefore, the number of `a` symbols always equals the number of `b` symbols.
+
+## 15.3.4 Leftmost derivation
+
+A leftmost derivation always replaces the leftmost nonterminal.
+
+Notation:
+
+\[
+\Rightarrow_{lm}
+\]
+
+Consider:
+
+```text
+S → AB
+A → aA | a
+B → bB | b
+```
+
+Generate:
+
+```text
+aabb
+```
+
+Derivation:
+
+```text
+S
+⇒ AB
+⇒ aAB
+⇒ aaB
+⇒ aabB
+⇒ aabb
+```
+
+At each step, the leftmost nonterminal is replaced.
+
+## 15.3.5 Rightmost derivation
+
+A rightmost derivation always replaces the rightmost nonterminal.
+
+Notation:
+
+\[
+\Rightarrow_{rm}
+\]
+
+Using the same grammar:
+
+```text
+S → AB
+A → aA | a
+B → bB | b
+```
+
+Generate `aabb`:
+
+```text
+S
+⇒ AB
+⇒ AbB
+⇒ Abb
+⇒ aAbb
+⇒ aabb
+```
+
+At each step, the rightmost nonterminal is replaced.
+
+## 15.3.6 Comparison
+
+| Property | Leftmost derivation | Rightmost derivation |
+|---|---|---|
+| Replacement | Leftmost nonterminal | Rightmost nonterminal |
+| Notation | \(\Rightarrow_{lm}\) | \(\Rightarrow_{rm}\) |
+| Used in | Top-down parsing | Rightmost derivation is related to bottom-up parsing |
+| Generated language | Same CFG language | Same CFG language |
+
+Both derivations can generate the same terminal string.
+
+## 15.3.7 Derivation trees and derivation sequences
+
+Do not confuse these two concepts.
+
+A derivation sequence records the order of production applications.
+
+A parse tree records the hierarchical structure of the generated string.
+
+Different derivation orders can correspond to the same parse tree.
+
+For a fixed parse tree, its leftmost and rightmost derivations are uniquely determined.
+
+---
+
+# 15.4 PARSE TREES
+
+## 15.4.1 Introduction
+
+A parse tree is a tree representation of a grammar derivation.
+
+It shows how a sentence is structurally generated from the start symbol.
+
+A parse tree is also called a derivation tree.
+
+## 15.4.2 Formal definition
+
+A parse tree for a CFG has these properties:
+
+1. The root is the start symbol.
+2. Every internal node is a nonterminal.
+3. If a node labelled \(A\) has children labelled \(X_1,\ldots,X_n\), then the grammar contains the production:
+
+\[
+A\rightarrow X_1X_2\cdots X_n
+\]
+
+4. Leaves are terminals or \(\epsilon\).
+5. Reading terminal leaves from left to right gives the generated sentence.
+
+## 15.4.3 Example: Parse tree for aabb
+
+Grammar:
+
+```text
+S → aSb
+S → ε
+```
+
+Derivation:
+
+```text
+S
+⇒ aSb
+⇒ aaSbb
+⇒ aaεbb
+⇒ aabb
+```
+
+Parse tree:
+
+```text
+             S
+          /  |  \
+         a   S   b
+            /|\
+           a S b
+             |
+             ε
+```
+
+The leaves, from left to right, are:
+
+```text
+a a ε b b
+```
+
+Removing \(\epsilon\) gives:
+
+```text
+aabb
+```
+
+## 15.4.4 Parse tree for arithmetic expressions
+
+Consider:
+
+```text
+E → E + T | T
+T → T * F | F
+F → (E) | id
+```
+
+Generate:
+
+```text
+id + id * id
+```
+
+One possible parse tree is:
+
+```text
+                E
+               /|\
+              E + T
+              |   /|\
+              T  T * F
+              |  |   |
+              F  F   id
+              |  |
+             id  id
+```
+
+This grammar gives multiplication higher precedence than addition.
+
+The tree represents:
+
+\[
+id+(id*id)
+\]
+
+rather than:
+
+\[
+(id+id)*id
+\]
+
+## 15.4.5 Yield of a parse tree
+
+The yield of a parse tree is the sequence of its terminal leaves read from left to right.
+
+For example:
+
+```text
+          S
+        / | \
+       a  S  b
+          |
+          ε
+```
+
+The yield is:
+
+```text
+ab
+```
+
+## 15.4.6 Parse tree and syntax tree
+
+A parse tree represents the grammar structure, including intermediate nonterminals.
+
+An abstract syntax tree (AST) removes many grammar-specific details.
+
+For example, a parse tree may contain:
+
+```text
+E → T
+T → F
+F → id
+```
+
+An AST may simply contain:
+
+```text
+     id
+```
+
+ASTs are particularly important in compiler construction.
+
+---
+
+# 15.5 AMBIGUITY
+
+## 15.5.1 Introduction
+
+A CFG is ambiguous if at least one string in its language has more than one distinct parse tree.
+
+Equivalently, a grammar is ambiguous if some generated string has more than one distinct leftmost derivation or more than one distinct rightmost derivation.
+
+This is a property of the grammar, not necessarily of the language.
+
+## 15.5.2 Formal definition
+
+A CFG \(G\) is ambiguous if there exists a string \(w\in L(G)\) with two distinct parse trees.
+
+Equivalently, there exist two distinct leftmost derivations:
+
+\[
+S\Rightarrow_{lm}^*w
+\]
+
+and:
+
+\[
+S\Rightarrow_{lm}^*w
+\]
+
+with different production structures.
+
+## 15.5.3 Example: Ambiguous arithmetic grammar
+
+Consider:
+
+```text
+E → E + E
+E → E * E
+E → id
+```
+
+Generate:
+
+```text
+id + id * id
+```
+
+There are two possible interpretations.
+
+### Interpretation 1
+
+```text
+       E
+     / | \
+    E  +  E
+    |    /|\
+   id   E * E
+        |   |
+       id  id
+```
+
+Meaning:
+
+\[
+id+(id*id)
+\]
+
+### Interpretation 2
+
+```text
+          E
+        / | \
+       E  *  E
+     / | \    |
+    E  +  E  id
+    |     |
+   id    id
+```
+
+Meaning:
+
+\[
+(id+id)*id
+\]
+
+The same input string has two different parse trees.
+
+Therefore, the grammar is ambiguous.
+
+## 15.5.4 Removing ambiguity using precedence
+
+We can introduce different nonterminals for different precedence levels.
+
+Grammar:
+
+```text
+E → E + T | T
+
+T → T * F | F
+
+F → (E) | id
+```
+
+Interpretation:
+
+```text
+E = expression
+
+T = term
+
+F = factor
+```
+
+Precedence:
+
+```text
+Lowest:
+    +
+
+Higher:
+    *
+
+Highest:
+    Parentheses and identifiers
+```
+
+This grammar makes multiplication bind more tightly than addition.
+
+## 15.5.5 Removing ambiguity using associativity
+
+Consider:
+
+\[
+a-b-c
+\]
+
+If subtraction is left-associative, the intended meaning is:
+
+\[
+(a-b)-c
+\]
+
+A left-recursive grammar can represent this:
+
+```text
+E → E - T | T
+T → id
+```
+
+Right associativity can be represented using right recursion:
+
+```text
+E → T - E | T
+T → id
+```
+
+These grammar structures encode different grouping conventions.
+
+## 15.5.6 Important theorem: Ambiguity is undecidable
+
+There is no general algorithm that takes an arbitrary CFG as input and always determines whether it is ambiguous.
+
+In other words:
+
+```text
+CFG ambiguity problem is undecidable.
+```
+
+This does not mean every particular grammar is difficult to analyze.
+
+Many specific grammars can be proved unambiguous.
+
+The theorem says that no algorithm solves the problem for all CFGs.
+
+## 15.5.7 Grammar ambiguity versus language ambiguity
+
+This distinction is essential.
+
+An ambiguous grammar may generate a language that also has an unambiguous grammar.
+
+For example:
+
+```text
+E → E + E | E * E | id
+```
+
+is ambiguous.
+
+But a grammar with separate expression, term and factor nonterminals can describe the same intended expression language unambiguously.
+
+Thus:
+
+```text
+Ambiguous grammar
+    does not necessarily mean
+Inherently ambiguous language.
+```
+
+---
+
+# 15.6 INHERENTLY AMBIGUOUS LANGUAGES
+
+## 15.6.1 Introduction
+
+Some context-free languages cannot be generated by any unambiguous CFG.
+
+Such languages are called inherently ambiguous.
+
+This is a stronger property than ordinary grammar ambiguity.
+
+## 15.6.2 Formal definition
+
+A context-free language \(L\) is inherently ambiguous if every CFG generating \(L\) is ambiguous.
+
+Formally:
+
+\[
+L\text{ is inherently ambiguous}
+\]
+
+if:
+
+\[
+\forall G,\quad L(G)=L\implies G\text{ is ambiguous}
+\]
+
+## 15.6.3 Classical example
+
+Consider:
+
+\[
+L=
+\{a^i b^j c^k\mid i=j\text{ or }j=k,\ i,j,k\geq1\}
+\]
+
+This language is the union of two languages:
+
+\[
+L_1=\{a^n b^n c^k\mid n,k\geq1\}
+\]
+
+and:
+
+\[
+L_2=\{a^i b^n c^n\mid i,n\geq1\}
+\]
+
+Thus:
+
+\[
+L=L_1\cup L_2
+\]
+
+A CFG can generate it using:
+
+```text
+S → A | B
+
+A → XC
+X → aXb | ab
+C → cC | c
+
+B → aB | aY
+Y → bYc | bc
+```
+
+### What does this grammar do?
+
+Branch A generates:
+
+```text
+aⁿbⁿcᵏ
+```
+
+Branch B generates:
+
+```text
+aⁱbⁿcⁿ
+```
+
+The language is context-free because it is the union of two context-free languages.
+
+## 15.6.4 Why is this language important?
+
+Consider a string:
+
+\[
+a^n b^n c^n
+\]
+
+It satisfies both conditions:
+
+\[
+i=j
+\]
+
+and:
+
+\[
+j=k
+\]
+
+Therefore, it belongs to both \(L_1\) and \(L_2\).
+
+The string can be generated through either branch.
+
+This creates overlapping structural descriptions.
+
+The language is a classical example of an inherently ambiguous CFL.
+
+However, an important logical distinction is necessary:
+
+Showing that one particular grammar has two derivations is not enough to prove inherent ambiguity.
+
+A proof of inherent ambiguity must show that every CFG for the language is ambiguous.
+
+The classical proof uses a stronger counting argument about the number of distinct derivation structures for sufficiently large strings.
+
+## 15.6.5 Ordinary ambiguity versus inherent ambiguity
+
+| Property | Ambiguous grammar | Inherently ambiguous language |
+|---|---|---|
+| What is ambiguous? | A grammar | A language |
+| Alternative grammar possible? | Sometimes | No unambiguous CFG exists |
+| Proof requirement | Find two parse trees | Prove every CFG is ambiguous |
+| Difficulty | Often manageable | Much stronger |
+
+## 15.6.6 Why does inherent ambiguity matter?
+
+It matters in:
+
+- Programming-language design.
+- Natural-language processing.
+- Parsing theory.
+- Formal language classification.
+- Grammar optimization.
+
+A language's inherent ambiguity is a fundamental limitation: changing the grammar cannot eliminate all ambiguity.
+
+---
+
+# 15.7 GRAMMAR EQUIVALENCE
+
+## 15.7.1 Introduction
+
+Two grammars may have completely different production rules but generate the same language.
+
+We call them equivalent if their generated languages are equal.
+
+## 15.7.2 Formal definition
+
+Let:
+
+\[
+G_1=(V_1,\Sigma_1,P_1,S_1)
+\]
+
+and:
+
+\[
+G_2=(V_2,\Sigma_2,P_2,S_2)
+\]
+
+They are equivalent if:
+
+\[
+L(G_1)=L(G_2)
+\]
+
+Equivalently:
+
+\[
+L(G_1)\subseteq L(G_2)
+\]
+
+and:
+
+\[
+L(G_2)\subseteq L(G_1)
+\]
+
+Both inclusions are required.
+
+## 15.7.3 Example
+
+Grammar 1:
+
+```text
+S → aSb
+S → ε
+```
+
+Grammar 2:
+
+```text
+S → ε
+S → aS b
+```
+
+These grammars generate:
+
+\[
+\{\epsilon,ab,aabb,aaabbb,\ldots\}
+\]
+
+Therefore:
+
+\[
+L(G_1)=L(G_2)
+\]
+
+The order in which production rules are written does not change the generated language.
+
+## 15.7.4 More interesting example
+
+Grammar 1:
+
+```text
+S → aSb | ε
+```
+
+Grammar 2:
+
+```text
+S → AB
+
+A → aA | ε
+
+B → bB | ε
+```
+
+These grammars are not equivalent.
+
+Grammar 1 generates:
+
+\[
+\{a^n b^n\mid n\geq0\}
+\]
+
+Grammar 2 generates:
+
+\[
+\{a^i b^j\mid i,j\geq0\}
+\]
+
+For example, Grammar 2 generates:
+
+```text
+aab
+```
+
+Grammar 1 does not.
+
+Thus:
+
+\[
+L(G_1)\neq L(G_2)
+\]
+
+## 15.7.5 How to prove grammar equivalence
+
+The standard mathematical technique is double inclusion.
+
+### Direction 1
+
+Prove:
+
+\[
+L(G_1)\subseteq L(G_2)
+\]
+
+Take an arbitrary string \(w\in L(G_1)\).
+
+Show that it can also be generated by \(G_2\).
+
+### Direction 2
+
+Prove:
+
+\[
+L(G_2)\subseteq L(G_1)
+\]
+
+Take an arbitrary string \(w\in L(G_2)\).
+
+Show that it can also be generated by \(G_1\).
+
+Then conclude:
+
+\[
+L(G_1)=L(G_2)
+\]
+
+## 15.7.6 Important theorem: CFG equivalence is undecidable
+
+For arbitrary context-free grammars, the equivalence problem is undecidable.
+
+There is no algorithm that always decides whether:
+
+\[
+L(G_1)=L(G_2)
+\]
+
+for every pair of CFGs.
+
+This is a major difference between regular-language theory and context-free-language theory.
+
+For regular languages, equivalence is decidable using finite automata.
+
+For arbitrary CFGs, equivalence is undecidable.
+
+---
+
+# 15.8 GRAMMAR SIMPLIFICATION
+
+## 15.8.1 Introduction
+
+A CFG may contain unnecessary production rules and symbols.
+
+A simplified grammar should preserve the generated language while removing unnecessary structure.
+
+Important simplification operations include:
+
+1. Removing useless symbols.
+2. Removing ε-productions.
+3. Removing unit productions.
+
+These operations are important before converting a CFG into normal forms.
+
+## 15.8.2 Why simplify a grammar?
+
+Consider:
+
+```text
+S → AB | a
+
+A → aA | a
+
+B → b
+
+C → cC
+```
+
+The grammar contains a nonterminal `C` that cannot contribute to any terminal string derived from `S`.
+
+Removing it makes the grammar simpler.
+
+Similarly, ε-productions and unit productions can create unnecessary derivation steps.
+
+## 15.8.3 General simplification pipeline
+
+A useful sequence is:
+
+```text
+             Original CFG
+                  |
+                  v
+       Remove useless symbols
+                  |
+                  v
+       Eliminate ε-productions
+                  |
+                  v
+        Eliminate unit rules
+                  |
+                  v
+          Simplified CFG
+```
+
+The exact order must be handled carefully because one transformation may expose additional useless symbols.
+
+A standard complete approach is:
+
+1. Remove non-generating symbols.
+2. Remove unreachable symbols.
+3. Eliminate ε-productions, preserving ε if the original language contains it.
+4. Eliminate unit productions.
+5. Remove any newly useless symbols if necessary.
+
+---
+
+# 15.9 USELESS SYMBOLS
+
+## 15.9.1 Introduction
+
+A grammar symbol is useless if it cannot participate in generating a terminal string from the start symbol.
+
+There are two main categories:
+
+1. Non-generating symbols.
+2. Unreachable symbols.
+
+## 15.9.2 Generating symbols
+
+A nonterminal \(A\) is generating if:
+
+\[
+A\Rightarrow^*w
+\]
+
+for some:
+
+\[
+w\in\Sigma^*
+\]
+
+In simple terms, it can derive a string consisting entirely of terminals.
+
+### Example
+
+```text
+A → aA | b
+```
+
+A is generating because:
+
+```text
+A
+→ b
+```
+
+Similarly:
+
+```text
+B → b
+```
+
+B is generating.
+
+But:
+
+```text
+C → aC
+```
+
+C is not generating because it can never eliminate itself.
+
+## 15.9.3 Algorithm for finding generating symbols
+
+Initialize:
+
+\[
+G_0=\{A\mid A\rightarrow w,\ w\in\Sigma^*\}
+\]
+
+Then repeatedly add a nonterminal \(A\) if there is a production:
+
+\[
+A\rightarrow X_1X_2\cdots X_n
+\]
+
+where every \(X_i\) is either a terminal or a nonterminal already known to be generating.
+
+Continue until no new symbols can be added.
+
+### Example
+
+Grammar:
+
+```text
+S → AB | a
+A → aA | a
+B → bB | b
+C → cC
+```
+
+Initially, productions containing only terminals on their right-hand sides are:
+
+```text
+S → a
+A → a
+B → b
+```
+
+Therefore:
+
+\[
+G_0=\{S,A,B\}
+\]
+
+The recursive rules do not introduce any additional generating symbols.
+
+`C` is not generating.
+
+Remove C and its production.
+
+## 15.9.4 Reachable symbols
+
+A nonterminal \(A\) is reachable if:
+
+\[
+S\Rightarrow^*\alpha A\beta
+\]
+
+for some strings \(\alpha,\beta\).
+
+In other words, A can appear in a sentential form derived from the start symbol.
+
+### Example
+
+```text
+S → AB
+
+A → a
+
+B → b
+
+C → c
+```
+
+From S, we can reach A and B.
+
+But C never appears in any derivation from S.
+
+Therefore, C is unreachable.
+
+## 15.9.5 Algorithm for finding reachable symbols
+
+Start with:
+
+\[
+R_0=\{S\}
+\]
+
+If a reachable nonterminal A has a production:
+
+\[
+A\rightarrow\alpha
+\]
+
+add every nonterminal occurring in \(\alpha\) to the reachable set.
+
+Repeat until no new symbols are added.
+
+### Example
+
+```text
+S → AB
+
+A → a
+
+B → CD
+
+C → c
+
+D → d
+
+E → e
+```
+
+Start:
+
+\[
+R_0=\{S\}
+\]
+
+From S:
+
+\[
+R_1=\{S,A,B\}
+\]
+
+From B:
+
+\[
+R_2=\{S,A,B,C,D\}
+\]
+
+No further symbols are added.
+
+Therefore:
+
+```text
+E is unreachable.
+```
+
+## 15.9.6 Complete useless-symbol example
+
+Consider:
+
+```text
+S → AB | a
+
+A → aA | a
+
+B → b
+
+C → cC
+
+D → d
+```
+
+Step 1: Find generating symbols.
+
+```text
+S is generating
+A is generating
+B is generating
+D is generating
+C is not generating
+```
+
+Remove C.
+
+Step 2: Find reachable symbols.
+
+From S:
+
+```text
+S → AB | a
+```
+
+Therefore A and B are reachable.
+
+D is not reachable.
+
+Remove D.
+
+Final grammar:
+
+```text
+S → AB | a
+
+A → aA | a
+
+B → b
+```
+
+The language is unchanged.
+
+### Important theorem
+
+Removing non-generating symbols and unreachable symbols, with the standard preservation of the start language, does not change the language generated by the grammar.
+
+---
+
+# 15.10 NULLABLE PRODUCTIONS
+
+## 15.10.1 Introduction
+
+A nullable nonterminal is a nonterminal that can derive the empty string.
+
+Formally:
+
+\[
+A\text{ is nullable}
+\iff
+A\Rightarrow^*\epsilon
+\]
+
+A production that directly generates the empty string is called an ε-production:
+
+\[
+A\rightarrow\epsilon
+\]
+
+## 15.10.2 Example
+
+Grammar:
+
+```text
+S → AB
+
+A → a | ε
+
+B → b | ε
+```
+
+Both A and B are nullable.
+
+Since:
+
+```text
+S → AB
+```
+
+and both A and B can become ε, S is also nullable.
+
+The grammar generates:
+
+```text
+ab
+a
+b
+ε
+```
+
+Therefore:
+
+\[
+L(G)=\{\epsilon,a,b,ab\}
+\]
+
+## 15.10.3 Nullable-set computation
+
+Let \(N\) be the set of nullable nonterminals.
+
+Initially, include every nonterminal with a direct ε-production.
+
+Then repeatedly apply:
+
+If:
+
+\[
+A\rightarrow X_1X_2\cdots X_n
+\]
+
+and every \(X_i\) is a nullable nonterminal, then A is nullable.
+
+Terminals cannot disappear, so a right-hand side containing a terminal cannot establish nullability through this rule.
+
+### Example
+
+```text
+S → AB
+
+A → ε
+
+B → C
+
+C → ε
+```
+
+Initially:
+
+\[
+N_0=\{A,C\}
+\]
+
+Since:
+
+```text
+B → C
+```
+
+and C is nullable:
+
+\[
+N_1=\{A,B,C\}
+\]
+
+Since:
+
+```text
+S → AB
+```
+
+and both A and B are nullable:
+
+\[
+N_2=\{A,B,C,S\}
+\]
+
+Therefore:
+
+```text
+S, A, B, C are nullable.
+```
+
+## 15.10.4 Eliminating ε-productions
+
+Suppose:
+
+```text
+S → AB
+
+A → a | ε
+
+B → b | ε
+```
+
+We want to remove ε-productions while preserving all nonempty strings.
+
+Since A is nullable, the production:
+
+```text
+S → AB
+```
+
+creates an additional option:
+
+```text
+S → B
+```
+
+Since B is nullable, it creates:
+
+```text
+S → A
+```
+
+Since both are nullable, it creates:
+
+```text
+S → ε
+```
+
+After accounting for the terminal derivations, one equivalent grammar for the nonempty strings, with ε handled separately, is:
+
+```text
+S → AB | A | B
+
+A → a
+
+B → b
+```
+
+This generates:
+
+```text
+a
+b
+ab
+```
+
+If the original language contains ε, preserve it using a new start symbol:
+
+```text
+S0 → S | ε
+```
+
+The transformed grammar can then retain the empty string without allowing arbitrary ε-productions throughout the grammar.
+
+## 15.10.5 General algorithm
+
+For every production:
+
+\[
+A\rightarrow X_1X_2\cdots X_n
+\]
+
+identify all nullable nonterminal occurrences.
+
+Create productions by optionally deleting nullable occurrences in every possible combination.
+
+Then remove the original ε-productions, except for the special start-symbol case when ε belongs to the language.
+
+### Important detail
+
+If a nullable nonterminal occurs multiple times, each occurrence must be considered independently.
+
+Example:
+
+```text
+S → AAA
+A → a | ε
+```
+
+The possible nonempty alternatives include:
+
+```text
+S → AAA
+S → AA
+S → A
+S → ε
+```
+
+After replacing A by a where appropriate and handling ε separately, the nonempty strings are:
+
+```text
+a
+aa
+aaa
+```
+
+## 15.10.6 Why is ε-production elimination important?
+
+It is an essential preprocessing step for Chomsky Normal Form conversion.
+
+It also helps simplify grammars and analyze their derivation structure.
+
+---
+
+# 15.11 UNIT PRODUCTIONS
+
+## 15.11.1 Introduction
+
+A unit production is a production whose right-hand side consists of exactly one nonterminal.
+
+Formally:
+
+\[
+A\rightarrow B
+\]
+
+where:
+
+\[
+A,B\in V
+\]
+
+Examples:
+
+```text
+S → A
+
+A → B
+
+B → C
+```
+
+These rules do not introduce terminals directly.
+
+They merely transfer the derivation from one nonterminal to another.
+
+## 15.11.2 Example
+
+Consider:
+
+```text
+S → A
+
+A → B
+
+B → b
+```
+
+The derivation is:
+
+```text
+S
+→ A
+→ B
+→ b
+```
+
+The unit productions are:
+
+```text
+S → A
+A → B
+```
+
+We can replace them with:
+
+```text
+S → b
+```
+
+The resulting grammar generates the same language.
+
+## 15.11.3 Unit-production closure
+
+A nonterminal B is in the unit closure of A if:
+
+\[
+A\Rightarrow_{\text{unit}}^*B
+\]
+
+This means A can derive B using only unit productions.
+
+Define:
+
+\[
+U(A)=\{B\mid A\Rightarrow_{\text{unit}}^*B\}
+\]
+
+To eliminate unit productions:
+
+For every:
+
+\[
+B\in U(A)
+\]
+
+and every non-unit production:
+
+\[
+B\rightarrow\alpha
+\]
+
+add:
+
+\[
+A\rightarrow\alpha
+\]
+
+Then remove all unit productions.
+
+## 15.11.4 Worked example
+
+Grammar:
+
+```text
+S → A
+
+A → B | a
+
+B → C | b
+
+C → c
+```
+
+First calculate unit closures.
+
+For S:
+
+```text
+S → A → B → C
+```
+
+Therefore:
+
+\[
+U(S)=\{S,A,B,C\}
+\]
+
+For A:
+
+\[
+U(A)=\{A,B,C\}
+\]
+
+For B:
+
+\[
+U(B)=\{B,C\}
+\]
+
+For C:
+
+\[
+U(C)=\{C\}
+\]
+
+Now identify non-unit productions:
+
+```text
+A → a
+
+B → b
+
+C → c
+```
+
+Add the corresponding non-unit productions to each nonterminal according to its unit closure.
+
+Final grammar:
+
+```text
+S → a | b | c
+
+A → a | b | c
+
+B → b | c
+
+C → c
+```
+
+There are no unit productions.
+
+The language remains:
+
+\[
+L(G)=\{a,b,c\}
+\]
+
+## 15.11.5 Unit productions versus ε-productions
+
+| Property | Unit production | ε-production |
+|---|---|---|
+| Form | \(A\rightarrow B\) | \(A\rightarrow\epsilon\) |
+| Right-hand side | One nonterminal | Empty string |
+| Main effect | Transfers derivation | Deletes a nonterminal |
+| Main elimination method | Unit closure | Nullable-set computation |
+
+## 15.11.6 Why eliminate unit productions?
+
+Unit productions are eliminated during conversion to Chomsky Normal Form.
+
+Their elimination also makes grammar derivations more direct.
+
+---
+
+# 15.12 CFG CONSTRUCTION TECHNIQUES
+
+This section is particularly important for mathematical problems and GATE-level questions.
+
+The objective is to design a grammar that generates exactly the required language.
+
+The most important principle is:
+
+**Understand the structure of the language before writing production rules.**
+
+## 15.12.1 Technique 1: Equal numbers of two symbols
+
+Language:
+
+\[
+L=\{a^n b^n\mid n\geq0\}
+\]
+
+Grammar:
+
+```text
+S → aSb
+
+S → ε
+```
+
+Explanation:
+
+Every recursive application adds one a and one b.
+
+The base production terminates the recursion.
+
+Example:
+
+```text
+S
+→ aSb
+→ aaSbb
+→ aaεbb
+→ aabb
+```
+
+## 15.12.2 Technique 2: Balanced parentheses
+
+Language:
+
+All properly balanced strings of parentheses.
+
+Grammar:
+
+```text
+S → (S)S
+
+S → ε
+```
+
+Why does this work?
+
+The first production creates an outer matched pair.
+
+The final S allows another balanced expression after the pair.
+
+Examples:
+
+```text
+ε
+()
+(())
+()()
+(()())
+```
+
+ASCII:
+
+```text
+           S
+         / | \
+        (  S  ) S
+           |    |
+           ε    ε
+```
+
+This grammar generates the Dyck language with one type of parenthesis.
+
+## 15.12.3 Technique 3: Palindromes
+
+A palindrome reads identically from left to right and right to left.
+
+Consider:
+
+\[
+L=\{w\in\{a,b\}^*\mid w=w^R\}
+\]
+
+Grammar:
+
+```text
+S → aSa
+
+S → bSb
+
+S → a
+
+S → b
+
+S → ε
+```
+
+Explanation:
+
+A palindrome has matching symbols at its two ends.
+
+The recursive productions preserve that property.
+
+Examples:
+
+```text
+ε
+a
+b
+aa
+bb
+aba
+abba
+baab
+```
+
+Example derivation:
+
+```text
+S
+→ aSa
+→ abSba
+→ abεba
+→ abba
+```
+
+## 15.12.4 Technique 4: Union of languages
+
+Suppose:
+
+\[
+L=L_1\cup L_2
+\]
+
+If:
+
+```text
+S1 generates L1
+
+S2 generates L2
+```
+
+Introduce:
+
+```text
+S → S1 | S2
+```
+
+Example:
+
+\[
+L=\{a^n\mid n\geq1\}\cup\{b^n\mid n\geq1\}
+\]
+
+Grammar:
+
+```text
+S → A | B
+
+A → aA | a
+
+B → bB | b
+```
+
+This generates:
+
+```text
+a
+aa
+aaa
+b
+bb
+bbb
+...
+```
+
+## 15.12.5 Technique 5: Concatenation of languages
+
+Suppose:
+
+\[
+L=L_1L_2
+\]
+
+If A generates \(L_1\) and B generates \(L_2\), introduce:
+
+```text
+S → AB
+```
+
+Example:
+
+\[
+L=\{a^n b^m\mid n,m\geq1\}
+\]
+
+Grammar:
+
+```text
+S → AB
+
+A → aA | a
+
+B → bB | b
+```
+
+Examples:
+
+```text
+ab
+aab
+abb
+aaabb
+aaaabbbb
+```
+
+## 15.12.6 Technique 6: Kleene star
+
+Suppose:
+
+\[
+L=L_1^*
+\]
+
+If A generates \(L_1\), use:
+
+```text
+S → AS | ε
+```
+
+Example:
+
+Let:
+
+\[
+L_1=\{ab\}
+\]
+
+Then:
+
+```text
+S → abS | ε
+```
+
+The generated language is:
+
+\[
+\{\epsilon,ab,abab,ababab,\ldots\}
+\]
+
+## 15.12.7 Technique 7: Arithmetic expressions
+
+Consider:
+
+```text
+id + id * id
+```
+
+We want multiplication to have higher precedence than addition.
+
+Grammar:
+
+```text
+E → E + T | T
+
+T → T * F | F
+
+F → (E) | id
+```
+
+Meaning:
+
+```text
+E = Expression
+
+T = Term
+
+F = Factor
+```
+
+This grammar also supports:
+
+- Parentheses.
+- Addition.
+- Multiplication.
+- Arbitrarily long expressions.
+
+## 15.12.8 Technique 8: Strings with at least one a and one b
+
+Language:
+
+\[
+L=\{w\in\{a,b\}^*\mid w\text{ contains at least one }a
+\text{ and one }b\}
+\]
+
+One possible grammar is:
+
+```text
+S → aAb | bAa | aS | bS
+
+A → aA | bA | ε
+```
+
+However, this construction needs careful examination: the recursive `S` rules do not guarantee that the required symbols remain present after expansion.
+
+A cleaner approach is to split by which symbol occurs first:
+
+```text
+S → aXbY | bXaY
+
+X → aX | bX | ε
+
+Y → aY | bY | ε
+```
+
+This grammar guarantees at least one occurrence of each symbol.
+
+The language is exactly:
+
+\[
+\{a,b\}^*\setminus(a^*\cup b^*)
+\]
+
+## 15.12.9 Technique 9: Strings with equal numbers of a and b
+
+Consider:
+
+\[
+L=\{w\in\{a,b\}^*\mid |w|_a=|w|_b\}
+\]
+
+A CFG is:
+
+```text
+S → aSbS
+
+S → bSaS
+
+S → ε
+```
+
+This grammar generates strings with equal numbers of a and b, in arbitrary order.
+
+Examples:
+
+```text
+ε
+ab
+ba
+aabb
+abab
+baba
+bbaa
+```
+
+The recursive productions introduce one a and one b in each step.
+
+A structural induction argument establishes that every generated string has equal numbers of both symbols.
+
+For completeness, the converse can be proved by decomposing any nonempty balanced word at a position where the running difference between the number of a's and b's first returns to zero.
+
+## 15.12.10 Technique 10: AⁿBⁿCᵐ
+
+Consider:
+
+\[
+L=\{a^n b^n c^m\mid n,m\geq0\}
+\]
+
+Grammar:
+
+```text
+S → AC
+
+A → aAb | ε
+
+C → cC | ε
+```
+
+Here:
+
+A generates equal numbers of a and b.
+
+C generates any number of c symbols.
+
+Examples:
+
+```text
+ε
+ab
+abc
+aabb
+aabbcc
+aaabbbcccc
+```
+
+---
+
+# 16. IMPORTANT THEOREMS AND PROOF TECHNIQUES
+
+## Theorem 1: Every regular language is context-free
+
+Statement:
+
+\[
+REG\subseteq CFL
+\]
+
+### Proof
+
+Every regular language can be represented by a regular expression.
+
+A regular expression can be converted into a finite automaton.
+
+Alternatively, a regular expression can be represented by a right-linear grammar.
+
+A right-linear grammar is a special type of CFG.
+
+Therefore, every regular language is context-free.
+
+Hence:
+
+\[
+REG\subseteq CFL
+\]
+
+## Theorem 2: Every CFG generates a context-free language
+
+This follows directly from the definition of a context-free language.
+
+A language is context-free if there exists a CFG that generates it.
+
+Therefore, the language generated by any CFG is context-free.
+
+## Theorem 3: Context-free languages are closed under union
+
+Suppose \(L_1\) and \(L_2\) are context-free.
+
+Let:
+
+```text
+G1 = (V1, Σ, P1, S1)
+
+G2 = (V2, Σ, P2, S2)
+```
+
+Assume their nonterminal sets are renamed if necessary so that they are disjoint.
+
+Construct a new grammar with:
+
+```text
+S → S1 | S2
+```
+
+and all productions from both grammars.
+
+The new grammar generates exactly:
+
+\[
+L_1\cup L_2
+\]
+
+Therefore, CFLs are closed under union.
+
+## Theorem 4: Context-free languages are closed under concatenation
+
+Suppose:
+
+\[
+L_1,L_2\in CFL
+\]
+
+Construct:
+
+```text
+S → S1S2
+```
+
+along with the productions of both original grammars.
+
+The new grammar generates exactly:
+
+\[
+L_1L_2
+\]
+
+Therefore, CFLs are closed under concatenation.
+
+## Theorem 5: Context-free languages are closed under Kleene star
+
+Suppose L is context-free and generated by:
+
+```text
+G = (V, Σ, P, S)
+```
+
+Introduce a fresh start symbol:
+
+```text
+S0 → SS0 | ε
+```
+
+and retain the original grammar.
+
+The new grammar generates zero or more concatenated strings from L.
+
+Therefore:
+
+\[
+L^*\in CFL
+\]
+
+## Theorem 6: CFG ambiguity is undecidable
+
+The problem of deciding whether an arbitrary CFG is ambiguous is undecidable.
+
+A full proof uses a reduction from an undecidable computation problem.
+
+The key idea is to construct a grammar whose multiple derivations encode incompatible accepting computations.
+
+A general algorithm deciding ambiguity would then decide an undecidable problem, which is impossible.
+
+## Theorem 7: CFG equivalence is undecidable
+
+Given two arbitrary CFGs \(G_1,G_2\), determining whether:
+
+\[
+L(G_1)=L(G_2)
+\]
+
+is undecidable.
+
+Again, the standard proof uses a reduction from an undecidable language or computation problem.
+
+This result is important because it prevents us from expecting a universal algorithm for semantic comparison of arbitrary CFGs.
+
+---
+
+# 17. ADVANCED CONCEPTS AND RESEARCH CONNECTIONS
+
+## 17.1 CFGs and pushdown automata
+
+CFGs are closely related to pushdown automata (PDA).
+
+A PDA is a finite automaton equipped with a stack.
+
+The stack provides memory for nested structures.
+
+Important theorem:
+
+\[
+L\text{ is context-free}
+\iff
+L\text{ is accepted by some NPDA}
+\]
+
+This is one of the central equivalence results in formal-language theory.
+
+We will study it in detail in Chapter 18.
+
+## 17.2 CFGs and recursive computation
+
+Recursive production rules correspond to recursive structural definitions.
+
+For example:
+
+```text
+S → aSb | ε
+```
+
+is a recursive definition of strings containing equal numbers of a's followed by b's.
+
+This is closely related to recursion in programming languages.
+
+## 17.3 CFGs and compilers
+
+A compiler typically uses a grammar to describe the syntactic structure of a programming language.
+
+A simplified pipeline is:
+
+```text
+Source code
+    |
+    v
+Lexical analysis
+    |
+    v
+Tokens
+    |
+    v
+Parsing using CFG
+    |
+    v
+Parse tree / AST
+    |
+    v
+Semantic analysis
+    |
+    v
+Intermediate representation
+    |
+    v
+Code generation
+```
+
+The parser checks whether the token sequence conforms to the grammar.
+
+## 17.4 CFGs and natural language
+
+Natural languages contain recursive structures.
+
+For example:
+
+```text
+The student reads.
+
+The student who studies mathematics reads.
+
+The student who studies mathematics
+and understands computation reads.
+```
+
+CFGs can represent many hierarchical syntactic patterns.
+
+However, natural-language syntax and semantics are more complicated than simple CFG models in many applications.
+
+---
+
+# 18. COMMON MISCONCEPTIONS
+
+1. Every grammar is context-free.  
+   Incorrect. A CFG has exactly one nonterminal on the left-hand side of each production.
+
+2. A grammar is ambiguous whenever two derivation sequences exist.  
+   Incorrect. Different derivation orders may represent the same parse tree. Ambiguity requires distinct parse trees.
+
+3. Every ambiguous grammar generates an inherently ambiguous language.  
+   Incorrect. A different unambiguous grammar may generate the same language.
+
+4. Every CFG can be converted into a DFA.  
+   Incorrect. CFGs can generate nonregular languages.
+
+5. A unit production is an ε-production.  
+   Incorrect. A unit production has one nonterminal on its right-hand side; an ε-production has an empty right-hand side.
+
+6. Every nonterminal is useful if it appears in a production.  
+   Incorrect. It may be unreachable or non-generating.
+
+7. Removing ε-productions means the empty string must disappear from the language.  
+   Incorrect. If ε belongs to the original language, it must be preserved appropriately.
+
+8. Grammar equivalence is always decidable.  
+   Incorrect. Equivalence of arbitrary CFGs is undecidable.
+
+9. A parse tree records the order of derivation steps.  
+   Incorrect. It records hierarchical structure; the derivation sequence records production order.
+
+10. Context-free grammars can describe every formal language.  
+    Incorrect. Many languages are not context-free.
+
+---
+
+# 19. CHAPTER 15 FORMULA AND CONCEPT SUMMARY
+
+| Concept | Formal representation |
+|---|---|
+| CFG | \(G=(V,\Sigma,P,S)\) |
+| Production | \(A\rightarrow\alpha\) |
+| One-step derivation | \(\Rightarrow\) |
+| Multiple-step derivation | \(\Rightarrow^*\) |
+| Leftmost derivation | \(\Rightarrow_{lm}\) |
+| Rightmost derivation | \(\Rightarrow_{rm}\) |
+| Generated language | \(L(G)=\{w\in\Sigma^*:S\Rightarrow^*w\}\) |
+| Nullable nonterminal | \(A\Rightarrow^*\epsilon\) |
+| Unit production | \(A\rightarrow B\) |
+| Generating symbol | \(A\Rightarrow^*w,\ w\in\Sigma^*\) |
+| Reachable symbol | \(S\Rightarrow^*\alpha A\beta\) |
+| Grammar equivalence | \(L(G_1)=L(G_2)\) |
+| Ambiguous grammar | Some string has multiple parse trees |
+| Inherent ambiguity | Every CFG for the language is ambiguous |
+
+## Important language examples
+
+| Language | Context-free grammar |
+|---|---|
+| \(a^n b^n\) | \(S\rightarrow aSb\mid\epsilon\) |
+| Balanced parentheses | \(S\rightarrow(S)S\mid\epsilon\) |
+| Palindromes | \(S\rightarrow aSa\mid bSb\mid a\mid b\mid\epsilon\) |
+| \(a^n b^m\) | \(S\rightarrow AB\), with independent A and B |
+| Equal numbers of a and b | \(S\rightarrow aSbS\mid bSaS\mid\epsilon\) |
+
+---
+
+# 20. FINAL CHAPTER PROGRESS
+
+| Item | Status |
+|---|---|
+| 15.1 CFG fundamentals | Completed |
+| 15.2 Formal definition | Completed |
+| 15.3 Derivations | Completed |
+| 15.4 Parse trees | Completed |
+| 15.5 Ambiguity | Completed |
+| 15.6 Inherently ambiguous languages | Completed |
+| 15.7 Grammar equivalence | Completed |
+| 15.8 Grammar simplification | Completed |
+| 15.9 Useless symbols | Completed |
+| 15.10 Nullable productions | Completed |
+| 15.11 Unit productions | Completed |
+| 15.12 CFG construction techniques | Completed |
+| ASCII diagrams | Included |
+| Worked examples | Included |
+| Theorems and proof ideas | Included |
+| Chapter 15 PDF | Not yet generated |
+
+### Overall study progress
+
+- Current chapter: **15 of 50**
+- Current phase: **Phase 5 — Context-Free Languages**
+- Practice mode: **Not started**
+- Next chapter: **Chapter 16 — Normal Forms of CFG**
+
+Practice mode remains on hold until the complete theory syllabus has been covered, as specified in your study instructions.
+
+**Important:** This response contains the Chapter 15 material, but I have not generated or attached its PDF.
