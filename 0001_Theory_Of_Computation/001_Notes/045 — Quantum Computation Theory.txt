@@ -1,0 +1,643 @@
+# CHAPTER 45 — QUANTUM COMPUTATION THEORY
+**PhD Level | Theory of Computation | Phase 11**
+
+⚠️ **PDF status:** I have prepared the chapter's theoretical structure, but the PDF could not be generated because the Data Analysis capability has temporarily reached its usage limit. It is estimated to become available again in approximately 17 hours and 11 minutes; this is not guaranteed.
+
+I will provide the chapter explanation here in plain text, including mathematical derivations, ASCII diagrams, examples and theorem-level discussions.
+
+---
+
+# CHAPTER CONTENTS
+
+45.1 Quantum Computational Model  
+45.2 Qubits  
+45.3 Quantum Gates  
+45.4 Quantum Circuits  
+45.5 Quantum Turing Machines  
+45.6 BQP and Quantum Complexity Classes  
+45.7 Quantum Algorithms  
+45.8 Quantum Automata  
+45.9 Classical versus Quantum Computation  
+45.10 Research Directions and Applications  
+
+---
+
+# 45.1 QUANTUM COMPUTATIONAL MODEL
+
+## 1. Introduction
+
+Quantum computation is a computational paradigm based on the principles of quantum mechanics.
+
+Classical computation uses bits:
+
+    0 or 1
+
+Quantum computation uses quantum bits (qubits), whose states are represented mathematically using complex vectors.
+
+The fundamental difference is that quantum systems support:
+
+1. Superposition
+2. Quantum interference
+3. Entanglement
+4. Unitary evolution
+5. Quantum measurement
+
+These properties provide computational capabilities that are not available in classical computational models in the same form.
+
+## 2. Mathematical foundation
+
+An n-qubit quantum system has a state space:
+
+    H = (C²)⊗n
+
+Its dimension is:
+
+    dim(H) = 2ⁿ
+
+A quantum state can be represented as:
+
+    |ψ⟩ = Σ αₓ|x⟩
+
+where:
+
+- |ψ⟩ represents the quantum state.
+- αₓ represents a complex amplitude.
+- |x⟩ represents a computational basis state.
+
+Normalization condition:
+
+    Σ |αₓ|² = 1
+
+This condition ensures that the total measurement probability equals one.
+
+## 3. Born rule
+
+The Born rule determines measurement probabilities.
+
+If:
+
+    |ψ⟩ = α|0⟩ + β|1⟩
+
+Then:
+
+    P(0) = |α|²
+
+    P(1) = |β|²
+
+And:
+
+    |α|² + |β|² = 1
+
+### Example
+
+Consider:
+
+    |ψ⟩ = (|0⟩ + |1⟩)/√2
+
+Therefore:
+
+    α = 1/√2
+    β = 1/√2
+
+Measurement probabilities:
+
+    P(0) = 1/2
+
+    P(1) = 1/2
+
+Both outcomes are equally probable.
+
+## 4. Quantum computational architecture
+
+ASCII diagram:
+
+```text
+       Quantum Input
+             |
+             v
+    +------------------+
+    | State Preparation|
+    +------------------+
+             |
+             v
+    +------------------+
+    | Quantum Gates    |
+    | Unitary Evolution|
+    +------------------+
+             |
+             v
+    +------------------+
+    | Quantum Circuit  |
+    +------------------+
+             |
+             v
+    +------------------+
+    | Measurement      |
+    +------------------+
+             |
+             v
+       Classical Output
+```
+
+The central idea is to manipulate amplitudes before measurement so that desirable outcomes become more probable.
+
+---
+
+# 45.2 QUBITS
+
+## 1. Definition
+
+A qubit is the fundamental unit of quantum information.
+
+Mathematically:
+
+    |ψ⟩ = α|0⟩ + β|1⟩
+
+where:
+
+    α, β ∈ C
+
+and:
+
+    |α|² + |β|² = 1
+
+The computational basis vectors are:
+
+```text
+       |0> = [1]
+             [0]
+
+
+       |1> = [0]
+             [1]
+```
+
+## 2. Superposition
+
+A qubit can exist in a linear combination of computational basis states.
+
+For example:
+
+    |+⟩ = (|0⟩ + |1⟩)/√2
+
+Another state:
+
+    |−⟩ = (|0⟩ − |1⟩)/√2
+
+Although both states have identical computational-basis measurement probabilities, they are different quantum states.
+
+This difference becomes observable through subsequent quantum operations.
+
+## 3. Bloch sphere
+
+A pure single-qubit state, ignoring global phase, can be expressed as:
+
+    |ψ⟩ = cos(θ/2)|0⟩
+           + e^(iφ)sin(θ/2)|1⟩
+
+Here:
+
+- θ determines polar position.
+- φ determines azimuthal position.
+
+The Bloch sphere provides a geometric representation of pure single-qubit states.
+
+## 4. Multiple qubits
+
+For two qubits:
+
+    |ψ⟩ = α|00⟩
+         + β|01⟩
+         + γ|10⟩
+         + δ|11⟩
+
+Normalization:
+
+    |α|² + |β|² + |γ|² + |δ|² = 1
+
+The dimension of the system is:
+
+    2² = 4
+
+For n qubits:
+
+    Dimension = 2ⁿ
+
+## 5. Entanglement
+
+Consider:
+
+    |Φ+⟩ = (|00⟩ + |11⟩)/√2
+
+This is a Bell state.
+
+It cannot be expressed as a tensor product of two individual qubit states.
+
+Therefore, it is entangled.
+
+ASCII representation:
+
+```text
+       Qubit 1 --------\
+                        >--- Entangled State
+       Qubit 2 --------/
+```
+
+Entanglement is one of the fundamental resources used in quantum information processing.
+
+---
+
+# 45.3 QUANTUM GATES
+
+Quantum gates are mathematical operations acting on quantum states.
+
+For closed quantum systems, gates are represented by unitary matrices.
+
+The defining condition is:
+
+    U†U = I
+
+where:
+
+- U† is the conjugate transpose.
+- I is the identity matrix.
+
+## 1. Pauli-X gate
+
+    X = [0  1]
+        [1  0]
+
+Operation:
+
+    X|0⟩ = |1⟩
+
+    X|1⟩ = |0⟩
+
+It behaves like a classical NOT gate on computational basis states.
+
+## 2. Pauli-Z gate
+
+    Z = [1   0]
+        [0  -1]
+
+Operation:
+
+    Z|0⟩ = |0⟩
+
+    Z|1⟩ = -|1⟩
+
+It changes the phase of the |1⟩ component.
+
+## 3. Hadamard gate
+
+    H = 1/√2 [1   1]
+             [1  -1]
+
+Important transformations:
+
+    H|0⟩ = |+⟩
+
+    H|1⟩ = |−⟩
+
+The Hadamard gate is fundamental to creating superposition.
+
+## 4. CNOT gate
+
+The Controlled-NOT gate operates on two qubits.
+
+Its transformation is:
+
+    |a,b⟩ → |a, b XOR a⟩
+
+ASCII diagram:
+
+```text
+Control ----●----
+            |
+Target  ----X----
+```
+
+## 5. Quantum gate universality
+
+A gate set is universal if arbitrary quantum computations can be approximated to arbitrary accuracy using gates from that set.
+
+One standard universal gate set is:
+
+    {H, T, CNOT}
+
+The Solovay-Kitaev theorem establishes efficient approximation of single-qubit unitaries under appropriate assumptions.
+
+---
+
+# 45.4 QUANTUM CIRCUITS
+
+A quantum circuit represents a sequence of quantum gates applied to qubits.
+
+## Bell-state generation
+
+Initial state:
+
+    |ψ₀⟩ = |00⟩
+
+Apply Hadamard to the first qubit:
+
+    |ψ₁⟩ = (|00⟩ + |10⟩)/√2
+
+Apply CNOT:
+
+    |ψ₂⟩ = (|00⟩ + |11⟩)/√2
+
+Final state:
+
+    |Φ+⟩ = (|00⟩ + |11⟩)/√2
+
+Circuit:
+
+```text
+Qubit 1: |0> ----H----●----
+                      |
+Qubit 2: |0> ---------X----
+```
+
+Measurement results:
+
+| Output | Probability |
+|---|---:|
+| 00 | 1/2 |
+| 01 | 0 |
+| 10 | 0 |
+| 11 | 1/2 |
+
+## Circuit complexity
+
+Important measures:
+
+1. Circuit size: Number of gates.
+2. Circuit depth: Maximum sequential gate layers.
+3. Circuit width: Number of qubits.
+4. Uniformity: Whether circuits can be generated efficiently by a classical algorithm.
+
+These measures are important in quantum complexity theory.
+
+---
+
+# 45.5 QUANTUM TURING MACHINES
+
+A Quantum Turing Machine (QTM) extends the classical Turing machine model using quantum states and quantum transitions.
+
+### Classical Turing machine
+
+```text
+Configuration
+     |
+     v
+Transition Function
+     |
+     v
+Next Configuration
+```
+
+### Quantum Turing machine
+
+```text
+Quantum Configuration
+          |
+          v
+    Quantum Transition
+          |
+          v
+ Superposition of Configurations
+          |
+          v
+      Measurement
+          |
+          v
+       Outcome
+```
+
+A QTM must satisfy appropriate mathematical conditions ensuring valid quantum evolution, typically unitarity.
+
+Important distinction:
+
+A nondeterministic Turing machine explores computational branches under existential acceptance semantics.
+
+A quantum Turing machine evolves amplitudes over configurations, allowing interference between computational paths.
+
+These are fundamentally different computational models.
+
+---
+
+# 45.6 BQP AND QUANTUM COMPLEXITY CLASSES
+
+## 1. Definition of BQP
+
+BQP stands for:
+
+Bounded-Error Quantum Polynomial Time.
+
+A language L belongs to BQP if there exists a polynomial-time uniform quantum computation such that:
+
+If x belongs to L:
+
+    P(accept) ≥ 2/3
+
+If x does not belong to L:
+
+    P(accept) ≤ 1/3
+
+The error probability can be reduced using repeated independent computations and majority voting.
+
+## 2. Important complexity classes
+
+| Class | Meaning |
+|---|---|
+| P | Deterministic Polynomial Time |
+| NP | Nondeterministic Polynomial Time |
+| BPP | Bounded-Error Probabilistic Polynomial Time |
+| BQP | Bounded-Error Quantum Polynomial Time |
+| PSPACE | Polynomial Space |
+
+Known relationships include:
+
+```text
+P ⊆ BPP ⊆ BQP
+
+BQP ⊆ PSPACE
+
+NP ⊆ PSPACE
+```
+
+Important research question:
+
+    Is NP contained in BQP?
+
+This remains unresolved.
+
+Similarly, no proof is known that P is strictly smaller than BQP.
+
+---
+
+# 45.7 QUANTUM ALGORITHMS
+
+## 1. Deutsch-Jozsa algorithm
+
+The Deutsch-Jozsa problem distinguishes whether a promised Boolean function is constant or balanced.
+
+The quantum algorithm solves the problem using one oracle query.
+
+It demonstrates a query-complexity advantage.
+
+## 2. Simon's algorithm
+
+Simon’s algorithm identifies a hidden XOR-period structure.
+
+It was an important predecessor to Shor's algorithm.
+
+## 3. Shor's algorithm
+
+Shor's algorithm provides polynomial-time quantum algorithms for integer factorization and discrete logarithms.
+
+Its main mathematical foundation is quantum period finding.
+
+Major components:
+
+1. Quantum superposition.
+2. Modular arithmetic.
+3. Quantum Fourier transform.
+4. Period estimation.
+5. Classical post-processing.
+
+## 4. Grover's algorithm
+
+Grover's algorithm solves unstructured search problems with a quadratic query improvement.
+
+Classical search:
+
+    O(N)
+
+Quantum search:
+
+    O(√N)
+
+For t marked elements:
+
+    O(√(N/t))
+
+ASCII diagram:
+
+```text
+Initial Superposition
+         |
+         v
+ Oracle Phase Inversion
+         |
+         v
+ Diffusion Operator
+         |
+         v
+ Amplitude Amplification
+         |
+         v
+     Measurement
+```
+
+## 5. Quantum Fourier Transform
+
+For N basis states:
+
+    QFT|x⟩ =
+    (1/√N) Σ exp(2πixy/N)|y⟩
+
+The QFT is a central mathematical component of quantum period-finding algorithms.
+
+---
+
+# 45.8 QUANTUM AUTOMATA
+
+Quantum finite automata extend finite-state computation using quantum state spaces.
+
+A quantum finite automaton maintains a quantum state vector and processes input symbols through quantum operations.
+
+Important models:
+
+1. Measure-once quantum finite automata.
+2. Measure-many quantum finite automata.
+3. One-way quantum finite automata.
+4. Two-way quantum finite automata.
+
+Quantum automata are studied in relation to:
+
+- Regular languages.
+- State complexity.
+- Language recognition.
+- Quantum information theory.
+- Formal verification.
+
+The exact computational power depends on the automaton model and measurement convention.
+
+---
+
+# 45.9 CLASSICAL VERSUS QUANTUM COMPUTATION
+
+| Feature | Classical | Quantum |
+|---|---|---|
+| Basic unit | Bit | Qubit |
+| State | 0 or 1 | Quantum state |
+| Evolution | Transition function | Unitary operation |
+| Information | Classical bits | Complex amplitudes |
+| Superposition | No | Yes |
+| Interference | No | Yes |
+| Entanglement | No quantum entanglement | Yes |
+| Output | Classical result | Measurement result |
+
+Important observation:
+
+Quantum computation does not eliminate computational limitations.
+
+Undecidable problems remain undecidable in the ordinary algorithmic sense. Quantum computation changes computational efficiency, not the fundamental definition of computability.
+
+---
+
+# 45.10 RESEARCH DIRECTIONS AND APPLICATIONS
+
+Important PhD-level research areas:
+
+1. Quantum complexity theory.
+2. Quantum error correction.
+3. Fault-tolerant quantum computation.
+4. Quantum query complexity.
+5. Quantum circuit lower bounds.
+6. Hamiltonian complexity.
+7. Quantum cryptography.
+8. Quantum automata.
+9. Quantum algorithms.
+10. Quantum information theory.
+
+Some important research questions include:
+
+- What is the exact relationship between BQP and the polynomial hierarchy?
+- Can stronger quantum circuit lower bounds be established?
+- What are the limitations of quantum algorithms?
+- How can quantum error correction reduce computational overhead?
+- What is the computational complexity of quantum many-body systems?
+
+---
+
+# CHAPTER 45 — FINAL SUMMARY
+
+The most important mathematical concepts are:
+
+| Concept | Fundamental Result |
+|---|---|
+| Qubit | α|0⟩ + β|1⟩ |
+| Normalization | |α|² + |β|² = 1 |
+| Measurement | Born rule |
+| Quantum gate | Unitary matrix |
+| Quantum circuit | Composition of gates |
+| Entanglement | Non-separable quantum state |
+| QTM | Quantum computational model |
+| BQP | Bounded-error quantum polynomial time |
+| Shor | Polynomial-time factoring algorithm |
+| Grover | Quadratic search improvement |
+| QFT | Quantum Fourier transform |
+

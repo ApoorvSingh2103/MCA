@@ -1,0 +1,736 @@
+# CHAPTER 46 — PROBABILISTIC AND WEIGHTED AUTOMATA
+**Phase 11 | Emerging Computational Models**  
+**Level: PhD 1st Year → Advanced Research Level**
+
+⚠️ **PDF generation limitation:** Data analysis is temporarily unavailable. It is estimated to become available again in approximately 17 hours, though this is not guaranteed. Therefore, the requested PDF has not yet been created. The chapter explanation is provided below in the meantime.
+
+---
+
+# 46.1 Introduction and Historical Background
+
+Classical finite automata recognize languages using discrete states and transitions.
+
+A DFA answers:
+
+"Does this input string belong to the language?"
+
+An NFA answers:
+
+"Does at least one accepting computation path exist?"
+
+However, many real-world computational problems require more information.
+
+Examples:
+
+- What is the probability that a string belongs to a language?
+- What is the probability of reaching a particular state?
+- What is the minimum cost of processing an input?
+- How many computational paths accept a string?
+- Which computational path has the highest probability?
+
+To answer these questions, we introduce two advanced computational models:
+
+1. Probabilistic Finite Automata (PFA).
+2. Weighted Finite Automata (WFA).
+
+### Classical versus quantitative automata
+
+| Automaton | Computational result |
+|---|---|
+| DFA | Accept or reject |
+| NFA | Existential acceptance |
+| PFA | Acceptance probability |
+| WFA | Numerical or algebraic weight |
+
+The central idea is to associate numerical values with transitions and computational paths.
+
+---
+
+# 46.2 Mathematical Foundations
+
+Before studying these automata, understand three mathematical concepts.
+
+### 1. State vectors
+
+Suppose an automaton has three states:
+
+Q = {q0, q1, q2}
+
+Its state distribution can be represented as:
+
+    alpha = [1, 0, 0]
+
+This means:
+
+- Probability of q0 = 1
+- Probability of q1 = 0
+- Probability of q2 = 0
+
+A probability distribution must satisfy:
+
+    alpha[i] >= 0
+
+    Sum(alpha[i]) = 1
+
+### 2. Transition matrices
+
+A transition matrix describes how the automaton moves between states.
+
+For example:
+
+              q0    q1
+    M(a) = [ 0.7   0.3 ]
+           [ 0.4   0.6 ]
+
+Interpretation:
+
+From q0:
+
+- Move to q0 with probability 0.7.
+- Move to q1 with probability 0.3.
+
+From q1:
+
+- Move to q0 with probability 0.4.
+- Move to q1 with probability 0.6.
+
+Every row must sum to 1.
+
+### 3. Matrix multiplication
+
+If the initial distribution is:
+
+    alpha = [1, 0]
+
+After reading symbol a:
+
+    alpha M(a) = [0.7, 0.3]
+
+Therefore, the probability distribution becomes:
+
+    q0 = 0.7
+    q1 = 0.3
+
+This mathematical operation is the foundation of probabilistic automata.
+
+---
+
+# 46.3 Probabilistic Finite Automata
+
+## Definition
+
+A Probabilistic Finite Automaton is a finite-state computational model in which transitions are governed by probabilities.
+
+Formally:
+
+    PFA = (Q, Sigma, {M_a}, alpha, eta)
+
+Where:
+
+- Q = Finite set of states.
+- Sigma = Input alphabet.
+- M_a = Transition probability matrix for symbol a.
+- alpha = Initial probability distribution.
+- eta = Final-state acceptance vector.
+
+### Mathematical conditions
+
+For every transition matrix:
+
+    M_a[i,j] >= 0
+
+And:
+
+    Sum_j M_a[i,j] = 1
+
+For the initial distribution:
+
+    Sum_i alpha[i] = 1
+
+### Acceptance probability
+
+For an input string:
+
+    w = a1a2...ak
+
+Define:
+
+    M_w = M_a1 M_a2 ... M_ak
+
+Then:
+
+    P(accept | w) = alpha M_w eta
+
+This is the fundamental acceptance equation of probabilistic finite automata.
+
+## Example 46.1
+
+Consider:
+
+    Q = {q0, q1}
+
+Initial distribution:
+
+    alpha = [1, 0]
+
+Transition matrix:
+
+             [0.7  0.3]
+    M(a) =   [0.4  0.6]
+
+Final vector:
+
+             [0]
+    eta =    [1]
+
+For input a:
+
+    alpha M(a)
+
+    = [1, 0] [0.7  0.3]
+             [0.4  0.6]
+
+    = [0.7, 0.3]
+
+Acceptance probability:
+
+    [0.7, 0.3] [0]
+                [1]
+
+    = 0.3
+
+Therefore:
+
+    P(accept | a) = 0.3
+
+The automaton accepts the input with probability 0.3.
+
+---
+
+# 46.4 Stochastic Languages
+
+A classical formal language is a subset of Sigma*.
+
+A stochastic language is a function:
+
+    P : Sigma* → [0,1]
+
+It assigns an acceptance probability to every possible string.
+
+For example:
+
+    P(a)  = 0.8
+    P(ab) = 0.6
+    P(aa) = 0.9
+    P(bb) = 0.2
+
+Unlike classical languages, stochastic languages represent uncertainty quantitatively.
+
+## Cutpoint
+
+To convert a stochastic language into an ordinary language, we introduce a threshold.
+
+Let lambda be the cutpoint.
+
+Strict cutpoint:
+
+    L = {w | P(w) > lambda}
+
+Non-strict cutpoint:
+
+    L = {w | P(w) >= lambda}
+
+### Example
+
+Suppose:
+
+    lambda = 0.5
+
+And:
+
+    P(a)  = 0.8
+    P(ab) = 0.5
+    P(bb) = 0.2
+
+Under the strict cutpoint:
+
+    a is accepted.
+    ab is rejected.
+    bb is rejected.
+
+Under the non-strict cutpoint:
+
+    a is accepted.
+    ab is accepted.
+    bb is rejected.
+
+## Isolated cutpoint
+
+A cutpoint is isolated if there exists a positive constant delta such that:
+
+    P(w) >= lambda + delta
+
+or
+
+    P(w) <= lambda - delta
+
+for every string w.
+
+This creates a safety margin around the threshold.
+
+An important classical result is:
+
+**A language recognized by a finite probabilistic automaton with an isolated cutpoint is regular.**
+
+This is an important connection between probabilistic computation and classical automata theory.
+
+---
+
+# 46.5 Weighted Finite Automata
+
+Probabilistic automata use probabilities.
+
+Weighted automata generalize this idea by allowing values from more general mathematical structures.
+
+Weights may represent:
+
+- Cost
+- Distance
+- Probability
+- Number of paths
+- Rewards
+- Scores
+- Reliability
+
+## Formal Definition
+
+A weighted automaton is:
+
+    WFA = (Q, Sigma, mu, lambda, gamma)
+
+Where:
+
+- Q = Finite set of states.
+- Sigma = Input alphabet.
+- mu = Transition-weight function.
+- lambda = Initial-weight function.
+- gamma = Final-weight function.
+
+The weight of a path is obtained by multiplying its transition weights.
+
+The total weight of a word is obtained by adding the weights of all corresponding paths.
+
+Mathematically:
+
+    Weight(w) = Sum of all path weights
+
+More formally:
+
+    [[A]](w) =
+       Sum over q0,...,qk of
+
+       lambda(q0) *
+       mu(q0,a1,q1) *
+       ...
+       mu(q{k-1},ak,qk) *
+       gamma(qk)
+
+This equation is fundamental to weighted automata.
+
+---
+
+# 46.6 Semiring-Based Automata
+
+The most important mathematical foundation of weighted automata is the semiring.
+
+## Definition of Semiring
+
+A semiring is an algebraic structure:
+
+    (K, +, *, 0, 1)
+
+It contains:
+
+1. A set K.
+2. An addition operation.
+3. A multiplication operation.
+4. An additive identity.
+5. A multiplicative identity.
+
+The operations must satisfy the semiring axioms.
+
+Important properties:
+
+**Addition**
+
+- Associativity.
+- Commutativity in the standard commutative-semiring setting.
+- Identity element 0.
+
+**Multiplication**
+
+- Associativity.
+- Identity element 1.
+- Distributivity over addition.
+
+**Zero property**
+
+    0 * a = a * 0 = 0
+
+## Important semirings
+
+| Semiring | Addition | Multiplication | Meaning |
+|---|---|---|---|
+| Boolean | OR | AND | Acceptance |
+| Natural numbers | + | × | Path counting |
+| Real numbers | + | × | Numerical weights |
+| Tropical | Minimum | Addition | Minimum cost |
+| Max-plus | Maximum | Addition | Maximum reward |
+
+### Example: Boolean semiring
+
+    1 OR 0 = 1
+
+    1 AND 0 = 0
+
+This represents ordinary language recognition.
+
+### Example: Tropical semiring
+
+    a ⊕ b = min(a,b)
+
+    a ⊗ b = a+b
+
+Suppose two paths have costs:
+
+    Path 1 = 3
+    Path 2 = 7
+
+The minimum-cost result is:
+
+    min(3,7) = 3
+
+Therefore, the tropical semiring naturally models shortest-path computations.
+
+---
+
+# 46.7 Semiring-Based Automata: ASCII Diagrams
+
+### General weighted automaton
+
+    +-------+       a, weight 2       +-------+
+    |       | ----------------------> |       |
+    |  q0   |                         |  q1   |
+    |       |                         |       |
+    +-------+                         +-------+
+       |
+    Initial                            Final
+
+The transition carries a numerical weight.
+
+### Multiple paths
+
+                  a, weight 3
+             +------------------+
+             |                  |
+             v                  |
+          +------+           +------+
+    --->  |  q0  |           |  q1  |
+          +------+           +------+
+             |                  ^
+             |                  |
+             +------------------+
+                  a, weight 5
+
+If the semiring is the natural-number semiring:
+
+    Total weight = 3 + 5 = 8
+
+If the semiring is the tropical semiring:
+
+    Total weight = min(3,5) = 3
+
+The same automaton graph produces different mathematical results depending on the semiring.
+
+---
+
+# 46.8 Probabilistic Automata versus Weighted Automata
+
+These models are related but not identical.
+
+| Property | PFA | WFA |
+|---|---|---|
+| Transition values | Probabilities | General weights |
+| Values | [0,1] | Semiring elements |
+| Normalization | Required | Not generally required |
+| Main purpose | Probabilistic recognition | Quantitative computation |
+| Acceptance | Probability | Weight |
+| Mathematical foundation | Probability theory | Semiring algebra |
+
+Important:
+
+Not every weighted automaton is probabilistic.
+
+A weighted automaton may use negative numbers, costs, symbolic values, or other semiring elements, depending on the chosen algebraic framework.
+
+---
+
+# 46.9 Weighted Automata and Formal Power Series
+
+A formal power series over an alphabet Sigma and semiring K is a function:
+
+    S : Sigma* → K
+
+It assigns a coefficient to every string.
+
+A weighted automaton defines such a series:
+
+    S_A(w) = [[A]](w)
+
+A series recognized by a finite weighted automaton is called a recognizable series.
+
+This gives a powerful algebraic connection between:
+
+- Automata theory.
+- Formal languages.
+- Linear algebra.
+- Algebraic structures.
+- Formal power series.
+
+For Boolean weights, recognizable series correspond to regular languages.
+
+For other semirings, they can represent richer quantitative information.
+
+---
+
+# 46.10 Equivalence of Weighted Automata
+
+Two weighted automata A and B are equivalent if they assign exactly the same weight to every possible input string.
+
+Formally:
+
+    A ≡ B
+
+If and only if:
+
+    For every w ∈ Sigma*,
+
+    [[A]](w) = [[B]](w)
+
+### Example
+
+Suppose:
+
+Automaton A:
+
+    Weight(a) = 5
+    Weight(b) = 0
+
+Automaton B:
+
+    Weight(a) = 5
+    Weight(b) = 0
+
+Then:
+
+    A ≡ B
+
+But suppose automaton C has:
+
+    Weight(a) = 7
+    Weight(b) = 0
+
+Then:
+
+    A ≠ C
+
+Even if both automata assign nonzero weight to exactly the same strings, they are not necessarily equivalent.
+
+**Important research connection:** Equivalence problems depend strongly on the underlying semiring. Linear-algebraic techniques are useful over fields, whereas other semirings may have substantially different decidability properties.
+
+---
+
+# 46.11 Important Theorems
+
+### Theorem 1: Matrix Representation Theorem
+
+For a weighted automaton with initial vector alpha, transition matrices M_a and final vector eta:
+
+    S(w) = alpha M_w eta
+
+#### Proof
+
+Let:
+
+    w = a1a2...ak
+
+The matrix product:
+
+    M_a1 M_a2 ... M_ak
+
+enumerates all possible state sequences through the automaton.
+
+Each multiplication combines consecutive transition weights.
+
+Each addition aggregates alternative paths.
+
+Multiplication by alpha incorporates initial weights.
+
+Multiplication by eta incorporates final weights.
+
+Therefore, the resulting scalar equals the sum of the weights of all accepting paths.
+
+Hence:
+
+    S(w) = alpha M_w eta
+
+Proved.
+
+### Theorem 2: Boolean Specialization
+
+Every finite automaton interpreted over the Boolean semiring recognizes its ordinary accepted language.
+
+#### Proof
+
+In the Boolean semiring:
+
+    Addition = OR
+
+    Multiplication = AND
+
+A path receives weight 1 exactly when every transition and endpoint condition is valid.
+
+The aggregate weight is 1 if at least one accepting path exists.
+
+That is precisely the NFA acceptance condition.
+
+Therefore, Boolean weighted automata generalize ordinary finite automata.
+
+Proved.
+
+### Theorem 3: DFA as a Weighted Automaton
+
+Every DFA can be represented as a weighted automaton over the Boolean semiring.
+
+#### Proof
+
+For each state and input symbol, assign weight 1 to the unique DFA transition and 0 to every other transition.
+
+Assign initial weight 1 to the initial state.
+
+Assign final weight 1 to accepting states and 0 to nonaccepting states.
+
+Because a DFA has exactly one computation path for each input, its Boolean weighted result is 1 exactly when the DFA accepts.
+
+Therefore, every DFA has an equivalent Boolean weighted-automaton representation.
+
+Proved.
+
+### Theorem 4: Isolated-Cutpoint Regularity
+
+Every language recognized by a finite probabilistic automaton with an isolated cutpoint is regular.
+
+The proof relies on:
+
+1. Finite-dimensional state-distribution vectors.
+2. Linear stochastic transition transformations.
+3. A positive separation margin around the cutpoint.
+4. A finite-index future-distinguishability relation.
+
+The resulting finite equivalence classes can be used as states of a deterministic finite automaton.
+
+---
+
+# 46.12 Applications
+
+### 1. Speech Recognition
+
+Weighted finite-state models represent alternative pronunciation and state sequences.
+
+### 2. Natural Language Processing
+
+Applications include:
+
+- Language modeling.
+- Morphological analysis.
+- Tokenization.
+- Sequence scoring.
+
+### 3. Bioinformatics
+
+Probabilistic finite-state models can represent simplified DNA and protein sequence models.
+
+### 4. Optical Character Recognition
+
+Multiple possible character interpretations can be assigned confidence scores.
+
+### 5. Network Reliability
+
+Transition weights can represent reliability and failure probabilities.
+
+### 6. Optimization
+
+Tropical automata can calculate minimum-cost paths.
+
+### 7. Formal Verification
+
+Quantitative automata can represent probabilities and costs associated with system behavior.
+
+---
+
+# 46.13 Common Misconceptions
+
+1. A PFA is not simply an NFA with random choices. Their acceptance semantics differ.
+
+2. Every weighted automaton is not probabilistic.
+
+3. Transition probabilities must be normalized.
+
+4. Cutpoints are essential when converting probability functions into languages.
+
+5. Two weighted automata with the same support are not necessarily equivalent.
+
+6. Semiring addition does not always mean ordinary addition.
+
+7. Equivalence is not automatically decidable over every semiring.
+
+---
+
+# 46.14 Chapter Summary
+
+The central concepts of this chapter are:
+
+| Concept | Main idea |
+|---|---|
+| PFA | Automaton with probabilistic transitions |
+| Stochastic language | Probability assigned to each string |
+| Cutpoint | Threshold for acceptance |
+| Isolated cutpoint | Threshold with a positive separation margin |
+| WFA | Automaton with algebraic transition weights |
+| Semiring | Algebraic structure controlling weight operations |
+| Recognizable series | Formal power series represented by weighted automata |
+| Equivalence | Equality of weights for every input string |
+
+### Most important equations
+
+Probabilistic acceptance:
+
+    P(w) = alpha M_w eta
+
+Weighted automaton:
+
+    S(w) = alpha M_w eta
+
+Strict cutpoint:
+
+    L = {w : P(w) > lambda}
+
+Weighted path:
+
+    Product of transition weights
+
+Total weighted result:
+
+    Semiring sum of all path weights
+
+---
