@@ -1,0 +1,856 @@
+# CHAPTER 15 — CONTEXT-FREE GRAMMARS (CFG)
+**Subject:** Theory of Computation  
+**Level:** PhD First Year → Advanced Theoretical Computer Science  
+**Phase:** 5 — Context-Free Languages  
+**Chapter:** 15 of 50  
+**Total Sections:** 12 syllabus topics + advanced supplementary material
+
+📘 **Chapter 15 PDF:** Chapter_15_Context_Free_Grammars.pdf[Download Complete Chapter 15 — Context-Free Grammars](sandbox:/mnt/data/Chapter_15_Context_Free_Grammars.pdf)
+
+---
+
+# PART 1 — INTRODUCTION TO CONTEXT-FREE GRAMMARS
+
+## 15.1 CFG Fundamentals
+
+### 1. What is a Context-Free Grammar?
+
+A Context-Free Grammar (CFG) is a mathematical system used to generate formal languages.
+
+It describes how strings can be constructed using:
+- Terminals
+- Nonterminals
+- Production rules
+- A starting symbol
+
+CFGs are particularly important for describing languages with recursive and nested structures.
+
+Examples:
+- Balanced parentheses.
+- Arithmetic expressions.
+- Programming language syntax.
+- Nested mathematical expressions.
+- Recursive data structures.
+
+### 2. Why do we need CFGs?
+
+Consider the language:
+
+L = { aⁿbⁿ | n ≥ 0 }
+
+Its elements are:
+
+L = { ε, ab, aabb, aaabbb, aaaabbbb, ... }
+
+Notice that every string must contain:
+
+Number of a's = Number of b's
+
+A finite automaton cannot recognize this language because it requires unbounded memory to remember the number of a's.
+
+A context-free grammar can generate it easily.
+
+Grammar:
+
+S → aSb  
+S → ε
+
+This grammar recursively generates matching numbers of a's and b's.
+
+### 3. Mathematical representation
+
+A Context-Free Grammar is formally defined as:
+
+G = (V, Σ, P, S)
+
+Where:
+
+V = Set of nonterminal symbols.
+
+Σ = Set of terminal symbols.
+
+P = Set of production rules.
+
+S = Starting symbol.
+
+Conditions:
+
+1. V and Σ must be finite.
+2. V ∩ Σ = ∅.
+3. S ∈ V.
+4. Every production has exactly one nonterminal on its left-hand side.
+
+A production has the form:
+
+A → α
+
+Where:
+
+A ∈ V
+
+α ∈ (V ∪ Σ)*
+
+The right-hand side can contain terminals, nonterminals, or the empty string.
+
+---
+
+# PART 2 — FUNDAMENTAL MATHEMATICAL CONCEPTS
+
+## 15.2 Formal Definitions and Notation
+
+### 1. Alphabet
+
+An alphabet is a finite, nonempty set of symbols.
+
+Example:
+
+Σ = {a, b}
+
+### 2. String
+
+A string is a finite sequence of symbols from an alphabet.
+
+Examples:
+
+a  
+ab  
+aabb  
+abab
+
+### 3. Empty string
+
+The empty string is represented by:
+
+ε
+
+Its length is:
+
+|ε| = 0
+
+Important:
+
+ε ≠ ∅
+
+Here:
+- ε represents an empty string.
+- ∅ represents an empty language.
+
+### 4. Nonterminal symbols
+
+Nonterminals are variables used to generate strings.
+
+Example:
+
+V = {S, A, B}
+
+### 5. Terminal symbols
+
+Terminals are symbols that appear in the final generated strings.
+
+Example:
+
+Σ = {a, b}
+
+### 6. Production rules
+
+Production rules describe how nonterminals can be replaced.
+
+Example:
+
+S → aSb
+
+A → a
+
+B → b
+
+### 7. Derivation
+
+A derivation is the process of applying production rules to generate a string.
+
+Notation:
+
+⇒ means one derivation step.
+
+⇒* means zero or more derivation steps.
+
+⇒+ means one or more derivation steps.
+
+---
+
+# PART 3 — DERIVATIONS
+
+## 15.3 Derivations
+
+Consider the grammar:
+
+S → aSb  
+S → ε
+
+We want to generate:
+
+aaabbb
+
+Step-by-step derivation:
+
+S  
+⇒ aSb  
+⇒ aaSbb  
+⇒ aaaSbbb  
+⇒ aaabbb
+
+The final string contains only terminals.
+
+Therefore:
+
+aaabbb ∈ L(G)
+
+### Sentential form
+
+A sentential form is any string derived from the starting symbol that may contain terminals and nonterminals.
+
+Example:
+
+aSb
+
+This is a sentential form.
+
+### Sentence
+
+A sentence is a sentential form containing terminals only.
+
+Example:
+
+aaabbb
+
+### Leftmost derivation
+
+In leftmost derivation, we always replace the leftmost nonterminal.
+
+### Rightmost derivation
+
+In rightmost derivation, we always replace the rightmost nonterminal.
+
+These are different derivation strategies, but they generate the same language.
+
+---
+
+# PART 4 — PARSE TREES
+
+## 15.4 Parse Trees
+
+A parse tree represents the hierarchical structure of a derivation.
+
+Consider:
+
+S → aSb | ε
+
+Generate:
+
+aabb
+
+Derivation:
+
+S ⇒ aSb  
+⇒ aaSbb  
+⇒ aabb
+
+ASCII parse tree:
+
+```text
+             S
+          /  |  \
+         a   S   b
+            /|\
+           a S b
+             |
+             ε
+```
+
+Reading the terminal leaves from left to right:
+
+aabb
+
+Therefore, the parse tree represents the derivation of aabb.
+
+### Important properties
+
+1. Root represents the start symbol.
+2. Internal nodes represent nonterminals.
+3. Children represent production symbols.
+4. Leaves contain terminals or ε.
+5. Reading terminal leaves from left to right produces the generated string.
+
+Parse trees are essential for compiler design and programming-language syntax analysis.
+
+---
+
+# PART 5 — AMBIGUITY
+
+## 15.5 Ambiguous Grammars
+
+A grammar is ambiguous if at least one string has two or more distinct parse trees.
+
+Consider:
+
+```text
+E → E + E
+E → E * E
+E → id
+```
+
+Consider the expression:
+
+```text
+id + id * id
+```
+
+There are two possible interpretations.
+
+First interpretation:
+
+```text
+        *
+       / \
+      +   id
+     / \
+   id  id
+```
+
+Expression:
+
+(id + id) * id
+
+Second interpretation:
+
+```text
+        +
+       / \
+     id   *
+         / \
+        id  id
+```
+
+Expression:
+
+id + (id * id)
+
+Both interpretations are possible.
+
+Therefore, the grammar is ambiguous.
+
+### Removing ambiguity
+
+We can define operator precedence through different nonterminals.
+
+```text
+E → E + T | T
+
+T → T * F | F
+
+F → (E) | id
+```
+
+Here:
+
+E represents expressions.
+
+T represents terms.
+
+F represents factors.
+
+Multiplication has higher precedence than addition.
+
+### Inherently ambiguous languages
+
+A language is inherently ambiguous if every CFG generating that language is ambiguous.
+
+Important distinction:
+
+An ambiguous grammar does not necessarily generate an inherently ambiguous language.
+
+Inherent ambiguity is a property of the language, not merely one particular grammar.
+
+---
+
+# PART 6 — GRAMMAR EQUIVALENCE
+
+## 15.6 Grammar Equivalence
+
+Two grammars are equivalent if they generate exactly the same language.
+
+Mathematically:
+
+L(G₁) = L(G₂)
+
+This means:
+
+L(G₁) ⊆ L(G₂)
+
+AND
+
+L(G₂) ⊆ L(G₁)
+
+Both inclusions must be established.
+
+Example:
+
+Grammar 1:
+
+S → aS | ε
+
+Grammar 2:
+
+S → aS | a | ε
+
+Both generate:
+
+L = {aⁿ | n ≥ 0}
+
+Therefore:
+
+L(G₁) = L(G₂)
+
+---
+
+# PART 7 — GRAMMAR SIMPLIFICATION
+
+## 15.7 Grammar Simplification
+
+Grammar simplification removes unnecessary production rules and symbols while preserving the intended language.
+
+Three important concepts:
+
+1. Useless symbols.
+2. Nullable productions.
+3. Unit productions.
+
+## 15.8 Useless Symbols
+
+A symbol is useful if it is both:
+
+- Generating.
+- Reachable.
+
+### A. Generating symbols
+
+A nonterminal A is generating if:
+
+A ⇒* w
+
+Where:
+
+w ∈ Σ*
+
+In other words, A can eventually produce a terminal-only string.
+
+Example:
+
+```text
+S → AB
+A → a
+B → b
+C → CD
+```
+
+A and B are generating.
+
+S is also generating because S ⇒ ab.
+
+C is not generating.
+
+Therefore, C and its associated productions are useless.
+
+### B. Reachable symbols
+
+A symbol is reachable if it can appear in a sentential form derived from S.
+
+Example:
+
+```text
+S → aA
+A → b
+B → c
+```
+
+S and A are reachable.
+
+B is unreachable.
+
+Therefore, B can be removed.
+
+### Important theorem
+
+A variable is useful if and only if it is both generating and reachable.
+
+---
+
+# PART 8 — NULLABLE PRODUCTIONS
+
+## 15.9 Nullable Productions
+
+A nonterminal A is nullable if:
+
+A ⇒* ε
+
+Example:
+
+```text
+S → AB
+A → a | ε
+B → b | ε
+```
+
+Here:
+
+A is nullable.
+
+B is nullable.
+
+S is also nullable.
+
+Because:
+
+S ⇒ AB  
+⇒ εB  
+⇒ εε  
+⇒ ε
+
+### Eliminating ε-productions
+
+Suppose:
+
+```text
+S → AB
+A → a | ε
+B → b | ε
+```
+
+Because A and B are nullable, the production S → AB generates the following alternatives:
+
+```text
+S → AB
+S → A
+S → B
+```
+
+To preserve ε if it belongs to the original language, introduce a new start symbol:
+
+```text
+S₀ → S | ε
+```
+
+The general algorithm:
+
+1. Identify nullable variables.
+2. Find productions containing nullable variables.
+3. Generate alternatives by deleting nullable occurrences.
+4. Remove unnecessary ε-productions.
+5. Preserve ε through a fresh start symbol when required.
+
+---
+
+# PART 9 — UNIT PRODUCTIONS
+
+## 15.10 Unit Productions
+
+A unit production has the form:
+
+A → B
+
+Where both A and B are nonterminals.
+
+Example:
+
+```text
+S → A
+A → B
+B → a
+```
+
+The derivation is:
+
+S ⇒ A ⇒ B ⇒ a
+
+The unit productions are:
+
+S → A
+
+A → B
+
+### Elimination
+
+Replace unit-production chains with corresponding non-unit productions.
+
+Original grammar:
+
+```text
+S → A | b
+A → B | a
+B → c
+```
+
+After elimination:
+
+```text
+S → a | b | c
+
+A → a | c
+
+B → c
+```
+
+The resulting grammar generates the same language from each corresponding variable.
+
+---
+
+# PART 10 — CFG CONSTRUCTION TECHNIQUES
+
+## 15.11 Constructing CFGs
+
+Grammar construction is one of the most important skills in Theory of Computation.
+
+### Example 1
+
+Construct a CFG for:
+
+L = {aⁿbⁿ | n ≥ 0}
+
+Solution:
+
+```text
+S → aSb
+S → ε
+```
+
+Explanation:
+
+Every recursive application adds:
+
+- One a at the beginning.
+- One b at the end.
+
+Therefore, both counts remain equal.
+
+### Example 2
+
+Construct a CFG for:
+
+L = {aⁿbᵐ | n,m ≥ 0}
+
+Solution:
+
+```text
+S → AB
+
+A → aA | ε
+
+B → bB | ε
+```
+
+This independently generates any number of a's followed by any number of b's.
+
+### Example 3
+
+Construct a CFG for even-length palindromes.
+
+L = {wwᴿ | w ∈ {a,b}*}
+
+Solution:
+
+```text
+S → aSa
+S → bSb
+S → ε
+```
+
+Every recursive step adds matching symbols at both ends.
+
+### Example 4
+
+Construct a CFG for:
+
+L = {aⁿbⁿcᵐ | n,m ≥ 0}
+
+Solution:
+
+```text
+S → AB
+
+A → aAb | ε
+
+B → cB | ε
+```
+
+A generates equal numbers of a's and b's.
+
+B generates any number of c's.
+
+---
+
+# PART 11 — ADVANCED THEORETICAL RESULTS
+
+## 15.12 CFG and Pushdown Automata Equivalence
+
+One of the most important results in formal language theory is:
+
+**Theorem: Every context-free language is accepted by some nondeterministic pushdown automaton, and every language accepted by an NPDA is context-free.**
+
+Mathematically:
+
+CFL = Languages accepted by NPDAs.
+
+### Direction 1: CFG → NPDA
+
+Given:
+
+G = (V, Σ, P, S)
+
+Construct an NPDA that:
+
+1. Places S on the stack.
+2. Replaces nonterminals using grammar productions.
+3. Matches terminals against the input.
+4. Removes matched terminals from the stack.
+5. Accepts when the input is consumed and the stack is empty.
+
+The stack simulates the derivation process.
+
+### Direction 2: NPDA → CFG
+
+Construct grammar variables of the form:
+
+[pAq]
+
+Meaning:
+
+The set of strings that allow the PDA to remove stack symbol A while moving from state p to state q, without disturbing the stack below A.
+
+Productions are constructed from PDA transitions.
+
+The resulting grammar generates exactly the language accepted by the NPDA.
+
+This establishes the equivalence.
+
+### Significance
+
+This theorem establishes a fundamental relationship between:
+
+- Formal language theory.
+- Grammar systems.
+- Abstract machines.
+- Stack-based computation.
+
+---
+
+# PART 12 — CLOSURE PROPERTIES AND LIMITATIONS
+
+## Important closure properties
+
+Context-free languages are closed under:
+
+1. Union.
+2. Concatenation.
+3. Kleene star.
+4. Homomorphism.
+5. Inverse homomorphism.
+6. Intersection with regular languages.
+
+They are not closed under:
+
+1. Arbitrary intersection.
+2. Complement.
+3. Set difference in general.
+
+### Important example
+
+Consider:
+
+L₁ = {aⁱbⁱcʲ | i,j ≥ 0}
+
+L₂ = {aⁱbʲcʲ | i,j ≥ 0}
+
+Both are context-free.
+
+Their intersection is:
+
+L₁ ∩ L₂ = {aⁿbⁿcⁿ | n ≥ 0}
+
+This language is not context-free.
+
+Therefore, CFLs are not closed under arbitrary intersection.
+
+---
+
+# PART 13 — DECISION PROBLEMS
+
+Important decision problems involving CFGs:
+
+| Problem | Decidability |
+|---|---|
+| Membership | Decidable |
+| Emptiness | Decidable |
+| Finiteness | Decidable |
+| Equivalence | Undecidable |
+| Universality | Undecidable |
+| Ambiguity | Undecidable |
+
+### Important algorithms
+
+- CYK algorithm: Membership testing.
+- Earley algorithm: General CFG parsing.
+- Generating-variable analysis: Emptiness testing.
+- Grammar-dependency analysis: Finiteness testing.
+
+---
+
+# PART 14 — IMPORTANT THEOREMS
+
+For PhD-level study, remember these results:
+
+1. CFG–NPDA equivalence theorem.
+2. Chomsky Normal Form theorem.
+3. Greibach Normal Form theorem.
+4. Pumping lemma for context-free languages.
+5. Ogden's lemma.
+6. CFL closure properties.
+7. Undecidability of CFG equivalence.
+8. Undecidability of CFG ambiguity.
+9. Decidability of CFG membership.
+10. Decidability of CFG emptiness.
+
+The formal proofs and supplementary explanations are included in the chapter PDF where applicable.
+
+---
+
+# PART 15 — COMMON MISCONCEPTIONS
+
+| Misconception | Correct understanding |
+|---|---|
+| ε = ∅ | They are different. |
+| Every ambiguous grammar is inherently ambiguous | False. |
+| Every CFL is regular | False. |
+| CFG productions can have multiple variables on the left | False. |
+| Leftmost and rightmost derivations generate different languages | False. |
+| CFLs are closed under intersection | False. |
+| Every CFG has a unique parse tree | False. |
+
+---
+
+# CHAPTER 15 — FINAL SUMMARY
+
+| Topic | Status |
+|---|---|
+| 15.1 CFG Fundamentals | Covered |
+| 15.2 Formal Definitions | Covered |
+| 15.3 Derivations | Covered |
+| 15.4 Parse Trees | Covered |
+| 15.5 Ambiguity | Covered |
+| 15.6 Grammar Equivalence | Covered |
+| 15.7 Grammar Simplification | Covered |
+| 15.8 Useless Symbols | Covered |
+| 15.9 Nullable Productions | Covered |
+| 15.10 Unit Productions | Covered |
+| 15.11 CFG Construction | Covered |
+| 15.12 Advanced Theoretical Results | Covered |
+
+**Chapter 15 theory: Completed

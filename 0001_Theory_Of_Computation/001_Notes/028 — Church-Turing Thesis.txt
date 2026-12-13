@@ -1,0 +1,698 @@
+0# CHAPTER 28 — CHURCH-TURING THESIS
+**Phase 7: Turing Machines**  
+**Level: PhD First Year → Advanced Research Level**
+
+The complete chapter explanation is ready below in a structured study format.
+
+**PDF status:** I couldn't generate the requested PDF because the data analysis capability is temporarily unavailable. It may become available again in approximately 20 hours and 46 minutes; this is an estimate, not a guarantee. The PDF remains unfinished.
+
+---
+
+# CHAPTER CONTENTS
+
+1. Introduction and Historical Background
+2. Effective Computability
+3. Formal Models of Computation
+4. Church's Thesis and Turing's Thesis
+5. Why the Thesis Is Not a Mathematical Theorem
+6. Equivalence of Computation Models
+7. Primitive Recursive Functions
+8. Partial Recursive Functions
+9. Example: Mechanical Algorithm and Machine Interpretation
+10. Extended Church-Turing Thesis
+11. Original Thesis versus Extended Thesis
+12. Limitations and Scope
+13. Important Theorems and Proofs
+14. Worked Examples
+15. Common Misconceptions
+16. Applications and Significance
+17. Chapter Summary
+
+---
+
+# 28.1 INTRODUCTION AND HISTORICAL BACKGROUND
+
+The fundamental question of computability theory is:
+
+**What does it mean for a function or problem to be computable?**
+
+Consider a mathematical function:
+
+f(n) = n²
+
+We can calculate its value for any natural number using a simple algorithm.
+
+For example:
+
+Input: 5
+
+Algorithm:
+1. Take the input.
+2. Multiply it by itself.
+3. Return the result.
+
+Output: 25
+
+This is an effective computational procedure.
+
+However, not every mathematical problem has an algorithm that always produces an answer.
+
+The Church-Turing thesis provides the fundamental mathematical framework for understanding this distinction.
+
+### Historical development
+
+| Year | Development |
+|---|---|
+| 1900 | Hilbert's mathematical program |
+| 1928 | Entscheidungsproblem formulated |
+| 1930s | Church develops lambda calculus |
+| 1936 | Turing introduces Turing machines |
+| 1936–1937 | Church and Turing establish fundamental undecidability results |
+| Later | Equivalence of formal computational models is established |
+
+Important mathematicians:
+
+- Alonzo Church
+- Alan Turing
+- Kurt Gödel
+- Stephen Kleene
+- Emil Post
+
+---
+
+# 28.2 EFFECTIVE COMPUTABILITY
+
+An effective procedure is a finite sequence of precisely defined computational instructions.
+
+An algorithm should satisfy these properties:
+
+1. Finite description.
+2. Unambiguous instructions.
+3. Mechanical execution.
+4. Well-defined input.
+5. Well-defined output.
+6. Correctness for every input in its specified domain.
+
+Mathematically, consider:
+
+f : N → N
+
+A function is effectively computable if an algorithm exists that calculates its value for every valid input.
+
+### Total and partial computability
+
+**Total computable function**
+
+A function that produces an output for every input.
+
+Example:
+
+f(n) = n + 1
+
+**Partial computable function**
+
+A function that may remain undefined for some inputs.
+
+For such inputs, the corresponding computation may never halt.
+
+This distinction is essential in computability theory.
+
+---
+
+# 28.3 FORMAL MODELS OF COMPUTATION
+
+Several mathematical models formalize computation.
+
+## A. Turing Machines
+
+A deterministic Turing machine is represented by:
+
+M = (Q, Σ, Γ, δ, q0, q_accept, q_reject)
+
+Where:
+
+- Q = finite set of states
+- Σ = input alphabet
+- Γ = tape alphabet
+- δ = transition function
+- q0 = initial state
+- q_accept = accepting state
+- q_reject = rejecting state
+
+### ASCII diagram
+
+```text
+        +----------------------+
+        |    FINITE CONTROL    |
+        |                      |
+        |   Current State q    |
+        +----------+-----------+
+                   |
+                   v
+    +------+------+------+------+------+
+    |  ... |  0   |  1   |  1   |  B   |
+    +------+------+------+------+------+
+                   ^
+                   |
+              Read/Write
+                 Head
+```
+
+The tape provides potentially unlimited storage.
+
+## B. Lambda Calculus
+
+Lambda calculus is a mathematical model of computation developed by Alonzo Church.
+
+Its basic expressions include:
+
+1. Variables
+2. Function abstraction
+3. Function application
+
+The fundamental computation rule is beta reduction:
+
+```text
+(lambda x . M) N  →  M[x := N]
+```
+
+Example:
+
+```text
+(lambda x . x) A
+
+        |
+
+        v
+
+        A
+```
+
+The identity function returns its argument.
+
+## C. Partial Recursive Functions
+
+These functions are constructed using:
+
+- Zero function
+- Successor function
+- Projection functions
+- Composition
+- Primitive recursion
+- Unbounded minimization
+
+They provide another mathematical characterization of computability.
+
+---
+
+# 28.4 CHURCH'S THESIS AND TURING'S THESIS
+
+### Church's thesis
+
+Every effectively calculable numerical function is recursive, equivalently expressible through an appropriate formalization of lambda calculus.
+
+### Turing's thesis
+
+Every function calculable through an effective mechanical procedure is computable by a Turing machine.
+
+### Church-Turing thesis
+
+The combined statement is:
+
+**Every function that is effectively computable by an algorithm is computable by a Turing machine.**
+
+This is one of the foundational principles of theoretical computer science.
+
+### Conceptual diagram
+
+```text
+       EFFECTIVE ALGORITHMS
+                |
+                |
+                v
+       +-------------------+
+       |                   |
+       |   COMPUTATION     |
+       |                   |
+       +-------------------+
+                |
+       +--------+--------+
+       |        |        |
+       v        v        v
+     Turing   Lambda   Recursive
+     Machine  Calculus Functions
+       |        |        |
+       +--------+--------+
+                |
+                v
+       SAME COMPUTABILITY
+            POWER
+```
+
+---
+
+# 28.5 WHY THE THESIS IS NOT A MATHEMATICAL THEOREM
+
+This is an important conceptual distinction.
+
+A mathematical theorem is established using formal definitions, axioms and logical deductions.
+
+However, the expression:
+
+"Every effective algorithm"
+
+is an informal concept.
+
+The Church-Turing thesis connects this informal concept with the formal mathematical concept of Turing computability.
+
+Therefore:
+
+- Equivalence of Turing machines and lambda calculus is a mathematical theorem.
+- Equivalence of Turing machines and partial recursive functions is a mathematical theorem.
+- The claim that these models capture every possible effective algorithm is the Church-Turing thesis.
+
+The thesis is supported by the convergence of independently developed computational models.
+
+---
+
+# 28.6 EQUIVALENCE OF COMPUTATION MODELS
+
+The following computational models have equivalent computability power:
+
+1. Turing machines
+2. Lambda calculus
+3. Partial recursive functions
+4. Register machines
+5. Other standard effective computational models
+
+Equivalent computability power means that each model can simulate the computations of the others under suitable effective encodings.
+
+### Simulation concept
+
+```text
+       MODEL A
+          |
+          | Simulation
+          v
+       MODEL B
+          |
+          | Simulation
+          v
+       MODEL C
+```
+
+The important point:
+
+Equivalent computational power does not necessarily mean equivalent computational efficiency.
+
+One model may require significantly more time or space to simulate another.
+
+---
+
+# 28.7 PRIMITIVE RECURSIVE FUNCTIONS
+
+Primitive recursive functions are generated from initial functions using composition and primitive recursion.
+
+Initial functions:
+
+1. Zero function
+2. Successor function
+3. Projection functions
+
+### Primitive recursion
+
+The general form is:
+
+```text
+f(0,x)   = g(x)
+
+f(n+1,x) = h(n,f(n,x),x)
+```
+
+If g and h are primitive recursive, then f is primitive recursive.
+
+### Example 1: Addition
+
+```text
+add(0,y) = y
+
+add(n+1,y) = S(add(n,y))
+```
+
+Therefore, addition is primitive recursive.
+
+### Example 2: Multiplication
+
+```text
+mul(0,y) = 0
+
+mul(n+1,y) = add(mul(n,y),y)
+```
+
+Multiplication is primitive recursive.
+
+### Example 3: Factorial
+
+```text
+fact(0) = 1
+
+fact(n+1) = (n+1) * fact(n)
+```
+
+Factorial is also primitive recursive.
+
+### Important result
+
+Every primitive recursive function is total computable.
+
+However, not every total computable function is primitive recursive.
+
+The Ackermann function is a standard example of a total computable function that is not primitive recursive.
+
+---
+
+# 28.8 PARTIAL RECURSIVE FUNCTIONS
+
+Partial recursive functions extend primitive recursive computation using unbounded minimization.
+
+The minimization operator is represented by:
+
+```text
+f(x) = μy [g(y,x) = 0]
+```
+
+It searches for the smallest natural number y satisfying:
+
+g(y,x) = 0
+
+If no such y exists, the search continues forever.
+
+### Example
+
+Suppose:
+
+g(y,x) = |y - x|
+
+We want:
+
+```text
+f(x) = μy [|y-x| = 0]
+```
+
+The smallest value satisfying the condition is:
+
+```text
+y = x
+```
+
+Therefore:
+
+```text
+f(x) = x
+```
+
+### Partiality example
+
+Suppose:
+
+```text
+g(y,x) = 1
+```
+
+for every y and x.
+
+There is no value satisfying:
+
+```text
+g(y,x) = 0
+```
+
+Therefore, the minimization process never terminates.
+
+This produces an undefined partial function.
+
+---
+
+# 28.9 MECHANICAL ALGORITHM EXAMPLE
+
+Consider unary addition.
+
+Input:
+
+```text
+111011
+```
+
+Interpretation:
+
+```text
+111 = 3
+11  = 2
+```
+
+The separator is 0.
+
+Algorithm:
+
+1. Scan the tape.
+2. Locate separator 0.
+3. Replace 0 with 1.
+4. Halt.
+
+Before:
+
+```text
+111011
+   ^
+Separator
+```
+
+After:
+
+```text
+111111
+```
+
+Output:
+
+```text
+5
+```
+
+This simple algorithm can be implemented using a Turing machine.
+
+The same mathematical function can also be represented through recursive functions or lambda calculus.
+
+---
+
+# 28.10 EXTENDED CHURCH-TURING THESIS
+
+The original Church-Turing thesis concerns computability.
+
+The extended Church-Turing thesis concerns computational efficiency.
+
+A common formulation states:
+
+Any reasonable model of computation can be simulated by a probabilistic Turing machine with at most polynomial overhead.
+
+The exact formulation depends on the computational model and assumptions being considered.
+
+### Why polynomial overhead matters
+
+Suppose:
+
+Algorithm A requires:
+
+```text
+n³ operations
+```
+
+A simulation requires:
+
+```text
+n⁷ operations
+```
+
+Both have polynomial complexity.
+
+However, if a simulation requires:
+
+```text
+2ⁿ operations
+```
+
+the overhead is exponential.
+
+Such a simulation is not considered efficient.
+
+### Quantum computing connection
+
+Quantum computation raises important questions about the extended Church-Turing thesis.
+
+Quantum algorithms may provide substantial speedups over known classical algorithms.
+
+However:
+
+**Quantum computation does not refute the original Church-Turing thesis.**
+
+The original thesis concerns computability, not computational efficiency.
+
+---
+
+# 28.11 ORIGINAL THESIS VS EXTENDED THESIS
+
+| Property | Original Thesis | Extended Thesis |
+|---|---|---|
+| Main concern | Computability | Efficiency |
+| Question | Can it be computed? | Can it be efficiently simulated? |
+| Focus | Existence of an algorithm | Resource requirements |
+| Main model | Turing machine | Commonly probabilistic TM |
+| Complexity | Not central | Central |
+
+---
+
+# 28.12 LIMITATIONS AND SCOPE
+
+The classical Church-Turing thesis concerns effective finite, discrete computation.
+
+It does not automatically settle claims involving:
+
+- Hypercomputation
+- Infinite-time Turing machines
+- Oracle computation
+- Infinite-precision physical systems
+- Non-effective computational operations
+
+For example, an oracle Turing machine can access answers from an additional oracle.
+
+If that oracle decides the halting problem, the machine can decide the ordinary halting problem.
+
+But this does not demonstrate that an ordinary Turing machine can decide the halting problem.
+
+The oracle introduces an additional computational resource.
+
+---
+
+# 28.13 IMPORTANT THEOREMS
+
+### Theorem 1: Equivalence of Standard Computational Models
+
+Turing machines, lambda calculus and partial recursive functions define the same class of partial computable functions under standard effective encodings.
+
+Proof outline:
+
+1. Encode Turing-machine configurations.
+2. Represent transitions in the alternative model.
+3. Simulate each computational step.
+4. Preserve halting behavior.
+5. Preserve output.
+6. Establish simulation in both directions.
+
+Therefore, the models have equivalent computability power.
+
+### Theorem 2: Every Primitive Recursive Function Is Total Computable
+
+Proof by structural induction.
+
+Base cases:
+
+Zero, successor and projection functions are directly computable and total.
+
+Composition:
+
+If the component functions are total computable, their composition is also total computable.
+
+Primitive recursion:
+
+For an input n, the recursive process performs a finite number of iterations.
+
+Therefore, it terminates.
+
+Hence, every primitive recursive function is total computable.
+
+### Theorem 3: Every Partial Recursive Function Is Partial Computable
+
+Proof idea:
+
+- Initial functions are computable.
+- Composition can be implemented mechanically.
+- Primitive recursion can be implemented mechanically.
+- Unbounded minimization can be implemented through sequential search.
+
+If a witness exists, the search eventually terminates.
+
+If no witness exists, it may continue indefinitely.
+
+Therefore, partial recursive functions are partial computable.
+
+---
+
+# 28.14 COMMON MISCONCEPTIONS
+
+1. Church-Turing thesis is a theorem.  
+   Incorrect. It is a foundational thesis.
+
+2. Computable means practically executable.  
+   Incorrect. Computability does not guarantee efficiency.
+
+3. Primitive recursive and recursive functions are identical.  
+   Incorrect. Primitive recursive functions form a strict subclass of total recursive functions.
+
+4. Quantum computing disproves the original Church-Turing thesis.  
+   Incorrect. It primarily concerns computational efficiency.
+
+5. An oracle machine proves ordinary undecidable problems are decidable.  
+   Incorrect. It assumes access to an additional computational resource.
+
+---
+
+# 28.15 APPLICATIONS
+
+The Church-Turing framework is fundamental to:
+
+1. Programming language theory.
+2. Compiler design.
+3. Formal verification.
+4. Mathematical logic.
+5. Algorithm design.
+6. Computability theory.
+7. Complexity theory.
+8. Artificial intelligence.
+9. Symbolic computation.
+10. Foundations of computer science.
+
+---
+
+# 28.16 CHAPTER SUMMARY
+
+The most important concepts are:
+
+| Concept | Main Result |
+|---|---|
+| Effective Computability | Mechanical algorithmic computation |
+| Church's Thesis | Effective functions are recursive |
+| Turing's Thesis | Effective functions are Turing-computable |
+| Church-Turing Thesis | Effective computation equals Turing computation |
+| Lambda Calculus | Formal computational model |
+| Primitive Recursion | Generates total computable functions |
+| Partial Recursion | Captures partial computable functions |
+| Extended Thesis | Concerns efficient simulation |
+| Quantum Computation | Challenges some efficiency assumptions |
+
+---
+
+## CHAPTER 28 — COMPLETION STATUS
+
+| Component | Status |
+|---|---|
+| Historical background | Covered |
+| Fundamental concepts | Covered |
+| Formal definitions | Covered |
+| Mathematical notation | Covered |
+| Computational models | Covered |
+| ASCII diagrams | Included |
+| Mathematical examples | Included |
+| Theorem explanations | Covered |
+| Applications | Covered |
+| Chapter summary | Completed |
+| Detailed PDF | Pending |

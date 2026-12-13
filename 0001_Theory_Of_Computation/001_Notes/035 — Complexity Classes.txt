@@ -1,0 +1,806 @@
+# CHAPTER 35 — COMPLEXITY CLASSES
+**Phase 9: Computational Complexity Theory**  
+**Level: PhD 1st Year → Advanced Research Level**
+
+⚠️ **PDF status:** The complete chapter PDF could not be generated because the data analysis capability has temporarily reached its usage limit. It may become available again in approximately 18 hours and 56 minutes; this is an estimate, not a guarantee.
+
+I can provide the complete chapter explanation here in plain text, including mathematical definitions, proofs, examples and ASCII diagrams. The PDF remains pending.
+
+---
+
+# CHAPTER 35 — COMPLETE CONTENT
+
+## Chapter Structure
+
+1. 35.1 Introduction to Complexity Classes
+2. 35.2 Formal Complexity Framework
+3. 35.3 Class P
+4. 35.4 Class NP
+5. 35.5 Class co-NP
+6. 35.6 Class L (Logarithmic Space)
+7. 35.7 Class NL (Nondeterministic Logarithmic Space)
+8. 35.8 Class PSPACE and NPSPACE
+9. 35.9 Classes EXPTIME and NEXPTIME
+10. 35.10 Relationships Between Complexity Classes
+11. 35.11 Separations, Completeness and Open Problems
+12. 35.12 Proof Techniques and Worked Examples
+
+---
+
+# 35.1 INTRODUCTION TO COMPLEXITY CLASSES
+
+### 1. What is computational complexity?
+
+Computational complexity theory is the mathematical study of the resources required to solve computational problems.
+
+Two fundamental questions:
+
+1. Can a problem be solved by an algorithm?
+2. How many computational resources are required to solve it?
+
+These questions distinguish computability theory from complexity theory.
+
+| Computability Theory | Complexity Theory |
+|---|---|
+| Studies solvability | Studies resource requirements |
+| Decidability | Time complexity |
+| Undecidability | Space complexity |
+| Halting problem | P versus NP |
+| Recursive languages | Complexity classes |
+
+### 2. Computational resources
+
+The major resources are:
+
+- Time
+- Space
+- Randomness
+- Communication
+- Circuit size
+- Circuit depth
+
+### 3. What is a complexity class?
+
+A complexity class is a collection of computational problems that can be solved using a specified computational model and resource bound.
+
+For example:
+
+P = Problems solvable in deterministic polynomial time.
+
+NP = Problems solvable in nondeterministic polynomial time.
+
+PSPACE = Problems solvable using polynomial space.
+
+### 4. Decision problems
+
+A decision problem has only two possible answers:
+
+YES or NO.
+
+Example:
+
+Given a graph G, does G contain a Hamiltonian cycle?
+
+Mathematically, a decision problem can be represented as a language:
+
+L ⊆ Σ*
+
+Where:
+
+- Σ is a finite alphabet.
+- Σ* is the set of all finite strings.
+- L is the language representing YES-instances.
+
+An input x belongs to L if the answer is YES.
+
+---
+
+# 35.2 FORMAL COMPLEXITY FRAMEWORK
+
+### 1. Deterministic Turing Machine
+
+A deterministic Turing machine has exactly one possible next computational move for a given configuration.
+
+Its computation follows a single path.
+
+```text
+        Input
+          |
+          v
+    +-----------+
+    |    TM     |
+    +-----------+
+          |
+          v
+     Computation
+          |
+     +----+----+
+     |         |
+    YES        NO
+```
+
+### 2. Time Complexity
+
+Time complexity measures the number of computational steps.
+
+For a machine M:
+
+T_M(n) = Maximum number of steps on inputs of length n.
+
+### 3. Space Complexity
+
+Space complexity measures the amount of working memory used.
+
+S_M(n) = Maximum number of work-tape cells visited.
+
+The input tape is conventionally excluded in standard space-complexity definitions.
+
+### 4. Polynomial time
+
+A computation is polynomial-time if:
+
+T(n) = O(n^k)
+
+where k is a fixed positive constant.
+
+Examples:
+
+- O(n)
+- O(n²)
+- O(n³)
+- O(n^10)
+
+### 5. Nondeterministic computation
+
+A nondeterministic machine can have multiple possible next moves.
+
+Its computation forms a tree.
+
+```text
+             Start
+               |
+          +----+----+
+          |         |
+          v         v
+        Path 1    Path 2
+          |         |
+       +--+--+    +--+--+
+       |     |    |     |
+       v     v    v     v
+      YES    NO   NO    NO
+```
+
+A nondeterministic machine accepts if at least one computation branch accepts.
+
+This definition is fundamental to NP.
+
+---
+
+# 35.3 CLASS P
+
+### 1. Formal definition
+
+P is the class of languages decidable by a deterministic Turing machine in polynomial time.
+
+Mathematically:
+
+P = ∪ DTIME(n^k), for k ≥ 1.
+
+### 2. Examples
+
+Problems in P include:
+
+1. Graph connectivity.
+2. Shortest-path decision problems.
+3. Minimum spanning tree.
+4. Primality testing.
+5. 2-SAT.
+6. Sorting-related decision problems.
+
+### 3. Example: Graph Connectivity
+
+Given:
+
+G = (V, E)
+
+Two vertices:
+
+s, t ∈ V
+
+Question:
+
+Does a path exist between s and t?
+
+Breadth-first search solves this problem in:
+
+O(V + E)
+
+Therefore:
+
+GRAPH-REACHABILITY ∈ P.
+
+### 4. Important properties
+
+P is closed under:
+
+- Union
+- Intersection
+- Complement
+- Concatenation
+- Polynomial-time reductions
+
+### 5. Why is P important?
+
+Polynomial-time computation is considered a mathematical benchmark for efficient computation.
+
+However, polynomial time does not guarantee practical efficiency.
+
+For example:
+
+O(n^100)
+
+is polynomial, but it may be computationally impractical.
+
+---
+
+# 35.4 CLASS NP
+
+### 1. Formal definition
+
+NP stands for Nondeterministic Polynomial Time.
+
+Mathematically:
+
+NP = ∪ NTIME(n^k), for k ≥ 1.
+
+A language belongs to NP if a nondeterministic Turing machine decides it in polynomial time.
+
+### 2. Certificate-based definition
+
+A language L belongs to NP if there exists a deterministic polynomial-time verifier V such that:
+
+x ∈ L
+
+if and only if
+
+∃y, |y| ≤ p(|x|) such that V(x,y) = ACCEPT.
+
+Here:
+
+- x = Input
+- y = Certificate
+- V = Polynomial-time verifier
+- p = Polynomial bound
+
+### 3. Example: CLIQUE Problem
+
+Given a graph G and integer k:
+
+Does G contain a clique of size at least k?
+
+A certificate is a set of k vertices.
+
+Verification:
+
+1. Check that all vertices are valid.
+2. Check that they are distinct.
+3. Check that every pair has an edge.
+
+There are at most:
+
+k(k − 1)/2
+
+pairs to verify.
+
+Therefore:
+
+CLIQUE ∈ NP.
+
+### 4. Fundamental theorem
+
+P ⊆ NP.
+
+Proof:
+
+Let L ∈ P.
+
+Therefore, there exists a deterministic polynomial-time machine M deciding L.
+
+A deterministic machine is a special case of a nondeterministic machine having exactly one available move at each step.
+
+Therefore, the same machine can operate as a nondeterministic polynomial-time machine.
+
+Hence:
+
+L ∈ NP.
+
+Therefore:
+
+**P ⊆ NP.**
+
+Whether P = NP remains an open problem.
+
+---
+
+# 35.5 CLASS co-NP
+
+### 1. Formal definition
+
+For a language L:
+
+L̅ = {x | x ∉ L}
+
+The complement class is defined as:
+
+co-NP = {L | L̅ ∈ NP}.
+
+### 2. Understanding co-NP
+
+NP concerns polynomially verifiable YES-certificates.
+
+co-NP concerns polynomially verifiable certificates for NO-instances of the original problem.
+
+### 3. Example: TAUTOLOGY
+
+A Boolean formula is a tautology if it evaluates to TRUE under every possible assignment.
+
+Its complement is NON-TAUTOLOGY.
+
+A certificate for NON-TAUTOLOGY is an assignment under which the formula evaluates to FALSE.
+
+Therefore:
+
+NON-TAUTOLOGY ∈ NP.
+
+Consequently:
+
+TAUTOLOGY ∈ co-NP.
+
+### 4. Important relationship
+
+P ⊆ NP ∩ co-NP.
+
+The relationship between NP and co-NP is an important open question.
+
+It is unknown whether:
+
+NP = co-NP.
+
+---
+
+# 35.6 CLASS L — LOGARITHMIC SPACE
+
+### 1. Formal definition
+
+L = DSPACE(log n).
+
+L contains languages decidable by deterministic Turing machines using logarithmic working space.
+
+### 2. Understanding logarithmic space
+
+For input size n:
+
+S(n) = O(log n).
+
+This is a very small memory requirement compared with polynomial space.
+
+### 3. Example
+
+Consider determining whether a binary string contains an even number of 1s.
+
+Only one bit of memory is needed:
+
+```text
+Initial state: EVEN
+
+Read 0:
+    State unchanged
+
+Read 1:
+    EVEN <----> ODD
+
+Final:
+    EVEN = ACCEPT
+    ODD  = REJECT
+```
+
+Therefore:
+
+L ∈ P.
+
+In fact, this particular problem is also regular.
+
+### 4. Important relationship
+
+L ⊆ P.
+
+A deterministic logarithmic-space computation can be simulated within polynomial time under the standard Turing machine model.
+
+---
+
+# 35.7 CLASS NL — NONDETERMINISTIC LOGARITHMIC SPACE
+
+### 1. Formal definition
+
+NL = NSPACE(log n).
+
+It contains languages decidable by nondeterministic Turing machines using logarithmic space.
+
+### 2. Important example: Directed Reachability
+
+Given:
+
+G = (V, E)
+
+Vertices:
+
+s, t ∈ V
+
+Question:
+
+Does a directed path exist from s to t?
+
+A nondeterministic machine can:
+
+1. Store the current vertex.
+2. Guess the next vertex.
+3. Verify that an edge exists.
+4. Repeat until t is reached.
+5. Reject a branch if no valid path is found within the required bound.
+
+Only logarithmic space is needed to store vertex identifiers and a counter.
+
+Therefore:
+
+STCON ∈ NL.
+
+### 3. Important theorem
+
+NL = co-NL.
+
+This is the Immerman-Szelepcsényi theorem.
+
+It establishes that nondeterministic logarithmic space is closed under complement.
+
+### 4. Relationship
+
+L ⊆ NL ⊆ P.
+
+The first inclusion follows because deterministic computation is a special case of nondeterministic computation.
+
+---
+
+# 35.8 CLASS PSPACE AND NPSPACE
+
+### 1. PSPACE definition
+
+PSPACE = ∪ DSPACE(n^k).
+
+It contains problems solvable using polynomial working space.
+
+### 2. NPSPACE definition
+
+NPSPACE = ∪ NSPACE(n^k).
+
+It contains problems solvable using nondeterministic polynomial space.
+
+### 3. Savitch's theorem
+
+For s(n) ≥ log n:
+
+NSPACE(s(n)) ⊆ DSPACE(s(n)²).
+
+This is one of the fundamental results of complexity theory.
+
+### 4. Important consequence
+
+NPSPACE = PSPACE.
+
+Proof:
+
+From Savitch's theorem:
+
+NSPACE(poly(n)) ⊆ DSPACE(poly(n)²).
+
+A polynomial squared remains polynomial.
+
+Therefore:
+
+NPSPACE ⊆ PSPACE.
+
+The reverse inclusion is immediate because deterministic computation is a special case of nondeterministic computation.
+
+Therefore:
+
+**NPSPACE = PSPACE.**
+
+### 5. Example: TQBF
+
+TQBF is the problem of determining whether a fully quantified Boolean formula is true.
+
+Example:
+
+∃x ∀y ∃z (x ∨ y ∨ z)
+
+TQBF is PSPACE-complete.
+
+This means:
+
+1. TQBF ∈ PSPACE.
+2. Every PSPACE problem can be reduced to TQBF using polynomial-time many-one reductions.
+
+---
+
+# 35.9 EXPTIME AND NEXPTIME
+
+### 1. EXPTIME
+
+EXPTIME = ∪ DTIME(2^p(n))
+
+where p is a polynomial.
+
+It contains problems solvable by deterministic exponential-time machines.
+
+### 2. NEXPTIME
+
+NEXPTIME = ∪ NTIME(2^p(n)).
+
+It contains problems solvable by nondeterministic exponential-time machines.
+
+### 3. Example of exponential time
+
+Consider:
+
+T(n) = 2^n.
+
+| n | 2^n |
+|---|---:|
+| 1 | 2 |
+| 2 | 4 |
+| 3 | 8 |
+| 4 | 16 |
+| 5 | 32 |
+| 10 | 1,024 |
+| 20 | 1,048,576 |
+
+Exponential growth becomes extremely large even for moderate input sizes.
+
+### 4. Important relationship
+
+PSPACE ⊆ EXPTIME.
+
+Reason:
+
+A deterministic machine using polynomial space has only exponentially many possible configurations.
+
+A halting decider cannot repeat a configuration during its computation.
+
+Therefore, its running time is bounded by an exponential function.
+
+---
+
+# 35.10 RELATIONSHIPS BETWEEN COMPLEXITY CLASSES
+
+This is one of the most important sections of the chapter.
+
+### 1. Known containment relationships
+
+```text
+L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE = NPSPACE
+                              |
+                              v
+                           EXPTIME
+                              |
+                              v
+                          NEXPTIME
+```
+
+Also:
+
+P ⊆ co-NP ⊆ PSPACE.
+
+And:
+
+NL = co-NL.
+
+### 2. Important relationships table
+
+| Relationship | Status |
+|---|---|
+| L ⊆ NL | Proven |
+| NL ⊆ P | Proven |
+| P ⊆ NP | Proven |
+| P ⊆ co-NP | Proven |
+| NP ⊆ PSPACE | Proven |
+| PSPACE = NPSPACE | Proven |
+| PSPACE ⊆ EXPTIME | Proven |
+| EXPTIME ⊆ NEXPTIME | Proven |
+| P = NP | Unknown |
+| NP = co-NP | Unknown |
+| L = NL | Unknown |
+| NL = P | Unknown |
+| PSPACE = EXPTIME | Unknown |
+
+### 3. Important distinction
+
+Containment does not automatically imply strict containment.
+
+For example:
+
+P ⊆ NP
+
+is proven.
+
+But:
+
+P ⊊ NP
+
+has not been proven.
+
+---
+
+# 35.11 SEPARATIONS, COMPLETENESS AND OPEN PROBLEMS
+
+### 1. Strict separation
+
+A ⊊ B means:
+
+A ⊆ B
+
+and
+
+A ≠ B.
+
+At least one problem belongs to B but not A.
+
+### 2. Known separations
+
+Examples:
+
+P ⊊ EXPTIME.
+
+L ⊊ PSPACE.
+
+PSPACE ⊊ EXPSPACE.
+
+EXPTIME ⊊ 2-EXPTIME.
+
+These results follow from hierarchy theorems.
+
+### 3. Major open problems
+
+| Problem | Question |
+|---|---|
+| P versus NP | Is P = NP? |
+| NP versus co-NP | Is NP = co-NP? |
+| L versus NL | Is L = NL? |
+| NL versus P | Is NL = P? |
+| P versus PSPACE | Is P = PSPACE? |
+| PSPACE versus EXPTIME | Is PSPACE = EXPTIME? |
+
+### 4. Completeness
+
+A language A is C-hard if every language in C reduces to A using the specified reduction.
+
+A language A is C-complete if:
+
+1. A ∈ C.
+2. A is C-hard.
+
+Examples:
+
+- SAT is NP-complete.
+- CLIQUE is NP-complete.
+- TQBF is PSPACE-complete.
+- Directed STCON is NL-complete.
+
+### 5. Reduction direction
+
+To prove B is hard, start with an already-known hard problem A and establish:
+
+A ≤p B.
+
+This means that a polynomial-time algorithm for B would provide a polynomial-time algorithm for A.
+
+---
+
+# 35.12 PROOF TECHNIQUES AND WORKED EXAMPLES
+
+### Proof 1: P ⊆ NP
+
+Let L ∈ P.
+
+There exists a deterministic polynomial-time decider M.
+
+Construct a nondeterministic machine N that performs exactly the same computation.
+
+Since M has polynomial running time, N also has polynomial running time.
+
+Therefore:
+
+L ∈ NP.
+
+Hence:
+
+P ⊆ NP.
+
+### Proof 2: NP ⊆ PSPACE
+
+Let L ∈ NP.
+
+There exists a nondeterministic polynomial-time machine M deciding L.
+
+Suppose its running time is bounded by n^k.
+
+Every branch has at most n^k steps.
+
+A deterministic simulation can explore the computation tree depth-first, storing the current configuration and the necessary branch information.
+
+The depth and the stored configuration information are polynomially bounded.
+
+Therefore, the simulation uses polynomial space.
+
+Hence:
+
+NP ⊆ PSPACE.
+
+### Proof 3: PSPACE ⊆ EXPTIME
+
+Let M be a deterministic Turing machine using polynomial space.
+
+Suppose its space usage is p(n).
+
+The number of possible configurations is bounded by:
+
+2^O(p(n) + log n).
+
+A halting deterministic decider cannot repeat a configuration.
+
+Therefore, the machine must halt within exponentially many steps.
+
+Hence:
+
+PSPACE ⊆ EXPTIME.
+
+---
+
+## Chapter 35 — FINAL SUMMARY
+
+| Complexity Class | Meaning |
+|---|---|
+| P | Deterministic Polynomial Time |
+| NP | Nondeterministic Polynomial Time |
+| co-NP | Complement of NP |
+| L | Deterministic Logarithmic Space |
+| NL | Nondeterministic Logarithmic Space |
+| PSPACE | Polynomial Space |
+| NPSPACE | Nondeterministic Polynomial Space |
+| EXPTIME | Deterministic Exponential Time |
+| NEXPTIME | Nondeterministic Exponential Time |
+
+### Important theorems
+
+1. P ⊆ NP.
+2. NL = co-NL.
+3. Savitch's theorem.
+4. PSPACE = NPSPACE.
+5. PSPACE ⊆ EXPTIME.
+6. P ⊊ EXPTIME.
+7. L ⊊ PSPACE.
+
+### Chapter completion checklist
+
+- [x] Complexity classes introduction
+- [x] Formal complexity framework
+- [x] P
+- [x] NP
+- [x] co-NP
+- [x] L
+- [x] NL
+- [x] PSPACE and NPSPACE
+- [x] EXPTIME and NEXPTIME
+- [x] Class relationships
+- [x] Separations and open problems
+- [x] Proof techniques and examples
+
+---

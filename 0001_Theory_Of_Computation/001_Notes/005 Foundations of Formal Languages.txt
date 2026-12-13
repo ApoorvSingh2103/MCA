@@ -1,0 +1,2040 @@
+# PHASE 2 — FORMAL LANGUAGES
+# CHAPTER 5 — FOUNDATIONS OF FORMAL LANGUAGES
+
+Level: PhD 1st Year  
+Subject: Theory of Computation  
+Chapter: 5 of 50  
+Total Topics: 14  
+Theory Status: COMPLETED  
+Practice Status: IN PROGRESS
+
+Chapter 5 is one of the most fundamental chapters in Theory of Computation. Almost every subsequent topic, including regular expressions, finite automata, context-free grammars, Turing machines and computability, depends on the mathematical foundations developed here.
+
+---
+
+# CHAPTER CONTENTS
+
+5.1 Alphabets  
+5.2 Symbols  
+5.3 Strings  
+5.4 String Operations  
+5.5 Formal Languages  
+5.6 Language Operations  
+5.7 Kleene Closure  
+5.8 Positive Closure  
+5.9 Language Equivalence  
+5.10 Language Inclusion  
+5.11 Language Algebra  
+5.12 Language Quotients  
+5.13 Homomorphisms  
+5.14 Inverse Homomorphisms  
+
+============================================================
+# 5.1 ALPHABETS
+============================================================
+
+## 1. Introduction
+
+An alphabet is a finite, nonempty set of symbols used to construct strings.
+
+In mathematical notation, an alphabet is generally represented by:
+
+    Σ (Sigma)
+
+Examples:
+
+Binary alphabet:
+
+    Σ = {0, 1}
+
+English alphabet:
+
+    Σ = {a, b, c, ..., z}
+
+Three-symbol alphabet:
+
+    Σ = {a, b, c}
+
+An alphabet does not necessarily contain ordinary English characters. It can contain any mathematical objects treated as atomic symbols.
+
+For example:
+
+    Σ = {red, blue, green}
+
+Here, red, blue and green are three individual symbols.
+
+## 2. Formal Definition
+
+An alphabet Σ is a finite, nonempty set of distinguishable symbols.
+
+Mathematically:
+
+    Σ = {a₁, a₂, ..., aₙ}
+
+where:
+
+    n ≥ 1
+
+and each aᵢ represents one symbol.
+
+## 3. ASCII Diagram
+
+    Alphabet Σ = {a, b}
+
+             Σ
+             |
+        +----+----+
+        |         |
+        a         b
+      Symbol    Symbol
+
+## 4. Examples
+
+Example 1:
+
+    Σ = {0,1}
+
+Possible strings:
+
+    0
+    1
+    00
+    01
+    10
+    11
+
+Example 2:
+
+    Σ = {a,b,c}
+
+Possible strings:
+
+    a
+    ab
+    abc
+    bca
+    cab
+
+Important:
+
+An alphabet is a set of symbols, not a set of strings of arbitrary length.
+
+============================================================
+# 5.2 SYMBOLS
+============================================================
+
+## 1. Definition
+
+A symbol is an individual atomic element of an alphabet.
+
+If:
+
+    Σ = {a,b,c}
+
+Then:
+
+    a, b, c
+
+are individual symbols.
+
+A symbol may consist of multiple written characters.
+
+Example:
+
+    Σ = {if, while, return}
+
+Here:
+
+    if       = one symbol
+    while    = one symbol
+    return   = one symbol
+
+This distinction is important in compiler construction.
+
+## 2. Symbol versus String
+
+Consider:
+
+    Σ = {a,b}
+
+Then:
+
+    a       = Symbol
+    b       = Symbol
+    ab      = String
+    ba      = String
+    aab     = String
+
+A string is constructed by arranging symbols in a particular order.
+
+============================================================
+# 5.3 STRINGS
+============================================================
+
+## 1. Introduction
+
+A string is a finite sequence of symbols taken from an alphabet.
+
+Strings are also called words.
+
+Suppose:
+
+    Σ = {a,b}
+
+Then:
+
+    a
+    b
+    ab
+    ba
+    aa
+    bb
+    aba
+    bab
+
+are strings over Σ.
+
+## 2. Formal Definition
+
+A string over alphabet Σ is a finite ordered sequence:
+
+    w = a₁a₂a₃...aₙ
+
+where:
+
+    aᵢ ∈ Σ
+
+and:
+
+    n ≥ 0
+
+When n = 0, we obtain the empty string.
+
+## 3. Empty String
+
+The empty string is represented by:
+
+    ε
+
+Its length is:
+
+    |ε| = 0
+
+It contains no symbols.
+
+Important distinction:
+
+    ε       = Empty string
+    {ε}     = Language containing one string
+    ∅       = Empty language
+
+These three expressions are mathematically different.
+
+## 4. Length of a String
+
+The length of a string is the number of symbols it contains.
+
+Notation:
+
+    |w|
+
+Examples:
+
+    w = abc
+
+    |w| = 3
+
+Another example:
+
+    w = 01011
+
+    |w| = 5
+
+And:
+
+    |ε| = 0
+
+## 5. Set of All Strings: Σ*
+
+The notation Σ* represents the set of all finite strings over alphabet Σ.
+
+It is called the Kleene closure of the alphabet.
+
+Suppose:
+
+    Σ = {a,b}
+
+Then:
+
+    Σ* = {
+        ε,
+        a,
+        b,
+        aa,
+        ab,
+        ba,
+        bb,
+        aaa,
+        aab,
+        ...
+    }
+
+ASCII representation:
+
+              Σ*
+               |
+        +------+------+
+        |      |      |
+        ε    Length 1  Length 2
+               |      |
+              a,b    aa,ab,
+                     ba,bb
+                       |
+                    Length 3
+                       |
+                   aaa,aab,...
+
+Mathematically:
+
+    Σ* = ⋃ Σⁿ
+
+          n≥0
+
+where:
+
+    Σ⁰ = {ε}
+
+## 6. Set of Nonempty Strings: Σ+
+
+The notation Σ+ represents all nonempty finite strings over Σ.
+
+Mathematically:
+
+    Σ+ = Σ* - {ε}
+
+Therefore:
+
+    Σ* = Σ+ ∪ {ε}
+
+Example:
+
+    Σ = {0,1}
+
+    Σ+ = {
+        0,1,
+        00,01,10,11,
+        000,001,...
+    }
+
+Notice that ε is excluded.
+
+## 7. Number of Strings of Length n
+
+If an alphabet contains k symbols, the number of possible strings of length n is:
+
+    |Σⁿ| = kⁿ
+
+Example:
+
+    Σ = {0,1}
+
+Here:
+
+    k = 2
+
+Number of strings of length 3:
+
+    2³ = 8
+
+They are:
+
+    000
+    001
+    010
+    011
+    100
+    101
+    110
+    111
+
+## 8. String Concatenation
+
+Concatenation means joining two strings.
+
+If:
+
+    x = ab
+
+    y = ba
+
+Then:
+
+    xy = abba
+
+Mathematical notation:
+
+    xy = x · y
+
+Properties:
+
+1. Associativity:
+
+    (xy)z = x(yz)
+
+2. Identity:
+
+    εx = xε = x
+
+3. Non-commutativity:
+
+    xy ≠ yx   (in general)
+
+Example:
+
+    x = ab
+    y = ba
+
+    xy = abba
+    yx = baab
+
+Therefore:
+
+    xy ≠ yx
+
+============================================================
+# 5.4 STRING OPERATIONS
+============================================================
+
+String operations are mathematical operations performed on individual strings.
+
+## 1. Concatenation
+
+Joining two strings.
+
+    x = abc
+    y = def
+
+    xy = abcdef
+
+## 2. String Powers
+
+For a string w:
+
+    w⁰ = ε
+
+    w¹ = w
+
+    w² = ww
+
+    w³ = www
+
+Example:
+
+    w = ab
+
+Then:
+
+    w⁰ = ε
+    w¹ = ab
+    w² = abab
+    w³ = ababab
+
+General definition:
+
+    wⁿ = wⁿ⁻¹w
+
+for n ≥ 1.
+
+## 3. String Reversal
+
+Reversal means reversing the order of symbols.
+
+Notation:
+
+    wᴿ
+
+Example:
+
+    w = abc
+
+    wᴿ = cba
+
+Another example:
+
+    w = 10110
+
+    wᴿ = 01101
+
+Important properties:
+
+    (xy)ᴿ = yᴿxᴿ
+
+    (wᴿ)ᴿ = w
+
+## 4. Prefix
+
+A string x is a prefix of string w if there exists a string y such that:
+
+    w = xy
+
+Example:
+
+    w = abcde
+
+Prefixes:
+
+    ε
+    a
+    ab
+    abc
+    abcd
+    abcde
+
+## 5. Suffix
+
+A string y is a suffix of w if:
+
+    w = xy
+
+Example:
+
+    w = abcde
+
+Suffixes:
+
+    ε
+    e
+    de
+    cde
+    bcde
+    abcde
+
+## 6. Substring
+
+A string x is a substring of w if:
+
+    w = uxv
+
+for some strings u and v.
+
+Example:
+
+    w = abcde
+
+Some substrings:
+
+    ab
+    bc
+    cd
+    de
+    bcd
+    abc
+
+A substring consists of consecutive symbols.
+
+## 7. Subsequence
+
+A subsequence is obtained by deleting zero or more symbols without changing the relative order of the remaining symbols.
+
+Example:
+
+    w = abcde
+
+Some subsequences:
+
+    ace
+    abd
+    bde
+    abc
+
+Important:
+
+A subsequence does not necessarily contain consecutive symbols.
+
+============================================================
+# 5.5 FORMAL LANGUAGES
+============================================================
+
+## 1. Introduction
+
+Formal language theory is the mathematical study of sets of strings.
+
+A formal language defines which strings are considered valid according to particular rules.
+
+Examples:
+
+- Programming-language syntax.
+- Binary number representations.
+- Mathematical expressions.
+- Communication protocols.
+- Regular expressions.
+
+## 2. Formal Definition
+
+Let Σ be an alphabet.
+
+A formal language L over Σ is any subset of Σ*.
+
+Mathematically:
+
+    L ⊆ Σ*
+
+This is one of the most important definitions in Theory of Computation.
+
+## 3. Examples
+
+Example 1:
+
+    Σ = {0,1}
+
+    L = {0,1,01,10}
+
+This is a finite language.
+
+Example 2:
+
+    L = {0ⁿ1ⁿ : n ≥ 0}
+
+Expanded:
+
+    L = {
+        ε,
+        01,
+        0011,
+        000111,
+        00001111,
+        ...
+    }
+
+Example 3:
+
+    L = {w ∈ {0,1}* : w ends in 1}
+
+Some members:
+
+    1
+    01
+    11
+    101
+    001
+    1101
+
+Example 4:
+
+    L = ∅
+
+This language contains no strings.
+
+## 4. Language Representation
+
+A language can be represented using several approaches.
+
+1. Enumeration.
+2. Set-builder notation.
+3. Formal grammars.
+4. Regular expressions.
+5. Finite automata.
+6. Turing machines.
+
+ASCII diagram:
+
+              Formal Language
+                     |
+         +-----------+-----------+
+         |           |           |
+     Enumeration   Grammar    Automaton
+         |           |           |
+      Strings     Productions  States
+
+Important distinction:
+
+A language is a set of strings.
+
+A grammar generates strings.
+
+An automaton recognizes strings.
+
+============================================================
+# 5.6 LANGUAGE OPERATIONS
+============================================================
+
+Let:
+
+    L ⊆ Σ*
+
+    M ⊆ Σ*
+
+We can perform several operations on languages.
+
+## 1. Union
+
+Definition:
+
+    L ∪ M = {w : w ∈ L or w ∈ M}
+
+Example:
+
+    L = {a,b}
+
+    M = {b,c}
+
+Then:
+
+    L ∪ M = {a,b,c}
+
+## 2. Intersection
+
+Definition:
+
+    L ∩ M = {w : w ∈ L and w ∈ M}
+
+Example:
+
+    L = {a,b,c}
+
+    M = {b,c,d}
+
+Then:
+
+    L ∩ M = {b,c}
+
+## 3. Difference
+
+Definition:
+
+    L - M = {w : w ∈ L and w ∉ M}
+
+Example:
+
+    L = {a,b,c}
+
+    M = {b,c,d}
+
+Then:
+
+    L - M = {a}
+
+## 4. Complement
+
+Complement of L:
+
+    L̅ = Σ* - L
+
+It contains all strings over Σ that do not belong to L.
+
+Example:
+
+    Σ = {0,1}
+
+    L = {w : w ends in 1}
+
+Then L̅ contains:
+
+    ε
+    0
+    00
+    10
+    110
+    ...
+
+## 5. Language Concatenation
+
+Definition:
+
+    LM = {xy : x ∈ L, y ∈ M}
+
+Example:
+
+    L = {a,ab}
+
+    M = {b,ba}
+
+Calculate:
+
+    a  + b  = ab
+    a  + ba = aba
+    ab + b  = abb
+    ab + ba = abba
+
+Therefore:
+
+    LM = {ab,aba,abb,abba}
+
+ASCII diagram:
+
+       L = {a,ab}
+
+              |
+              |
+         Concatenation
+              |
+              |
+       M = {b,ba}
+
+              |
+              V
+
+    LM = {ab,aba,abb,abba}
+
+## 6. Language Powers
+
+Definition:
+
+    L⁰ = {ε}
+
+    L¹ = L
+
+    L² = LL
+
+    L³ = LLL
+
+Example:
+
+    L = {a,b}
+
+Then:
+
+    L⁰ = {ε}
+
+    L¹ = {a,b}
+
+    L² = {aa,ab,ba,bb}
+
+    L³ = {
+        aaa,aab,aba,abb,
+        baa,bab,bba,bbb
+    }
+
+============================================================
+# 5.7 KLEENE CLOSURE
+============================================================
+
+## 1. Introduction
+
+Kleene closure is one of the most important concepts in formal language theory.
+
+It represents zero or more repetitions of strings from a language.
+
+Notation:
+
+    L*
+
+## 2. Formal Definition
+
+For a language L:
+
+    L* = ⋃ Lⁿ
+
+         n≥0
+
+Expanded:
+
+    L* = L⁰ ∪ L¹ ∪ L² ∪ L³ ∪ ...
+
+Since:
+
+    L⁰ = {ε}
+
+Therefore:
+
+    L* = {ε} ∪ L ∪ L² ∪ L³ ∪ ...
+
+## 3. Example
+
+Suppose:
+
+    L = {ab}
+
+Then:
+
+    L⁰ = {ε}
+
+    L¹ = {ab}
+
+    L² = {abab}
+
+    L³ = {ababab}
+
+Therefore:
+
+    L* = {
+        ε,
+        ab,
+        abab,
+        ababab,
+        abababab,
+        ...
+    }
+
+## 4. ASCII Diagram
+
+              L
+              |
+         +----+----+
+         |         |
+        Zero     Repetition
+        times    allowed
+         |         |
+         +----+----+
+              |
+              V
+              L*
+
+## 5. Important Properties
+
+Property 1:
+
+    ε ∈ L*
+
+Property 2:
+
+    L ⊆ L*
+
+Property 3:
+
+    L*L* = L*
+
+Property 4:
+
+    (L*)* = L*
+
+Property 5:
+
+    ∅* = {ε}
+
+Property 6:
+
+    {ε}* = {ε}
+
+Property 7:
+
+    If ε ∈ L, then L* = L+
+
+============================================================
+# 5.8 POSITIVE CLOSURE
+============================================================
+
+## 1. Introduction
+
+Positive closure represents one or more repetitions of strings from a language.
+
+Notation:
+
+    L+
+
+## 2. Formal Definition
+
+    L+ = ⋃ Lⁿ
+
+         n≥1
+
+Expanded:
+
+    L+ = L ∪ L² ∪ L³ ∪ ...
+
+Difference:
+
+    L* = Zero or more repetitions
+
+    L+ = One or more repetitions
+
+## 3. Example
+
+Suppose:
+
+    L = {ab}
+
+Then:
+
+    L+ = {
+        ab,
+        abab,
+        ababab,
+        abababab,
+        ...
+    }
+
+Notice:
+
+    ε ∉ L+
+
+for this particular language.
+
+## 4. Relationship Between L* and L+
+
+The most important identity:
+
+    L+ = LL*
+
+Also:
+
+    L+ = L*L
+
+And:
+
+    L* = L+ ∪ {ε}
+
+However, if ε already belongs to L:
+
+    L* = L+
+
+## 5. Comparison
+
+    +------------------+------------------+
+    | Kleene Closure   | Positive Closure |
+    +------------------+------------------+
+    | L*               | L+               |
+    | Zero or more     | One or more      |
+    | Always contains ε| May contain ε    |
+    | Includes L       | Includes L       |
+    +------------------+------------------+
+
+============================================================
+# 5.9 LANGUAGE EQUIVALENCE
+============================================================
+
+## 1. Definition
+
+Two languages are equivalent if they contain exactly the same strings.
+
+Notation:
+
+    L = M
+
+Formal definition:
+
+    L = M
+
+if and only if:
+
+    ∀w ∈ Σ*,
+
+    w ∈ L ⇔ w ∈ M
+
+## 2. Example
+
+Let:
+
+    L = {a,ab,abc}
+
+    M = {abc,ab,a}
+
+Then:
+
+    L = M
+
+The order of elements does not matter because languages are sets.
+
+## 3. Proving Language Equality
+
+The standard mathematical technique is called double inclusion.
+
+To prove:
+
+    L = M
+
+We must establish:
+
+    Step 1: L ⊆ M
+
+    Step 2: M ⊆ L
+
+Therefore:
+
+    L = M
+
+## 4. Example of Double Inclusion
+
+Let:
+
+    L = {w ∈ {a,b}* : w contains a}
+
+And:
+
+    M = (a+b)*a(a+b)*
+
+We want to establish:
+
+    L = M
+
+First direction:
+
+    L ⊆ M
+
+Every string containing a must have:
+
+- Some sequence before a.
+- At least one occurrence of a.
+- Some sequence after a.
+
+Therefore:
+
+    w = xay
+
+where:
+
+    x,y ∈ {a,b}*
+
+Hence:
+
+    w ∈ M
+
+Second direction:
+
+    M ⊆ L
+
+Every string generated by:
+
+    (a+b)*a(a+b)*
+
+contains at least one a.
+
+Therefore:
+
+    w ∈ L
+
+Conclusion:
+
+    L = M
+
+============================================================
+# 5.10 LANGUAGE INCLUSION
+============================================================
+
+## 1. Definition
+
+A language L is included in M if every string belonging to L also belongs to M.
+
+Notation:
+
+    L ⊆ M
+
+Formal definition:
+
+    ∀w ∈ Σ*,
+
+    w ∈ L ⇒ w ∈ M
+
+## 2. Example
+
+Let:
+
+    L = {a,b}
+
+    M = {a,b,c,d}
+
+Then:
+
+    L ⊆ M
+
+But:
+
+    M ⊆ L
+
+is false.
+
+## 3. Proper Inclusion
+
+If:
+
+    L ⊆ M
+
+and:
+
+    L ≠ M
+
+then:
+
+    L ⊊ M
+
+This is called proper subset inclusion.
+
+## 4. Proving Inclusion
+
+To prove:
+
+    L ⊆ M
+
+Take an arbitrary string:
+
+    w ∈ L
+
+Then demonstrate:
+
+    w ∈ M
+
+## 5. Disproving Inclusion
+
+To disprove:
+
+    L ⊆ M
+
+Find at least one counterexample:
+
+    w ∈ L
+
+but:
+
+    w ∉ M
+
+This is an important proof technique in theoretical computer science.
+
+============================================================
+# 5.11 LANGUAGE ALGEBRA
+============================================================
+
+Language algebra studies mathematical identities involving language operations.
+
+Let:
+
+    L, M, N ⊆ Σ*
+
+## 1. Union Properties
+
+Commutativity:
+
+    L ∪ M = M ∪ L
+
+Associativity:
+
+    (L ∪ M) ∪ N
+    =
+    L ∪ (M ∪ N)
+
+Idempotence:
+
+    L ∪ L = L
+
+Identity:
+
+    L ∪ ∅ = L
+
+## 2. Intersection Properties
+
+Commutativity:
+
+    L ∩ M = M ∩ L
+
+Associativity:
+
+    (L ∩ M) ∩ N
+    =
+    L ∩ (M ∩ N)
+
+Idempotence:
+
+    L ∩ L = L
+
+Identity:
+
+    L ∩ Σ* = L
+
+## 3. Distributive Properties
+
+    L(M ∪ N) = LM ∪ LN
+
+Similarly:
+
+    (L ∪ M)N = LN ∪ MN
+
+## 4. Concatenation Properties
+
+Associativity:
+
+    (LM)N = L(MN)
+
+Identity:
+
+    {ε}L = L{ε} = L
+
+Zero property:
+
+    ∅L = L∅ = ∅
+
+Important:
+
+Concatenation is not commutative.
+
+Generally:
+
+    LM ≠ ML
+
+## 5. Kleene Star Properties
+
+    L* = {ε} ∪ LL*
+
+    L* = {ε} ∪ L*L
+
+    (L*)* = L*
+
+    L+ = LL*
+
+    L+ = L*L
+
+## 6. De Morgan's Laws
+
+    (L ∪ M)̅ = L̅ ∩ M̅
+
+    (L ∩ M)̅ = L̅ ∪ M̅
+
+These laws are useful when proving properties of regular languages.
+
+## 7. Important Theorem with Proof
+
+Theorem:
+
+    L(M ∪ N) = LM ∪ LN
+
+Proof:
+
+Consider an arbitrary string:
+
+    w ∈ L(M ∪ N)
+
+By concatenation:
+
+    w = xy
+
+where:
+
+    x ∈ L
+
+    y ∈ M ∪ N
+
+By the definition of union:
+
+    y ∈ M or y ∈ N
+
+Therefore:
+
+    w ∈ LM or w ∈ LN
+
+Hence:
+
+    w ∈ LM ∪ LN
+
+This establishes:
+
+    L(M ∪ N) ⊆ LM ∪ LN
+
+The reverse inclusion follows by applying the same reasoning in reverse.
+
+Therefore:
+
+    L(M ∪ N) = LM ∪ LN
+
+============================================================
+# 5.12 LANGUAGE QUOTIENTS
+============================================================
+
+## 1. Introduction
+
+Language quotients are operations that extract prefixes or suffixes from strings belonging to a language.
+
+They are particularly important in:
+
+- Automata minimization.
+- Residual languages.
+- Regular language theory.
+- Brzozowski derivatives.
+
+There are two important types.
+
+1. Right quotient.
+2. Left quotient.
+
+## 2. Right Quotient
+
+For languages L and K:
+
+    L/K = {
+        x ∈ Σ* :
+        ∃y ∈ K, xy ∈ L
+    }
+
+Meaning:
+
+Find strings x such that appending some string from K produces a string belonging to L.
+
+Example:
+
+    L = {abc, abd, bc}
+
+    K = {c,d}
+
+We obtain:
+
+    L/K = {ab}
+
+Because:
+
+    ab + c = abc
+
+    ab + d = abd
+
+## 3. Left Quotient
+
+The left quotient is:
+
+    K\L = {
+        y ∈ Σ* :
+        ∃x ∈ K, xy ∈ L
+    }
+
+It removes a prefix belonging to K.
+
+## 4. ASCII Diagram
+
+Right quotient:
+
+    Original string:
+
+        a b c
+
+        |---| |
+          x   y
+
+    Remove suffix y.
+
+    Result:
+
+        x = ab
+
+## 5. Brzozowski Derivative
+
+For a string a and language L:
+
+    a⁻¹L = {x : ax ∈ L}
+
+This is a special case of left quotient by a singleton language.
+
+It is important in regular-expression derivatives and automata construction.
+
+============================================================
+# 5.13 HOMOMORPHISMS
+============================================================
+
+## 1. Introduction
+
+A homomorphism is a mapping that replaces symbols of one alphabet with strings over another alphabet while preserving concatenation.
+
+It is used in:
+
+- Symbol encoding.
+- Language transformation.
+- Formal grammar theory.
+- Automata theory.
+- Coding theory.
+
+## 2. Formal Definition
+
+Let:
+
+    Σ = Source alphabet
+
+    Γ = Target alphabet
+
+A string homomorphism is a function:
+
+    h : Σ* → Γ*
+
+It satisfies:
+
+    h(ε) = ε
+
+and:
+
+    h(xy) = h(x)h(y)
+
+for all x,y ∈ Σ*.
+
+## 3. Example
+
+Suppose:
+
+    Σ = {a,b}
+
+    Γ = {0,1}
+
+Define:
+
+    h(a) = 01
+
+    h(b) = 1
+
+Now calculate:
+
+    h(abba)
+
+Replace every symbol:
+
+    a → 01
+
+    b → 1
+
+    b → 1
+
+    a → 01
+
+Therefore:
+
+    h(abba) = 01 1 1 01
+
+    h(abba) = 011101
+
+## 4. ASCII Diagram
+
+    Source string:
+
+         a b b a
+         | | | |
+         V V V V
+
+        01 1 1 01
+
+             |
+             V
+
+        Target string:
+
+           011101
+
+## 5. Homomorphic Image of a Language
+
+For language L:
+
+    h(L) = {h(w) : w ∈ L}
+
+Example:
+
+    L = {a,ab,b}
+
+Using:
+
+    h(a) = 0
+
+    h(b) = 1
+
+We obtain:
+
+    h(L) = {0,01,1}
+
+## 6. Important Properties
+
+    h(ε) = ε
+
+    h(xy) = h(x)h(y)
+
+    h(L ∪ M) = h(L) ∪ h(M)
+
+    h(LM) = h(L)h(M)
+
+    h(L*) = h(L)*
+
+Important:
+
+A homomorphism need not be injective.
+
+Different symbols may map to the same string.
+
+A symbol may also map to ε. This is called an erasing homomorphism.
+
+============================================================
+# 5.14 INVERSE HOMOMORPHISMS
+============================================================
+
+## 1. Introduction
+
+Inverse homomorphism is the reverse-image operation associated with a homomorphism.
+
+It identifies strings in the source alphabet whose images belong to a specified target language.
+
+## 2. Formal Definition
+
+Let:
+
+    h : Σ* → Γ*
+
+and:
+
+    K ⊆ Γ*
+
+Then:
+
+    h⁻¹(K) = {
+        w ∈ Σ* : h(w) ∈ K
+    }
+
+This is called the inverse image or preimage of K.
+
+Important:
+
+The notation h⁻¹(K) does not mean that h must have an inverse function.
+
+## 3. Example
+
+Let:
+
+    Σ = {a,b}
+
+    Γ = {0,1}
+
+Define:
+
+    h(a) = 0
+
+    h(b) = 01
+
+Let:
+
+    K = {w ∈ Γ* : w ends in 1}
+
+Consider:
+
+    w = ab
+
+Then:
+
+    h(ab) = h(a)h(b)
+
+          = 0 · 01
+
+          = 001
+
+Since 001 ends in 1:
+
+    ab ∈ h⁻¹(K)
+
+Now consider:
+
+    w = a
+
+Then:
+
+    h(a) = 0
+
+Since 0 does not end in 1:
+
+    a ∉ h⁻¹(K)
+
+## 4. Important Closure Properties
+
+Regular languages are closed under:
+
+1. Union.
+2. Intersection.
+3. Complement.
+4. Concatenation.
+5. Kleene star.
+6. Homomorphism.
+7. Inverse homomorphism.
+
+These closure properties become extremely important in later chapters.
+
+============================================================
+# IMPORTANT MATHEMATICAL DISTINCTIONS
+============================================================
+
+Memorize these distinctions.
+
+1. Empty string versus empty language.
+
+    ε ≠ ∅
+
+2. Empty string versus singleton language.
+
+    ε ≠ {ε}
+
+3. Kleene star versus positive closure.
+
+    L* ≠ L+ in general.
+
+4. Alphabet versus language.
+
+    Alphabet = Set of symbols.
+
+    Language = Set of strings.
+
+5. String concatenation versus language concatenation.
+
+    String: xy
+
+    Language: LM = {xy : x∈L, y∈M}
+
+6. Equality versus inclusion.
+
+    L = M means both inclusions hold.
+
+    L ⊆ M means only one inclusion is required.
+
+7. Homomorphism versus inverse homomorphism.
+
+    h(L) transforms strings forward.
+
+    h⁻¹(K) selects source strings whose images belong to K.
+
+============================================================
+# CHAPTER-LEVEL IMPORTANT THEOREMS
+============================================================
+
+## Theorem 1: Kleene Star Identity
+
+For every language L:
+
+    L* = {ε} ∪ LL*
+
+Proof:
+
+By definition:
+
+    L* = L⁰ ∪ L¹ ∪ L² ∪ ...
+
+We know:
+
+    L⁰ = {ε}
+
+Also:
+
+    LL* = LL⁰ ∪ LL¹ ∪ LL² ...
+
+Therefore:
+
+    LL* = L¹ ∪ L² ∪ L³ ...
+
+Combining:
+
+    {ε} ∪ LL*
+
+    = L⁰ ∪ L¹ ∪ L² ∪ ...
+
+Hence:
+
+    L* = {ε} ∪ LL*
+
+Proved.
+
+## Theorem 2: Positive Closure Identity
+
+For every language L:
+
+    L+ = LL*
+
+Proof:
+
+By definition:
+
+    L+ = L¹ ∪ L² ∪ L³ ...
+
+Also:
+
+    LL* = LL⁰ ∪ LL¹ ∪ LL² ...
+
+Therefore:
+
+    LL* = L¹ ∪ L² ∪ L³ ...
+
+Hence:
+
+    L+ = LL*
+
+Proved.
+
+## Theorem 3: Associativity of Concatenation
+
+For all languages L, M and N:
+
+    (LM)N = L(MN)
+
+Reason:
+
+Both expressions contain exactly the strings:
+
+    xyz
+
+where:
+
+    x ∈ L
+
+    y ∈ M
+
+    z ∈ N
+
+Therefore:
+
+    (LM)N = L(MN)
+
+Proved.
+
+============================================================
+# WORKED MATHEMATICAL PROBLEMS
+============================================================
+
+## Problem 1
+
+Let:
+
+    Σ = {0,1}
+
+Find all strings of length at most 2.
+
+Solution:
+
+Length 0:
+
+    ε
+
+Length 1:
+
+    0,1
+
+Length 2:
+
+    00,01,10,11
+
+Final answer:
+
+    {ε,0,1,00,01,10,11}
+
+Total:
+
+    1 + 2 + 4 = 7
+
+## Problem 2
+
+Let:
+
+    L = {a,ab}
+
+    M = {b}
+
+Find LM and ML.
+
+Solution:
+
+LM:
+
+    a × b  = ab
+
+    ab × b = abb
+
+Therefore:
+
+    LM = {ab,abb}
+
+ML:
+
+    b × a  = ba
+
+    b × ab = bab
+
+Therefore:
+
+    ML = {ba,bab}
+
+Hence:
+
+    LM ≠ ML
+
+## Problem 3
+
+Let:
+
+    L = {ab}
+
+Find:
+
+    L⁰, L¹, L², L*, L+
+
+Solution:
+
+    L⁰ = {ε}
+
+    L¹ = {ab}
+
+    L² = {abab}
+
+    L* = {ε,ab,abab,ababab,...}
+
+    L+ = {ab,abab,ababab,...}
+
+## Problem 4
+
+Prove:
+
+    {ε}L = L
+
+Solution:
+
+By definition:
+
+    {ε}L = {εx : x ∈ L}
+
+Since:
+
+    εx = x
+
+Therefore:
+
+    {ε}L = {x : x ∈ L}
+
+Hence:
+
+    {ε}L = L
+
+## Problem 5
+
+Does language concatenation satisfy right cancellation?
+
+That is, does:
+
+    AB = AC
+
+always imply:
+
+    B = C?
+
+Answer: No.
+
+Counterexample:
+
+    A = {ε,a}
+
+    B = {ε}
+
+    C = {ε,a}
+
+Then:
+
+    AB = {ε,a}
+
+    AC = {ε,a}
+
+But:
+
+    B ≠ C
+
+Therefore, right cancellation is not generally valid.
+
+## Problem 6
+
+Let:
+
+    h(a) = 0
+
+    h(b) = 01
+
+Calculate:
+
+    h(baa)
+
+Solution:
+
+    h(baa) = h(b)h(a)h(a)
+
+            = 01 · 0 · 0
+
+            = 0100
+
+============================================================
+# ADVANCED CONNECTIONS TO RESEARCH
+============================================================
+
+At PhD level, the foundations of formal languages connect to several deeper mathematical topics.
+
+1. Free monoids.
+
+   The set Σ* under concatenation forms a free monoid generated by Σ.
+
+2. Myhill-Nerode theory.
+
+   Language quotients are closely connected to equivalence classes used to characterize regular languages.
+
+3. Syntactic monoids.
+
+   Algebraic structures can characterize regular languages.
+
+4. Brzozowski derivatives.
+
+   Language derivatives provide a method for constructing automata from regular expressions.
+
+5. Formal verification.
+
+   Languages represent sets of possible execution traces and system behaviours.
+
+6. Computational linguistics.
+
+   Formal languages provide mathematical foundations for syntax and parsing.
+
+These connections will be studied in greater depth in subsequent chapters.
+
+============================================================
+# APPLICATIONS
+============================================================
+
+Formal languages are used in:
+
+1. Compiler design.
+2. Lexical analysis.
+3. Syntax analysis.
+4. Programming-language design.
+5. Natural language processing.
+6. Pattern matching.
+7. Regular-expression engines.
+8. Protocol verification.
+9. Formal verification.
+10. Automata construction.
+11. Model checking.
+12. Theoretical analysis of computation.
+
+============================================================
+# CHAPTER 5 — FINAL SUMMARY
+============================================================
+
+| Topic | Fundamental concept |
+|---|---|
+| 5.1 | Alphabet |
+| 5.2 | Symbol |
+| 5.3 | String |
+| 5.4 | String operations |
+| 5.5 | Formal language |
+| 5.6 | Language operations |
+| 5.7 | Kleene closure |
+| 5.8 | Positive closure |
+| 5.9 | Language equivalence |
+| 5.10 | Language inclusion |
+| 5.11 | Language algebra |
+| 5.12 | Language quotients |
+| 5.13 | Homomorphisms |
+| 5.14 | Inverse homomorphisms |
+
+### Most Important Formulas
+
+    Σ* = ⋃ Σⁿ
+
+          n≥0
+
+    Σ+ = Σ* - {ε}
+
+    L* = ⋃ Lⁿ
+
+          n≥0
+
+    L+ = ⋃ Lⁿ
+
+          n≥1
+
+    L* = {ε} ∪ LL*
+
+    L+ = LL* = L*L
+
+    L = M ⇔ (L⊆M and M⊆L)
+
+    LM = {xy : x∈L, y∈M}
+
+    h(xy) = h(x)h(y)
+
+    h(ε) = ε
+
+============================================================
+# CHAPTER 5 — THEORY COMPLETED
+============================================================

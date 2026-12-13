@@ -1,0 +1,747 @@
+# CHAPTER 7 — DETERMINISTIC FINITE AUTOMATA (DFA)
+
+**Phase 3: Finite Automata Theory**  
+**Level: PhD First Year**  
+**Difficulty: Advanced Mathematical Foundations**
+
+This chapter contains all 12 syllabus topics (7.1–7.12). We will complete the theory before proceeding to GATE-level practice.
+
+## Chapter contents
+
+1. 7.1 Mathematical Definition
+2. 7.2 Five-Tuple Representation
+3. 7.3 Transition Functions
+4. 7.4 Extended Transition Functions
+5. 7.5 Language Acceptance
+6. 7.6 DFA Construction Techniques
+7. 7.7 Counting Automata
+8. 7.8 Pattern Recognition
+9. 7.9 Divisibility Automata
+10. 7.10 Product Automata
+11. 7.11 State Distinguishability
+12. 7.12 DFA Equivalence
+
+---
+
+# 7.1 MATHEMATICAL DEFINITION
+
+## 1. Introduction
+
+A Deterministic Finite Automaton (DFA) is an abstract mathematical machine used to recognize patterns in strings.
+
+It reads an input string symbol by symbol and changes its internal state according to a predefined transition function.
+
+A DFA has three fundamental characteristics:
+
+1. It has a finite number of states.
+2. It reads input symbols sequentially.
+3. Its next state is uniquely determined by its current state and input symbol.
+
+The word deterministic means that there is exactly one possible next state for every state-symbol combination.
+
+## 2. Formal Mathematical Definition
+
+A DFA is defined as a five-tuple:
+
+M = (Q, Σ, δ, q0, F)
+
+Where:
+
+- Q = Finite set of states.
+- Σ = Finite input alphabet.
+- δ = Transition function.
+- q0 = Initial state.
+- F = Set of accepting states.
+
+Mathematically:
+
+Q ≠ ∅
+
+Σ is a finite set.
+
+q0 ∈ Q
+
+F ⊆ Q
+
+δ : Q × Σ → Q
+
+The transition function is total and single-valued.
+
+This means every state must have exactly one outgoing transition for each input symbol.
+
+## 3. Example
+
+Construct a DFA that accepts binary strings ending in 1.
+
+Input alphabet:
+
+Σ = {0,1}
+
+States:
+
+Q = {q0,q1}
+
+Initial state:
+
+q0
+
+Final state:
+
+F = {q1}
+
+Transition table:
+
+```text
+       0       1
+     +-------+-------+
+q0   |  q0   |  q1   |
+q1   |  q0   |  q1   |
+     +-------+-------+
+```
+
+State diagram:
+
+```text
+             1
+        +---------+
+        |         |
+        v         |
+ ---> (q0) ----> ((q1))
+        ^          |
+        |          |
+        +----0-----+
+```
+
+Interpretation:
+
+- q0 represents a prefix that does not currently end in 1.
+- q1 represents a prefix that ends in 1.
+
+Examples:
+
+```text
+Input: 101
+
+q0 --1--> q1
+q1 --0--> q0
+q0 --1--> q1
+
+Final state = q1
+
+ACCEPTED
+```
+
+```text
+Input: 100
+
+q0 --1--> q1
+q1 --0--> q0
+q0 --0--> q0
+
+Final state = q0
+
+REJECTED
+```
+
+---
+
+# 7.2 FIVE-TUPLE REPRESENTATION
+
+The five-tuple is the standard mathematical representation of a DFA.
+
+Consider a DFA accepting strings containing an even number of 1s.
+
+Definition:
+
+```text
+M = (Q, Σ, δ, q0, F)
+
+Q = {E,O}
+
+Σ = {0,1}
+
+q0 = E
+
+F = {E}
+```
+
+Here:
+
+E = Even number of 1s.
+
+O = Odd number of 1s.
+
+Transition table:
+
+```text
+       0       1
+     +-------+-------+
+E    |   E   |   O   |
+O    |   O   |   E   |
+     +-------+-------+
+```
+
+Explanation:
+
+- Reading 0 does not change parity.
+- Reading 1 changes even parity to odd.
+- Reading another 1 changes odd parity to even.
+
+Important observation:
+
+The empty string ε is accepted because zero is an even number.
+
+---
+
+# 7.3 TRANSITION FUNCTIONS
+
+The transition function determines how an automaton changes state.
+
+For a DFA:
+
+δ : Q × Σ → Q
+
+It accepts one state and one input symbol and returns exactly one state.
+
+However, we frequently need to process complete strings rather than individual symbols.
+
+For this purpose, we define the extended transition function.
+
+# 7.4 EXTENDED TRANSITION FUNCTIONS
+
+The extended transition function is:
+
+δ* : Q × Σ* → Q
+
+Its recursive definition is:
+
+1. Base case:
+
+δ*(q, ε) = q
+
+2. Recursive case:
+
+δ*(q, xa) = δ(δ*(q,x),a)
+
+Where:
+
+- q is a state.
+- x is a string.
+- a is the final input symbol.
+- ε is the empty string.
+
+## Important theorem
+
+For any state q and strings x,y:
+
+δ*(q,xy) = δ*(δ*(q,x),y)
+
+### Proof
+
+We prove this by induction on the length of y.
+
+Base case:
+
+Let y = ε.
+
+Left side:
+
+δ*(q,xε) = δ*(q,x)
+
+Right side:
+
+δ*(δ*(q,x),ε) = δ*(q,x)
+
+Both sides are equal.
+
+Inductive hypothesis:
+
+Assume:
+
+δ*(q,xy) = δ*(δ*(q,x),y)
+
+Inductive step:
+
+Consider ya, where a ∈ Σ.
+
+Using the recursive definition:
+
+δ*(q,xya)
+
+= δ(δ*(q,xy),a)
+
+Applying the induction hypothesis:
+
+= δ(δ*(δ*(q,x),y),a)
+
+Using the recursive definition again:
+
+= δ*(δ*(q,x),ya)
+
+Therefore:
+
+δ*(q,xy) = δ*(δ*(q,x),y)
+
+Hence proved.
+
+This theorem is extremely useful when proving properties of automata.
+
+---
+
+# 7.5 LANGUAGE ACCEPTANCE
+
+A DFA accepts a string if the state reached after processing the complete input belongs to the accepting-state set.
+
+Formally:
+
+L(M) = {w ∈ Σ* | δ*(q0,w) ∈ F}
+
+Where L(M) is the language accepted by M.
+
+Example:
+
+Consider the even-number-of-1s DFA.
+
+Input:
+
+w = 1100
+
+Computation:
+
+```text
+E --1--> O
+O --1--> E
+E --0--> E
+E --0--> E
+```
+
+Final state:
+
+E
+
+Since E ∈ F:
+
+The string is ACCEPTED.
+
+## Computational complexity
+
+For an input of length n:
+
+- Number of transitions = n.
+- Time complexity = O(n).
+- State storage for a fixed DFA = O(1).
+
+A DFA always finishes processing a finite input.
+
+---
+
+# 7.6 DFA CONSTRUCTION TECHNIQUES
+
+DFA construction is one of the most important skills in automata theory.
+
+The central principle is:
+
+Each state should represent sufficient information about the input processed so far.
+
+## Example: Strings ending in 01
+
+Alphabet:
+
+Σ = {0,1}
+
+We need three states.
+
+```text
+A = No relevant trailing 0
+
+B = Current string ends in 0
+
+C = Current string ends in 01
+```
+
+C is the accepting state.
+
+Transition table:
+
+```text
+       0       1
+     +-------+-------+
+A    |   B   |   A   |
+B    |   B   |   C   |
+C    |   B   |   A   |
+     +-------+-------+
+```
+
+Initial state: A
+
+Final state: C
+
+Examples:
+
+```text
+101  ACCEPTED
+001  ACCEPTED
+1101 ACCEPTED
+010  REJECTED
+111  REJECTED
+```
+
+Important distinction:
+
+A language containing substring 01 is different from a language ending in 01.
+
+DFA design must reflect the exact language definition.
+
+---
+
+# 7.7 COUNTING AUTOMATA
+
+A DFA can perform finite counting.
+
+However, it cannot store an arbitrary unbounded integer.
+
+One important technique is counting modulo k.
+
+Suppose we want to accept strings containing a number of 1s congruent to 2 modulo 3.
+
+Construct three states:
+
+```text
+q0 = Count of 1s ≡ 0 (mod 3)
+
+q1 = Count of 1s ≡ 1 (mod 3)
+
+q2 = Count of 1s ≡ 2 (mod 3)
+```
+
+Transitions:
+
+```text
+       0       1
+     +-------+-------+
+q0   |  q0   |  q1   |
+q1   |  q1   |  q2   |
+q2   |  q2   |  q0   |
+     +-------+-------+
+```
+
+Initial state: q0
+
+Final state: q2
+
+Example:
+
+Input:
+
+11111
+
+Number of 1s = 5
+
+5 mod 3 = 2
+
+Therefore, accepted.
+
+## Important limitation
+
+Consider:
+
+L = {0ⁿ1ⁿ | n ≥ 0}
+
+This language is not regular.
+
+A DFA cannot remember an arbitrary number of 0s and subsequently compare it with the number of 1s.
+
+This limitation motivates more powerful computational models, such as pushdown automata.
+
+---
+
+# 7.8 PATTERN RECOGNITION
+
+Finite automata are widely used for recognizing patterns in strings.
+
+Applications include:
+
+- Lexical analysis.
+- Text searching.
+- Network protocol recognition.
+- Input validation.
+- Pattern matching.
+- Digital circuit design.
+
+For a fixed pattern, states can represent how much of the pattern has been matched.
+
+Example:
+
+Pattern = 101
+
+Possible states:
+
+```text
+q0 = No prefix matched
+
+q1 = Prefix 1 matched
+
+q2 = Prefix 10 matched
+
+q3 = Pattern 101 matched
+```
+
+An important issue is overlapping patterns.
+
+For example:
+
+10101
+
+The pattern 101 occurs more than once.
+
+A correct pattern-recognition automaton must preserve possible overlapping matches.
+
+The longest-suffix-that-is-a-prefix principle provides a systematic construction technique.
+
+---
+
+# 7.9 DIVISIBILITY AUTOMATA
+
+DFA can recognize numbers divisible by a fixed integer.
+
+Consider binary numbers divisible by 3.
+
+Use three states:
+
+```text
+R0 = Remainder 0
+
+R1 = Remainder 1
+
+R2 = Remainder 2
+```
+
+The transition formula is:
+
+New remainder = (2r + b) mod 3
+
+Where:
+
+- r = Current remainder.
+- b = New binary digit.
+
+Transition table:
+
+```text
+       0       1
+     +-------+-------+
+R0   |  R0   |  R1   |
+R1   |  R2   |  R0   |
+R2   |  R1   |  R2   |
+     +-------+-------+
+```
+
+Initial state: R0
+
+Final state: R0
+
+## Why does the formula work?
+
+Suppose the current binary number has value N.
+
+Appending a bit b gives:
+
+N' = 2N + b
+
+Taking modulo 3:
+
+N' mod 3 = (2N+b) mod 3
+
+Therefore, the next remainder depends only on the current remainder and the new bit.
+
+This is precisely the information a DFA needs.
+
+---
+
+# 7.10 PRODUCT AUTOMATA
+
+Product automata combine two DFAs into a single DFA.
+
+Suppose:
+
+M1 = (Q1,Σ,δ1,s1,F1)
+
+M2 = (Q2,Σ,δ2,s2,F2)
+
+The product automaton is:
+
+M = (Q1 × Q2, Σ, δ, (s1,s2), F)
+
+Transition function:
+
+δ((p,q),a) = (δ1(p,a),δ2(q,a))
+
+The product construction can recognize:
+
+1. Union.
+2. Intersection.
+3. Difference.
+4. Symmetric difference.
+
+## Intersection
+
+For intersection:
+
+F = F1 × F2
+
+A product state is accepting only when both component states are accepting.
+
+## Union
+
+For union:
+
+F = {(p,q) | p ∈ F1 or q ∈ F2}
+
+At least one component must be accepting.
+
+## Complement
+
+For a complete DFA:
+
+F' = Q − F
+
+The accepting and non-accepting states are exchanged.
+
+These constructions establish important closure properties of regular languages.
+
+---
+
+# 7.11 STATE DISTINGUISHABILITY
+
+Two states are distinguishable if some input suffix causes one state to accept and the other to reject.
+
+Formally, states p and q are distinguishable if:
+
+There exists x ∈ Σ* such that:
+
+δ*(p,x) ∈ F
+
+and
+
+δ*(q,x) ∉ F
+
+Alternatively, the reverse may hold.
+
+The string x is called a distinguishing suffix.
+
+## Example
+
+Consider the DFA recognizing strings ending in 1.
+
+States:
+
+q0 and q1.
+
+Take:
+
+x = ε
+
+From q0:
+
+q0 is non-accepting.
+
+From q1:
+
+q1 is accepting.
+
+Therefore, q0 and q1 are distinguishable.
+
+## Important theorem
+
+If a DFA contains n reachable, pairwise distinguishable states, then every DFA recognizing the same language requires at least n states.
+
+This result is fundamental to proving DFA minimality.
+
+---
+
+# 7.12 DFA EQUIVALENCE
+
+Two DFAs are equivalent if they recognize exactly the same language.
+
+Formally:
+
+L(M1) = L(M2)
+
+We can decide equivalence using product automata.
+
+## Method: Product construction
+
+Construct a product DFA.
+
+Mark a product state as accepting when exactly one of its component states is accepting.
+
+This recognizes the symmetric difference:
+
+L(M1) △ L(M2)
+
+The two machines are equivalent if and only if:
+
+L(M1) △ L(M2) = ∅
+
+In other words, no accepting product state is reachable from the product start state.
+
+## Complexity
+
+For DFAs with n1 and n2 states:
+
+Maximum product states:
+
+n1 × n2
+
+A graph search can determine whether an accepting product state is reachable.
+
+With explicit transition tables, the running time is:
+
+O(n1 × n2 × |Σ|)
+
+---
+
+# IMPORTANT THEOREMS AND RESULTS
+
+| Result | Significance |
+|---|---|
+| Extended transition identity | Supports string-wise reasoning |
+| DFA acceptance theorem | Characterizes recognized language |
+| Regular-language closure | Union, intersection, complement |
+| Product construction | Combines multiple automata |
+| State distinguishability | Proves states must remain separate |
+| DFA equivalence | Decides equality of recognized languages |
+| Finite-state limitation | Explains why some languages are not regular |
+
+---
+
+# CHAPTER 7 — SUMMARY
+
+A deterministic finite automaton is formally represented by:
+
+M = (Q,Σ,δ,q0,F)
+
+Its main characteristics are:
+
+1. Finite state space.
+2. Deterministic transitions.
+3. Complete transition function.
+4. No additional memory.
+5. Recognition of regular languages.
+
+The most important mathematical concepts are:
+
+- Transition functions.
+- Extended transition functions.
+- Language acceptance.
+- DFA construction.
+- Modular counting.
+- Divisibility automata.
+- Product automata.
+- State distinguishability.
+- DFA equivalence.
+
+These concepts provide the mathematical foundation for NFA theory, regular expressions, automata minimization and the Myhill-Nerode theorem.
+
+---
+

@@ -1,0 +1,685 @@
+# CHAPTER 33 — ADVANCED COMPUTABILITY
+**PhD Level | Theory of Computation | Phase 8**
+
+Chapter 33 is the final chapter of Phase 8 — Computability Theory.
+
+**PDF status:** The chapter PDF could not be generated because the data analysis capability is temporarily unavailable. It may become available again in approximately 19 hours. The following is the study material; it is not yet a downloadable PDF.
+
+---
+
+# CHAPTER CONTENTS
+
+1. 33.1 Rice's Theorem
+2. 33.2 Rice–Shapiro Theorem
+3. 33.3 Semantic Properties
+4. 33.4 Syntactic Properties
+5. 33.5 Arithmetical Hierarchy
+6. 33.6 Sigma and Pi Classes
+7. 33.7 Turing Degrees
+8. 33.8 Many-One Completeness
+9. 33.9 Oracle Computation
+10. 33.10 Relativization
+11. 33.11 Post's Theorem
+12. 33.12 Degree Structures
+
+---
+
+# 33.1 RICE'S THEOREM
+
+## 1. Introduction
+
+Rice's theorem is one of the most important results in computability theory.
+
+It establishes a fundamental limitation on our ability to analyze programs.
+
+Consider the following questions:
+
+- Does a program recognize an empty language?
+- Does a program recognize a finite language?
+- Does a program recognize a regular language?
+- Does a program compute a total function?
+- Do two programs compute the same function?
+
+These questions concern the behavior of programs rather than their source code.
+
+Rice's theorem establishes that every nontrivial semantic property of computable functions is undecidable.
+
+## 2. Mathematical foundation
+
+Let:
+
+- φₑ represent the partial computable function computed by program e.
+- Wₑ represent the domain of program e.
+- P represent a property of computable functions.
+
+A property is called semantic if its truth depends only on the function computed, not on the program representation.
+
+A property is nontrivial if:
+
+1. At least one computable function satisfies it.
+2. At least one computable function does not satisfy it.
+
+## 3. Formal statement
+
+**Rice's Theorem**
+
+Every nontrivial semantic property of partial computable functions is undecidable.
+
+## 4. Examples
+
+| Property | Decidability |
+|---|---|
+| Program computes an empty function | Undecidable |
+| Program computes a finite language | Undecidable |
+| Program recognizes a regular language | Undecidable |
+| Program recognizes a context-free language | Undecidable |
+| Program computes a constant function | Undecidable |
+
+These are nontrivial semantic properties.
+
+## 5. Important distinction
+
+Rice's theorem does not apply to every property of program code.
+
+For example:
+
+- Whether source code contains a particular keyword.
+- Whether a program contains exactly 20 instructions.
+- Whether a program has a particular variable name.
+
+These are syntactic properties.
+
+---
+
+# 33.2 RICE–SHAPIRO THEOREM
+
+Rice–Shapiro strengthens our understanding of semantic properties.
+
+Rice's theorem tells us that certain properties are undecidable.
+
+Rice–Shapiro tells us when such properties can be recognized by an algorithm.
+
+## Fundamental idea
+
+A computably enumerable language is generated gradually.
+
+For example:
+
+```text
+Stage 1: {a}
+Stage 2: {a, b}
+Stage 3: {a, b, c}
+Stage 4: {a, b, c, d}
+       ...
+```
+
+Suppose our property is:
+
+"The language contains at least one string."
+
+We can recognize this property as soon as the first string appears.
+
+However, consider:
+
+"The language is empty."
+
+No finite observation can guarantee that another string will never appear.
+
+This is the fundamental intuition behind Rice–Shapiro.
+
+## Formal characterization
+
+For an extensional class of partial computable functions, its index set is computably enumerable precisely when membership can be witnessed by an effectively enumerable finite amount of positive information.
+
+For c.e. languages, this gives a finite-witness characterization.
+
+### Examples
+
+| Property | Recognizable? |
+|---|---|
+| Language is nonempty | Yes |
+| Language contains a particular string | Yes |
+| Language is empty | No |
+| Language is finite | No |
+
+---
+
+# 33.3 SEMANTIC PROPERTIES
+
+A semantic property describes what a program computes.
+
+Examples:
+
+1. Program terminates on every input.
+2. Program recognizes an empty language.
+3. Program recognizes an infinite language.
+4. Program computes a constant function.
+5. Program recognizes a regular language.
+
+Two programs computing the same function must agree on every semantic property.
+
+Formally:
+
+If
+
+```text
+φₐ = φᵦ
+```
+
+then
+
+```text
+P(φₐ) = P(φᵦ)
+```
+
+Semantic properties are central to Rice's theorem.
+
+---
+
+# 33.4 SYNTACTIC PROPERTIES
+
+A syntactic property depends on the representation of a program.
+
+Examples:
+
+- Number of instructions.
+- Variable names.
+- Presence of a particular keyword.
+- Source-code formatting.
+
+Two programs can compute identical functions but have different syntax.
+
+ASCII diagram:
+
+```text
+Program A                 Program B
+    |                         |
+    v                         v
+Source Code              Source Code
+    |                         |
+    v                         v
+Computation              Computation
+    |                         |
+    +------------+------------+
+                 |
+                 v
+          Same Function
+```
+
+Therefore, syntactic and semantic properties must not be confused.
+
+---
+
+# 33.5 ARITHMETICAL HIERARCHY
+
+The arithmetical hierarchy classifies sets according to the complexity of their logical definitions.
+
+It uses alternating existential and universal quantifiers.
+
+The basic levels are:
+
+```text
+             ARITHMETICAL HIERARCHY
+
+                 Sigma-0-3
+                 Pi-0-3
+                    |
+                 Sigma-0-2
+                 Pi-0-2
+                    |
+                 Sigma-0-1
+                 Pi-0-1
+                    |
+                 Computable Sets
+```
+
+More precisely, the hierarchy consists of nested classes with distinct existential and universal levels.
+
+## Formal definitions
+
+Let R be a computable predicate.
+
+Sigma-zero-one:
+
+```text
+A = {x : exists y R(x,y)}
+```
+
+Pi-zero-one:
+
+```text
+A = {x : for all y R(x,y)}
+```
+
+Sigma-zero-two:
+
+```text
+A = {x : exists y for all z R(x,y,z)}
+```
+
+Pi-zero-two:
+
+```text
+A = {x : for all y exists z R(x,y,z)}
+```
+
+## Important relationships
+
+- Sigma-zero-one corresponds to computably enumerable sets.
+- Pi-zero-one corresponds to co-computably enumerable sets.
+- Delta-zero-one corresponds to computable sets.
+
+An important example is the totality problem:
+
+```text
+TOT = {e : φₑ is defined on every input}
+```
+
+Its logical structure is:
+
+```text
+For every input x,
+there exists a time t
+such that program e halts on x within t steps.
+```
+
+Thus:
+
+```text
+TOT ∈ Pi-zero-two
+```
+
+In fact, TOT is Pi-zero-two-complete under many-one reductions.
+
+---
+
+# 33.6 SIGMA AND PI CLASSES
+
+Sigma and Pi classes describe two complementary forms of logical complexity.
+
+### Sigma classes
+
+They begin with existential quantification.
+
+Example:
+
+```text
+exists x R(n,x)
+```
+
+### Pi classes
+
+They begin with universal quantification.
+
+Example:
+
+```text
+for all x R(n,x)
+```
+
+Important relationships:
+
+```text
+Sigma-0-1 = c.e. sets
+
+Pi-0-1 = co-c.e. sets
+
+Delta-0-1 = decidable sets
+```
+
+The hierarchy continues through arbitrarily many quantifier alternations.
+
+---
+
+# 33.7 TURING DEGREES
+
+Turing degrees measure relative computational power.
+
+## Turing reducibility
+
+A set A is Turing reducible to B if an algorithm can decide A using an oracle for B.
+
+Notation:
+
+```text
+A ≤T B
+```
+
+This means B provides at least as much computational power as required to decide A.
+
+## Turing equivalence
+
+If:
+
+```text
+A ≤T B
+```
+
+and
+
+```text
+B ≤T A
+```
+
+then:
+
+```text
+A ≡T B
+```
+
+Both sets have the same Turing degree.
+
+## ASCII diagram
+
+```text
+             Turing Degrees
+
+                  [0']
+                   |
+                   |
+                  [0]
+```
+
+This is only a simplified illustration. The actual Turing-degree structure branches and contains incomparable degrees.
+
+Here:
+
+- 0 represents the degree of computable sets.
+- 0' represents the degree of the halting problem.
+
+The halting problem is strictly more powerful than ordinary computation.
+
+An important fact:
+
+Not every noncomputable set computes the halting problem.
+
+---
+
+# 33.8 MANY-ONE COMPLETENESS
+
+Many-one reducibility is a fundamental technique for comparing computational problems.
+
+## Definition
+
+A set A is many-one reducible to B if there exists a total computable function f such that:
+
+```text
+x ∈ A  ⇔  f(x) ∈ B
+```
+
+Notation:
+
+```text
+A ≤m B
+```
+
+## ASCII diagram
+
+```text
+          Input x
+             |
+             v
+       Computable f
+             |
+             v
+          f(x)
+             |
+             v
+       Problem B
+             |
+             v
+       Yes / No
+```
+
+## Many-one completeness
+
+A problem B is Sigma-zero-one complete if:
+
+1. B belongs to Sigma-zero-one.
+2. Every Sigma-zero-one problem reduces to B.
+
+The halting problem is Sigma-zero-one complete.
+
+### Important distinction
+
+```text
+Many-one reducibility:
+A ≤m B
+
+Turing reducibility:
+A ≤T B
+```
+
+Many-one reducibility is more restrictive.
+
+If A ≤m B, then A ≤T B.
+
+The converse does not hold in general.
+
+---
+
+# 33.9 ORACLE COMPUTATION
+
+An oracle is an abstract computational device that answers membership questions about a particular set.
+
+An oracle Turing machine can query:
+
+```text
+Is x ∈ A?
+```
+
+The oracle immediately returns:
+
+```text
+YES
+```
+
+or
+
+```text
+NO
+```
+
+## ASCII diagram
+
+```text
+             Input
+               |
+               v
+        Oracle Turing Machine
+               |
+               v
+          Oracle Query
+               |
+               v
+           Oracle A
+               |
+               v
+          YES / NO
+               |
+               v
+          Computation
+               |
+               v
+             Output
+```
+
+Oracle computation helps us investigate relative computability.
+
+## Turing jump
+
+For a set A, define its Turing jump:
+
+```text
+A' = {e : Φₑᴬ(e) halts}
+```
+
+The Turing jump represents the halting problem relative to oracle A.
+
+An important theorem is:
+
+```text
+A <T A'
+```
+
+The jump always produces strictly greater Turing computational power.
+
+---
+
+# 33.10 RELATIVIZATION
+
+Relativization studies whether mathematical results remain valid when computational machines receive oracle access.
+
+It is particularly important in computational complexity theory.
+
+Consider:
+
+```text
+P = NP ?
+```
+
+A relativizing proof technique remains applicable in oracle-based computational worlds.
+
+There exist oracles A and B such that:
+
+```text
+Pᴬ = NPᴬ
+```
+
+while:
+
+```text
+Pᴮ ≠ NPᴮ
+```
+
+Therefore, a purely relativizing proof cannot resolve P versus NP.
+
+Important:
+
+Relativization does not prove that P = NP or P ≠ NP.
+
+It identifies a limitation of a particular family of proof techniques.
+
+---
+
+# 33.11 POST'S THEOREM
+
+Post's theorem connects the arithmetical hierarchy with relative computability.
+
+## Formal statement
+
+For n ≥ 1:
+
+```text
+Sigma-zero-n
+=
+Sets computably enumerable in 0^(n-1)
+```
+
+Similarly:
+
+```text
+Pi-zero-n
+=
+Complements of sets c.e. in 0^(n-1)
+```
+
+And:
+
+```text
+Delta-zero-n
+=
+Sets computable in 0^(n-1)
+```
+
+Here, 0^(n-1) represents the corresponding iterated Turing jump.
+
+## Significance
+
+Post's theorem establishes a deep connection between:
+
+1. Logical quantifier complexity.
+2. Computability.
+3. Oracle computation.
+4. Turing jumps.
+
+It is one of the central structural results of classical recursion theory.
+
+---
+
+# 33.12 DEGREE STRUCTURES
+
+Turing degrees form a rich mathematical structure.
+
+They are not arranged in a simple linear sequence.
+
+Important concepts include:
+
+- Computable degrees.
+- Noncomputable degrees.
+- C.e. degrees.
+- Incomparable degrees.
+- Minimal degrees.
+- Low degrees.
+- High degrees.
+- Turing jumps.
+- Upper bounds and lower bounds.
+
+## Join operation
+
+For sets A and B:
+
+```text
+A ⊕ B
+```
+
+is their effective join.
+
+It combines information from both sets.
+
+A common definition is:
+
+```text
+A ⊕ B =
+{2n : n ∈ A} ∪ {2n+1 : n ∈ B}
+```
+
+The degree of A ⊕ B is the least upper bound of the degrees of A and B.
+
+## Low and high degrees
+
+A set A is low if:
+
+```text
+A' ≡T 0'
+```
+
+A set A is high if:
+
+```text
+A' ≡T 0''
+```
+
+These concepts describe the relative computational strength of the set and its Turing jump.
+
+---
+
+# CHAPTER 33 — FINAL SUMMARY
+
+| Topic | Main Concept |
+|---|---|
+| Rice's theorem | Undecidability of nontrivial semantic properties |
+| Rice–Shapiro | Finite positive information |
+| Semantic properties | Behavior of programs |
+| Syntactic properties | Program representation |
+| Arithmetical hierarchy | Logical complexity |
+| Sigma classes | Existential quantification |
+| Pi classes | Universal quantification |
+| Turing degrees | Relative computational power |
+| Many-one completeness | Computable problem transformations |
+| Oracle computation | Computation with external decision power |
+| Relativization | Oracle-based proof limitations |
+| Post's theorem | Hierarchy and Turing jumps |
+| Degree structures | Organization of computational power |
+
+---

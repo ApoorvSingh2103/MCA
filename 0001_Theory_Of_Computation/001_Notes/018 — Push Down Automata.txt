@@ -1,0 +1,1076 @@
+# CHAPTER 18 — PUSH DOWN AUTOMATA (PDA)
+**PhD Level | Theory of Computation | Phase 5**
+
+Chapter 18 contains 12 syllabus subtopics. We will cover all of them with mathematical foundations, formal definitions, constructions, proofs, ASCII diagrams and worked examples.
+
+**PDF status:** The PDF generation could not be completed because the Data Analysis capability has reached its current usage limit. It may become available again in approximately 21 hours and 37 minutes; this is an estimate, not a guarantee. The chapter explanation is provided below, but no PDF has been created or attached.
+
+---
+
+# PART 1 — FUNDAMENTALS
+
+## 18.1 PDA FUNDAMENTALS
+
+### 1. Introduction
+
+A Pushdown Automaton (PDA) is a computational model that extends a Finite Automaton (FA) by adding an auxiliary memory structure called a Stack.
+
+A finite automaton has only finite memory.
+
+A PDA has:
+1. Finite control (states).
+2. Input tape.
+3. Stack memory.
+
+The stack allows a PDA to recognize certain languages that finite automata cannot recognize.
+
+For example:
+
+L = { aⁿbⁿ | n ≥ 0 }
+
+This language contains:
+
+ε
+ab
+aabb
+aaabbb
+aaaabbbb
+
+A finite automaton cannot recognize this language because it needs to remember an arbitrary number of a's.
+
+A PDA can recognize it using a stack.
+
+### 2. Stack concept
+
+A stack follows LIFO:
+
+Last In, First Out.
+
+Two fundamental operations:
+
+- PUSH: Insert an element.
+- POP: Remove the top element.
+
+Example:
+
+```text
+       PUSH A
+
+        +---+
+        | A |
+        +---+
+        | B |
+        +---+
+        | C |
+        +---+
+        | Z0|
+        +---+
+
+          |
+          v
+
+       POP A
+
+        +---+
+        | B |
+        +---+
+        | C |
+        +---+
+        | Z0|
+        +---+
+```
+
+Here, A is the topmost element.
+
+### 3. Why PDA is important
+
+PDAs are fundamental in:
+
+- Compiler design.
+- Syntax analysis.
+- Programming language parsing.
+- Nested parentheses recognition.
+- Context-free language recognition.
+- Formal verification.
+
+---
+
+## 18.2 FORMAL SEVEN-TUPLE
+
+A Pushdown Automaton is mathematically represented by:
+
+M = (Q, Σ, Γ, δ, q₀, Z₀, F)
+
+Where:
+
+| Symbol | Meaning |
+|---|---|
+| Q | Finite set of states |
+| Σ | Input alphabet |
+| Γ | Stack alphabet |
+| δ | Transition function/relation |
+| q₀ | Initial state |
+| Z₀ | Initial stack symbol |
+| F | Set of final states |
+
+The transition relation for a general NPDA is:
+
+δ : Q × (Σ ∪ {ε}) × Γ → P(Q × Γ*)
+
+P denotes the power set.
+
+This means a transition depends on:
+
+1. Current state.
+2. Current input symbol or ε.
+3. Current stack-top symbol.
+
+It produces:
+
+1. Next state.
+2. Replacement string for the stack-top symbol.
+
+### Example
+
+Consider:
+
+M = (Q, Σ, Γ, δ, q₀, Z₀, F)
+
+Let:
+
+Q = {q₀, q₁}
+
+Σ = {a, b}
+
+Γ = {A, Z₀}
+
+Suppose:
+
+δ(q₀, a, Z₀) = {(q₀, AZ₀)}
+
+This means:
+
+- Current state: q₀
+- Input: a
+- Stack top: Z₀
+- Next state: q₀
+- Replace Z₀ with AZ₀
+
+The stack becomes:
+
+```text
+Before:
+
+   Z0
+
+After:
+
+   A
+   Z0
+```
+
+We use the convention that the leftmost symbol of the stack string is its top.
+
+---
+
+## 18.3 STACK OPERATIONS
+
+A PDA performs operations on the stack.
+
+### Operation 1: PUSH
+
+Push means inserting a new symbol.
+
+Example:
+
+```text
+Initial stack:
+
+   Z0
+
+PUSH A:
+
+   A
+   Z0
+```
+
+### Operation 2: POP
+
+Pop means removing the top symbol.
+
+```text
+Before:
+
+   A
+   B
+   Z0
+
+POP A:
+
+   B
+   Z0
+```
+
+### Operation 3: REPLACE
+
+A PDA can replace the top symbol with multiple symbols.
+
+Example:
+
+A → BC
+
+Before:
+
+```text
+   A
+   Z0
+```
+
+After:
+
+```text
+   B
+   C
+   Z0
+```
+
+### Operation 4: NO CHANGE
+
+A transition may leave the stack unchanged.
+
+Example:
+
+A → A
+
+---
+
+## 18.4 INSTANTANEOUS DESCRIPTIONS
+
+An Instantaneous Description (ID) represents the complete configuration of a PDA at a particular moment.
+
+It is represented as:
+
+(q, w, α)
+
+Where:
+
+- q = Current state.
+- w = Remaining input.
+- α = Current stack content.
+
+Example:
+
+(q₀, aabb, AZ₀)
+
+Means:
+
+- Current state is q₀.
+- Remaining input is aabb.
+- Stack contains AZ₀.
+- A is the topmost symbol.
+
+### Transition notation
+
+The notation:
+
+⊢
+
+represents one computational step.
+
+The notation:
+
+⊢*
+
+represents zero or more computational steps.
+
+Suppose:
+
+(p, β) ∈ δ(q, a, A)
+
+Then:
+
+(q, aw, Aγ) ⊢ (p, w, βγ)
+
+This equation describes:
+
+1. Current state q.
+2. Read input symbol a.
+3. Remove stack-top symbol A.
+4. Replace it with β.
+5. Move to state p.
+
+For an ε-transition:
+
+(q, w, Aγ) ⊢ (p, βγ)
+
+No input symbol is consumed.
+
+---
+
+# PART 2 — ACCEPTANCE METHODS
+
+## 18.5 ACCEPTANCE BY FINAL STATE
+
+A PDA accepts a string by final state if:
+
+1. Entire input is consumed.
+2. The machine reaches a final state.
+
+Mathematically:
+
+L(M) = {w ∈ Σ* | (q₀,w,Z₀) ⊢* (f,ε,α), f ∈ F}
+
+Important:
+
+The stack does not need to be empty.
+
+### Diagram
+
+```text
+       Input
+         |
+         v
+    +----------+
+    |   PDA    |
+    |          |
+    |  Stack   |
+    +----------+
+         |
+         v
+    Final State
+         |
+         v
+      ACCEPT
+```
+
+---
+
+## 18.6 ACCEPTANCE BY EMPTY STACK
+
+A PDA accepts by empty stack if:
+
+1. Entire input is consumed.
+2. Stack becomes empty.
+
+Mathematically:
+
+L(M) = {w ∈ Σ* | (q₀,w,Z₀) ⊢* (q,ε,ε)}
+
+Important:
+
+The machine does not require a final state.
+
+### Diagram
+
+```text
+       Input
+         |
+         v
+    +----------+
+    |   PDA    |
+    |          |
+    |  Stack   |
+    +----------+
+         |
+         v
+    Empty Stack
+         |
+         v
+       ACCEPT
+```
+
+### Difference
+
+| Final State | Empty Stack |
+|---|---|
+| Requires final state | Does not require final state |
+| Stack can contain symbols | Stack must be empty |
+| Entire input consumed | Entire input consumed |
+| Final-state acceptance | Empty-stack acceptance |
+
+---
+
+# PART 3 — EQUIVALENCE OF ACCEPTANCE METHODS
+
+## 18.7 PDA EQUIVALENCE
+
+### Theorem
+
+For every PDA accepting by final state, an equivalent PDA accepting by empty stack can be constructed.
+
+Conversely, for every PDA accepting by empty stack, an equivalent PDA accepting by final state can be constructed.
+
+### Proof: Final State → Empty Stack
+
+Suppose M accepts by final state.
+
+Construct a new PDA M'.
+
+Add:
+
+- New initial state s.
+- New bottom marker Zb.
+- New cleanup state c.
+
+Construction:
+
+1. Start in s.
+2. Initialize the original stack above Zb.
+3. Simulate the original PDA.
+4. When an original final state is reached, enter c using ε.
+5. In c, pop every remaining stack symbol.
+6. Finally pop Zb.
+
+Diagram:
+
+```text
+             Start
+               |
+               v
+              (s)
+               |
+               v
+          Original PDA
+               |
+               v
+          Final State
+               |
+               v
+          Cleanup State
+               |
+               v
+          Pop All Symbols
+               |
+               v
+           Empty Stack
+               |
+               v
+             ACCEPT
+```
+
+The new PDA empties its stack only after the original PDA has reached a final state.
+
+Therefore:
+
+L(M) = L(M')
+
+### Proof: Empty Stack → Final State
+
+Suppose M accepts by empty stack.
+
+Construct M':
+
+1. Introduce a new bottom marker Zb.
+2. Simulate the original PDA.
+3. When the original stack becomes empty, Zb becomes exposed.
+4. Pop Zb using an ε-transition.
+5. Enter a new final state.
+
+Therefore:
+
+L(M) = L(M')
+
+Hence proved.
+
+---
+
+# PART 4 — DETERMINISM AND NONDETERMINISM
+
+## 18.8 NONDETERMINISTIC PDA
+
+An NPDA can have multiple possible transitions from the same configuration.
+
+Example:
+
+```text
+                 a, Z0
+                   |
+                   v
+                +-----+
+                | q0  |
+                +-----+
+                 /   \
+                /     \
+               v       v
+             q1         q2
+```
+
+The machine can choose between multiple computational paths.
+
+A string is accepted if at least one path accepts.
+
+This is called existential acceptance.
+
+Formally:
+
+w ∈ L(M)
+
+If there exists at least one accepting computation for w.
+
+### Example: Palindrome recognition
+
+Consider:
+
+L = {wwᴿ | w ∈ {a,b}*}
+
+Examples:
+
+ε
+aa
+bb
+abba
+baab
+aabbaa
+
+An NPDA can:
+
+1. Read the first half.
+2. Push symbols onto the stack.
+3. Nondeterministically guess the midpoint.
+4. Start popping.
+5. Compare the remaining input with the popped symbols.
+
+---
+
+## 18.9 DETERMINISTIC PDA
+
+A Deterministic Pushdown Automaton (DPDA) has at most one possible move from any configuration.
+
+It cannot freely choose among multiple transitions.
+
+Standard determinism conditions:
+
+1. No two transitions are possible for the same state, input symbol and stack top.
+2. If an ε-transition is defined for a state and stack top, input-consuming transitions for that same pair must not be available.
+
+### DPDA versus NPDA
+
+| DPDA | NPDA |
+|---|---|
+| Deterministic | Nondeterministic |
+| At most one move | Multiple moves possible |
+| Restricted computational power | Greater computational power |
+| Recognizes DCFL | Recognizes CFL |
+| Cannot recognize every CFL | Recognizes every CFL |
+
+Important theorem:
+
+DCFL ⊊ CFL
+
+Deterministic context-free languages form a proper subset of context-free languages.
+
+---
+
+# PART 5 — PDA CONSTRUCTION
+
+## 18.10 PDA CONSTRUCTION TECHNIQUES
+
+This is one of the most important topics in GATE and advanced TOC.
+
+### Example 1: Construct PDA for
+
+L = {aⁿbⁿ | n ≥ 0}
+
+Examples:
+
+ε
+ab
+aabb
+aaabbb
+aaaabbbb
+
+### Step 1: Understand the language
+
+The number of a's must equal the number of b's.
+
+All a's must appear before b's.
+
+### Step 2: Design the stack
+
+For every a:
+
+PUSH A
+
+For every b:
+
+POP A
+
+### Step 3: State design
+
+We need:
+
+q0 = Push phase
+
+q1 = Pop phase
+
+qf = Final state
+
+### ASCII diagram
+
+```text
+              a,Z0 -> AZ0
+              a,A  -> AA
+          +---------------+
+          |               |
+          v               |
+       ->(q0) ------------+
+          |
+          | b,A -> ε
+          |
+          v
+         (q1)
+          |
+          | b,A -> ε
+          |    (loop)
+          |
+          | ε,Z0 -> Z0
+          v
+         (qf)
+```
+
+This is a schematic diagram. For the n=0 case, include an appropriate ε-transition from the initial state to the final state.
+
+### Step 4: Transition explanation
+
+In q0:
+
+- Read a and push A.
+- Continue reading a's.
+
+When the first b appears:
+
+- Move to q1.
+- Pop one A.
+
+In q1:
+
+- Read b.
+- Pop one A.
+
+When input is finished and Z0 is exposed:
+
+- Accept by final state.
+
+### Step 5: Trace the input
+
+Input:
+
+aaabbb
+
+Initial configuration:
+
+(q0, aaabbb, Z0)
+
+After reading first a:
+
+(q0, aabbb, AZ0)
+
+After reading second a:
+
+(q0, abbb, AAZ0)
+
+After reading third a:
+
+(q0, bbb, AAAZ0)
+
+Read first b:
+
+(q1, bb, AAZ0)
+
+Read second b:
+
+(q1, b, AZ0)
+
+Read third b:
+
+(q1, ε, Z0)
+
+The machine reaches the accepting configuration.
+
+Therefore:
+
+aaabbb ∈ L(M)
+
+### Invalid examples
+
+| Input | Reason |
+|---|---|
+| aabbb | More b's than a's |
+| aaabb | More a's than b's |
+| aba | a appears after b |
+| ba | Starts with b |
+
+---
+
+### Example 2: Balanced Parentheses
+
+Language:
+
+L = {Balanced Parentheses}
+
+Examples:
+
+ε
+()
+(())
+()()
+(()())
+ 
+Construction:
+
+For every opening parenthesis:
+
+PUSH A
+
+For every closing parenthesis:
+
+POP A
+
+A closing parenthesis without a matching opening parenthesis causes rejection.
+
+### ASCII diagram
+
+```text
+       Opening (
+             |
+             v
+        PUSH A
+             |
+             v
+       +-----------+
+       |   STACK   |
+       +-----------+
+             |
+             v
+       Closing )
+             |
+             v
+          POP A
+             |
+             v
+      Stack balanced?
+          /     \
+        Yes      No
+         |        |
+         v        v
+       ACCEPT   REJECT
+```
+
+Example:
+
+Input:
+
+(()())
+
+Stack-height progression:
+
+0 → 1 → 2 → 1 → 2 → 1 → 0
+
+The stack never underflows and finishes at zero.
+
+Therefore, the string is balanced.
+
+---
+
+# PART 6 — CFG AND PDA EQUIVALENCE
+
+## 18.11 CFG TO PDA
+
+### Fundamental theorem
+
+Every context-free grammar has an equivalent nondeterministic pushdown automaton.
+
+Mathematically:
+
+For every CFG G, there exists an NPDA P such that:
+
+L(G) = L(P)
+
+### Construction
+
+Suppose:
+
+G = (V, Σ, R, S)
+
+Where:
+
+- V = Variables.
+- Σ = Terminals.
+- R = Production rules.
+- S = Start symbol.
+
+The PDA performs two major operations.
+
+Operation 1:
+
+If the stack top is a variable, replace it using a grammar production.
+
+Operation 2:
+
+If the stack top is a terminal and matches the next input symbol, consume that symbol and pop it.
+
+### Example
+
+Grammar:
+
+S → aSb | ε
+
+This grammar generates:
+
+ε
+ab
+aabb
+aaabbb
+
+For input:
+
+aabb
+
+Derivation:
+
+S → aSb
+
+→ aaSbb
+
+→ aabb
+
+The PDA simulates these production choices using its stack.
+
+### ASCII diagram
+
+```text
+        Start
+          |
+          v
+    Push Start Symbol
+          |
+          v
+    +-------------+
+    | Expand CFG  |
+    | Productions |
+    +-------------+
+          |
+          v
+    Match Terminals
+          |
+          v
+    Consume Input
+          |
+          v
+      Stack Empty
+          |
+          v
+        ACCEPT
+```
+
+### Why nondeterminism?
+
+A grammar may have multiple production rules for the same variable.
+
+The PDA must choose among them.
+
+Nondeterminism allows it to explore these alternatives.
+
+---
+
+## 18.12 PDA TO CFG
+
+### Fundamental theorem
+
+Every language accepted by an NPDA is context-free.
+
+Mathematically:
+
+For every NPDA P, there exists a CFG G such that:
+
+L(P) = L(G)
+
+### Main idea
+
+We convert PDA computations into grammar productions.
+
+The important concept is:
+
+A grammar variable represents a computation that removes a particular stack symbol.
+
+Introduce variables:
+
+[pAq]
+
+Interpretation:
+
+[pAq] generates all strings that take the PDA:
+
+- From state p.
+- With A on top of the stack.
+- To state q.
+- After completely removing A.
+- Without disturbing the stack below A.
+
+### Construction intuition
+
+Suppose a PDA pushes B and C while replacing A.
+
+It must eventually remove B before it can remove C.
+
+This nested behavior can be represented using grammar productions.
+
+A schematic production is:
+
+[pAq] → a[rBs][sCq]
+
+Here:
+
+- B is removed first.
+- C is removed afterward.
+- s represents the intermediate state.
+
+The exact production indices depend on the PDA transition and stack convention.
+
+### Why this works
+
+The stack follows LIFO order.
+
+Grammar derivations also support nested structures.
+
+Therefore, a grammar can represent the computations of a PDA.
+
+The formal proof is established by induction on the structure of the stack-removal computation.
+
+---
+
+# PART 7 — MOST IMPORTANT THEOREMS
+
+### Theorem 1: PDA-CFG Equivalence
+
+A language is context-free if and only if some NPDA accepts it.
+
+Proof:
+
+Forward direction:
+
+CFG → NPDA.
+
+The PDA simulates grammar derivations.
+
+Reverse direction:
+
+NPDA → CFG.
+
+The grammar represents stack-removal computations.
+
+Therefore:
+
+CFL = Languages recognized by NPDAs.
+
+### Theorem 2: Acceptance Equivalence
+
+For nondeterministic PDAs:
+
+Acceptance by final state is equivalent to acceptance by empty stack.
+
+### Theorem 3: Regular Languages Are Context-Free
+
+Every regular language is context-free.
+
+Reason:
+
+A PDA can simulate a finite automaton without using its stack.
+
+Thus:
+
+REG ⊆ CFL
+
+### Theorem 4: Deterministic CFLs Are a Proper Subclass of CFLs
+
+DCFL ⊊ CFL
+
+Some context-free languages require nondeterministic stack control.
+
+---
+
+# PART 8 — EXPRESSIVE POWER AND LIMITATIONS
+
+A PDA recognizes languages such as:
+
+1. {aⁿbⁿ | n ≥ 0}
+2. Balanced parentheses.
+3. Nested programming-language structures.
+4. Many arithmetic expression languages.
+
+However, a single-stack PDA cannot recognize every nonregular language.
+
+Examples of non-context-free languages:
+
+L1 = {aⁿbⁿcⁿ | n ≥ 0}
+
+L2 = {ww | w ∈ {a,b}*}
+
+These require dependencies that cannot generally be handled by a single LIFO stack.
+
+This illustrates the computational hierarchy:
+
+```text
+Finite Automata
+      |
+      v
+Pushdown Automata
+      |
+      v
+Turing Machines
+```
+
+Each model has a different computational capability.
+
+---
+
+# PART 9 — COMMON MISCONCEPTIONS
+
+1. PDA is not simply an NFA with extra states.
+2. A PDA cannot access arbitrary stack positions.
+3. Final-state acceptance does not require an empty stack.
+4. Empty-stack acceptance does not require a final state.
+5. The complete input must be consumed for acceptance.
+6. One accepting NPDA branch is sufficient.
+7. Every CFG has an equivalent NPDA.
+8. Every NPDA has an equivalent CFG.
+9. DPDA and NPDA are not equivalent in expressive power.
+10. A single stack cannot recognize every nonregular language.
+
+---
+
+# PART 10 — CHAPTER SUMMARY
+
+| Topic | Important Result |
+|---|---|
+| PDA fundamentals | Finite control + stack |
+| Seven-tuple | Formal PDA representation |
+| Stack operations | Push, pop, replace |
+| Instantaneous descriptions | Configuration representation |
+| Final-state acceptance | Reach a final state |
+| Empty-stack acceptance | Empty the stack |
+| Acceptance equivalence | Both modes recognize CFLs |
+| NPDA | Nondeterministic computation |
+| DPDA | Deterministic computation |
+| PDA construction | Stack-based language recognition |
+| CFG to PDA | Grammar simulation |
+| PDA to CFG | Computation-to-grammar conversion |
+
+### Most important equation
+
+**CFL = Languages accepted by NPDAs**
+
+---
+
+# CHAPTER 18 — THEORY COMPLETED
+
+**Progress tracker**
+
+| Parameter | Status |
+|---|---|
+| Phase 5 | In Progress |
+| Chapter 18 | Theory Completed |
+| Practice | Not Started |
+| Total Chapters Completed | 0/50 |
+| Current Chapter | 18 |
+| Next Chapter | 19 |

@@ -1,0 +1,1231 @@
+# CHAPTER 8 — NONDETERMINISTIC FINITE AUTOMATA (NFA)
+
+**Subject:** Theory of Computation  
+**Level:** PhD 1st Year  
+**Phase:** 3 — Finite Automata Theory  
+**Chapter:** 8  
+**Difficulty:** Advanced  
+**Prerequisite:** Chapter 7 — Deterministic Finite Automata (DFA)
+
+📘 **Complete chapter notes PDF:**  
+:chatgpt-content-reference{index="0"}[Download Chapter 8 — Nondeterministic Finite Automata](sandbox:/mnt/data/Chapter_8_Nondeterministic_Finite_Automata.pdf)
+
+---
+
+# CHAPTER CONTENTS
+
+1. 8.1 NFA Fundamentals
+2. 8.2 Formal Definition
+3. 8.3 Nondeterministic Computation
+4. 8.4 Multiple Transitions
+5. 8.5 Missing Transitions
+6. 8.6 Epsilon Transitions
+7. 8.7 Epsilon Closure
+8. 8.8 Subset Construction
+9. 8.9 NFA to DFA Conversion
+10. 8.10 State Complexity
+11. 8.11 NFA Equivalence
+
+Additional material:
+- Important theorems and proofs.
+- Mathematical derivations.
+- Worked examples.
+- ASCII diagrams.
+- Computational simulation.
+- Applications.
+- Common misconceptions.
+- GATE-level practice preparation.
+
+============================================================
+# 8.1 NFA FUNDAMENTALS
+============================================================
+
+## 1. Introduction
+
+NFA stands for Nondeterministic Finite Automaton.
+
+It is a mathematical computational model used to recognize regular languages.
+
+NFA is an extension of DFA.
+
+In a DFA, when the machine is in a particular state and reads an input symbol, exactly one next state is determined.
+
+In an NFA, the machine may have:
+
+1. Zero possible next states.
+2. Exactly one possible next state.
+3. Multiple possible next states.
+
+This is the fundamental difference between DFA and NFA.
+
+### Example
+
+Consider an alphabet:
+
+Sigma = {0,1}
+
+Suppose an automaton is in state q0 and reads input 0.
+
+In DFA:
+
+delta(q0,0) = q1
+
+Only one next state exists.
+
+In NFA:
+
+delta(q0,0) = {q1,q2}
+
+Two possible next states exist.
+
+The machine can conceptually explore both computational possibilities.
+
+### ASCII Diagram
+
+```text
+             0
+        +----------> q1
+        |
+       q0
+        |
+        +----------> q2
+             0
+```
+
+Both transitions are valid.
+
+### Important Concept: Existential Acceptance
+
+An NFA accepts an input if AT LEAST ONE complete computational path reaches an accepting state after consuming the entire input.
+
+Mathematically:
+
+w belongs to L(N)
+
+if and only if
+
+There exists an accepting computation path for w.
+
+This is called existential acceptance.
+
+It is one of the most important concepts in automata theory.
+
+### DFA vs NFA
+
+| Property | DFA | NFA |
+|---|---|---|
+| Full form | Deterministic Finite Automaton | Nondeterministic Finite Automaton |
+| Next states | Exactly one | Zero, one or multiple |
+| Transition function | Q × Sigma → Q | Q × Sigma → P(Q) |
+| Epsilon transitions | Not allowed | Allowed in epsilon-NFA |
+| Missing transitions | Not allowed in complete DFA | Allowed |
+| Computation paths | One | Multiple possible |
+| Acceptance | Unique path accepts | At least one path accepts |
+| Expressive power | Regular languages | Regular languages |
+
+Important result:
+
+**NFA and DFA have exactly the same expressive power.**
+
+Both recognize regular languages.
+
+============================================================
+# 8.2 FORMAL DEFINITION OF NFA
+============================================================
+
+An NFA is formally represented using a five-tuple:
+
+M = (Q, Sigma, delta, q0, F)
+
+Where:
+
+1. Q = Finite set of states.
+2. Sigma = Input alphabet.
+3. delta = Transition function.
+4. q0 = Initial state.
+5. F = Set of final states.
+
+Mathematically:
+
+Q is a finite nonempty set.
+
+Sigma is a finite alphabet.
+
+q0 belongs to Q.
+
+F is a subset of Q.
+
+For an ordinary NFA:
+
+delta : Q × Sigma → P(Q)
+
+Here:
+
+P(Q) = Power set of Q.
+
+The power set contains every possible subset of Q.
+
+### Example
+
+Let:
+
+Q = {q0,q1,q2}
+
+Then:
+
+P(Q) = {
+{},
+{q0},
+{q1},
+{q2},
+{q0,q1},
+{q0,q2},
+{q1,q2},
+{q0,q1,q2}
+}
+
+Therefore:
+
+|P(Q)| = 2³ = 8
+
+This explains why an NFA transition can return multiple states.
+
+### Mathematical Example
+
+Suppose:
+
+delta(q0,0) = {q1,q2}
+
+delta(q0,1) = {q0}
+
+delta(q1,0) = {q2}
+
+delta(q1,1) = {}
+
+The empty set means that no transition exists.
+
+### Important Difference
+
+DFA:
+
+delta(q,a) returns one state.
+
+NFA:
+
+delta(q,a) returns a set of states.
+
+This distinction is essential for understanding subset construction.
+
+============================================================
+# 8.3 NONDETERMINISTIC COMPUTATION
+============================================================
+
+Nondeterministic computation means that multiple possible computational paths may exist for the same input.
+
+Consider:
+
+```text
+             a
+        +---------> q1
+        |
+       q0
+        |
+        +---------> q2
+             a
+```
+
+Suppose:
+
+q1 is accepting.
+
+q2 is not accepting.
+
+When the machine reads a, two possible paths exist.
+
+Path 1:
+
+q0 → q1
+
+Path 2:
+
+q0 → q2
+
+Because q1 is accepting, the input is accepted.
+
+The second path does not invalidate the first path.
+
+### Formal Acceptance Condition
+
+Let:
+
+M = (Q,Sigma,delta,q0,F)
+
+Then:
+
+L(M) = {w ∈ Sigma* | at least one complete path on w ends in F}
+
+Important:
+
+The complete input must be consumed.
+
+Reaching a final state before consuming the entire input is insufficient.
+
+### Worked Example
+
+Consider the language:
+
+L = {w ∈ {0,1}* | w contains substring 01}
+
+We construct an NFA.
+
+States:
+
+Q = {q0,q1,q2}
+
+Initial state:
+
+q0
+
+Final state:
+
+F = {q2}
+
+Transitions:
+
+delta(q0,0) = {q0,q1}
+
+delta(q0,1) = {q0}
+
+delta(q1,1) = {q2}
+
+Other transitions are empty.
+
+### ASCII Diagram
+
+```text
+              0,1
+           +-------+
+           |       |
+           v       |
+          (q0) ----+
+           |
+           | 0
+           v
+          (q1)
+           |
+           | 1
+           v
+         ((q2))
+```
+
+Here q0 has loops on both 0 and 1, along with an additional transition on 0 to q1.
+
+### Test Input
+
+w = 10110
+
+One accepting path:
+
+q0 --1--> q0
+
+q0 --0--> q1
+
+q1 --1--> q2
+
+The remaining symbols must be consumed along a valid continuation; in this particular NFA, q2 has no outgoing transitions, so this path does not accept 10110.
+
+Instead, choose the occurrence of 01 followed by no remaining symbols for a string such as:
+
+w = 101
+
+Path:
+
+q0 --1--> q0
+
+q0 --0--> q1
+
+q1 --1--> q2
+
+Therefore:
+
+101 is accepted.
+
+============================================================
+# 8.4 MULTIPLE TRANSITIONS
+============================================================
+
+Multiple transitions mean that one state can have several possible destinations for the same input symbol.
+
+Example:
+
+delta(q0,a) = {q1,q2}
+
+This means:
+
+When the machine reads a in q0, it may move to q1 or q2.
+
+### Diagram
+
+```text
+             a
+        +---------> q1
+        |
+       q0
+        |
+        +---------> q2
+             a
+```
+
+### Mathematical Interpretation
+
+Suppose:
+
+Q = {q0,q1,q2,q3}
+
+Transitions:
+
+delta(q0,a) = {q1,q2}
+
+delta(q1,b) = {q3}
+
+delta(q2,c) = {q3}
+
+Then:
+
+Input ab:
+
+q0 → q1 → q3
+
+Input ac:
+
+q0 → q2 → q3
+
+Both strings are accepted if q3 is a final state.
+
+### Important Observation
+
+An NFA does not assign probabilities to its transitions.
+
+It simply represents possible computational paths.
+
+============================================================
+# 8.5 MISSING TRANSITIONS
+============================================================
+
+An NFA does not require every state to have a transition for every input symbol.
+
+Example:
+
+delta(q0,0) = {q1}
+
+delta(q0,1) = {}
+
+The empty set indicates that no transition exists.
+
+### What happens?
+
+Suppose the machine is in q0 and reads 1.
+
+The corresponding computational branch stops.
+
+This branch cannot accept.
+
+However, another branch may still accept the input.
+
+### Dead State vs Missing Transition
+
+These concepts are related but different.
+
+Missing transition:
+
+No valid next state exists.
+
+Dead state:
+
+A state from which acceptance cannot be reached.
+
+In a complete DFA, missing transitions are commonly represented using a dead or sink state.
+
+In an NFA, an empty transition set is sufficient.
+
+============================================================
+# 8.6 EPSILON TRANSITIONS
+============================================================
+
+This is one of the most important concepts in NFA theory.
+
+An epsilon transition allows the automaton to change its state without consuming any input symbol.
+
+Notation:
+
+ε
+
+Example:
+
+q0 --ε--> q1
+
+This means:
+
+The automaton can move from q0 to q1 without reading an input character.
+
+### ASCII Diagram
+
+```text
+       epsilon
+   q0 ----------> q1
+```
+
+### Important Properties
+
+1. Epsilon is not an element of the input alphabet.
+2. Epsilon transitions consume no input.
+3. They can occur before reading input.
+4. They can occur between input symbols.
+5. They can occur after consuming the input.
+6. Multiple epsilon transitions may occur consecutively.
+
+### Example
+
+Suppose:
+
+q0 --ε--> q1
+
+q1 --ε--> q2
+
+q2 --a--> q3
+
+The machine can reach q3 by consuming only one input symbol:
+
+a
+
+The epsilon transitions consume nothing.
+
+### Why Are Epsilon Transitions Useful?
+
+They simplify automaton construction.
+
+They are particularly useful when constructing automata for:
+
+- Union of regular languages.
+- Concatenation of regular languages.
+- Kleene star.
+- Regular expressions.
+
+An NFA with epsilon transitions is commonly called an epsilon-NFA or ε-NFA.
+
+============================================================
+# 8.7 EPSILON CLOSURE
+============================================================
+
+Epsilon closure is a fundamental operation used in epsilon-NFA computation.
+
+### Definition
+
+The epsilon closure of a state q is the set of all states reachable from q using zero or more epsilon transitions.
+
+Notation:
+
+E(q)
+
+or
+
+ε-closure(q)
+
+Important:
+
+The original state must always be included.
+
+Why?
+
+Because zero epsilon transitions are allowed.
+
+### Example
+
+Consider:
+
+```text
+q0 --ε--> q1 --ε--> q2
+              |
+              |
+              ε
+              v
+              q3 --ε--> q4
+```
+
+Then:
+
+E(q0) = {q0,q1,q2,q3,q4}
+
+E(q1) = {q1,q2,q3,q4}
+
+E(q2) = {q2}
+
+E(q3) = {q3,q4}
+
+E(q4) = {q4}
+
+### Epsilon Closure of a Set
+
+If:
+
+S = {q0,q3}
+
+Then:
+
+E(S) = E(q0) ∪ E(q3)
+
+Therefore:
+
+E(S) = {q0,q1,q2,q3,q4}
+
+### Algorithm
+
+1. Start with the given state.
+2. Add all states reachable through epsilon transitions.
+3. Continue exploring newly discovered states.
+4. Stop when no new states can be discovered.
+
+### Important Properties
+
+1. q belongs to E(q).
+2. E(q) may contain multiple states.
+3. E(q) contains all epsilon-reachable states.
+4. E(E(q)) = E(q).
+
+The last property is called idempotence of epsilon closure.
+
+============================================================
+# 8.8 SUBSET CONSTRUCTION
+============================================================
+
+Subset construction is also called the powerset construction.
+
+It converts an NFA into an equivalent DFA.
+
+This is a fundamental theorem in automata theory.
+
+### Main Idea
+
+Each DFA state represents a subset of NFA states.
+
+Suppose:
+
+NFA states = {q0,q1,q2}
+
+Possible DFA states include:
+
+A = {q0}
+
+B = {q0,q1}
+
+C = {q1,q2}
+
+D = {q0,q1,q2}
+
+The DFA tracks all possible states of the NFA simultaneously.
+
+### Mathematical Definition
+
+Suppose:
+
+NFA:
+
+N = (Q,Sigma,delta,q0,F)
+
+Equivalent DFA:
+
+D = (P,Sigma,Delta,S0,FD)
+
+Where:
+
+P is a collection of reachable subsets of Q.
+
+Initial state:
+
+S0 = {q0}
+
+Transition function:
+
+Delta(S,a) = Union of delta(q,a), for every q in S.
+
+Final states:
+
+FD = {S ⊆ Q | S ∩ F ≠ ∅}
+
+Important:
+
+A DFA subset is accepting if it contains at least one NFA accepting state.
+
+### Worked Example
+
+Consider:
+
+Q = {q0,q1,q2}
+
+Sigma = {a,b}
+
+Initial state:
+
+q0
+
+Final state:
+
+F = {q2}
+
+Transitions:
+
+delta(q0,a) = {q0,q1}
+
+delta(q0,b) = {q0}
+
+delta(q1,b) = {q2}
+
+All other transitions are empty.
+
+### Step 1: Initial DFA State
+
+A = {q0}
+
+### Step 2: Calculate Transitions
+
+From A:
+
+On a:
+
+delta(q0,a) = {q0,q1}
+
+Therefore:
+
+A --a--> B
+
+Where:
+
+B = {q0,q1}
+
+On b:
+
+delta(q0,b) = {q0}
+
+Therefore:
+
+A --b--> A
+
+### Step 3: Process B
+
+B = {q0,q1}
+
+On a:
+
+delta(q0,a) ∪ delta(q1,a)
+
+= {q0,q1} ∪ {}
+
+= {q0,q1}
+
+Therefore:
+
+B --a--> B
+
+On b:
+
+delta(q0,b) ∪ delta(q1,b)
+
+= {q0} ∪ {q2}
+
+= {q0,q2}
+
+Therefore:
+
+B --b--> C
+
+Where:
+
+C = {q0,q2}
+
+### Step 4: Process C
+
+C = {q0,q2}
+
+On a:
+
+{q0,q1} ∪ {}
+
+= {q0,q1}
+
+Therefore:
+
+C --a--> B
+
+On b:
+
+{q0} ∪ {}
+
+= {q0}
+
+Therefore:
+
+C --b--> A
+
+### Step 5: Final DFA
+
+| DFA State | NFA Subset | a | b |
+|---|---|---|---|
+| A | {q0} | B | A |
+| B | {q0,q1} | B | C |
+| C | {q0,q2} | B | A |
+
+Final DFA state:
+
+C
+
+Because:
+
+C ∩ F = {q2}
+
+### ASCII Diagram
+
+```text
+              a
+         +--------+
+         |        |
+         v        |
+       ->A ------>B
+         ^         |
+         |         | b
+         |         v
+         +--------C*
+              b
+```
+
+The exact transitions are given in the table above.
+
+============================================================
+# 8.9 NFA TO DFA CONVERSION
+============================================================
+
+The general conversion algorithm is:
+
+Step 1:
+
+Identify all NFA states.
+
+Step 2:
+
+Identify the initial state.
+
+Step 3:
+
+Create the initial DFA subset.
+
+Step 4:
+
+Calculate transitions for every alphabet symbol.
+
+Step 5:
+
+Generate new subsets whenever necessary.
+
+Step 6:
+
+Repeat until no new subsets are generated.
+
+Step 7:
+
+Identify accepting subsets.
+
+Step 8:
+
+Construct the final DFA transition table.
+
+### Special Case: Epsilon-NFA
+
+For epsilon-NFA conversion, epsilon closure must be included.
+
+Initial state:
+
+S0 = E({q0})
+
+Transition:
+
+Delta(S,a) = E(Union of delta(q,a), for q in S)
+
+Final subsets:
+
+FD = {S | S ∩ F ≠ ∅}
+
+### Common Mistakes
+
+1. Forgetting epsilon closure.
+2. Taking only one transition instead of all possible transitions.
+3. Forgetting to calculate newly generated subsets.
+4. Incorrectly identifying final subsets.
+5. Treating epsilon as an ordinary input symbol.
+
+============================================================
+# 8.10 STATE COMPLEXITY
+============================================================
+
+State complexity studies the number of states required to represent a language or automaton.
+
+Suppose an NFA contains n states.
+
+The maximum possible number of subsets is:
+
+2^n
+
+Therefore:
+
+An n-state NFA can be converted into a DFA containing at most 2^n states.
+
+### Example
+
+If:
+
+n = 3
+
+Maximum DFA states:
+
+2³ = 8
+
+If:
+
+n = 5
+
+Maximum DFA states:
+
+2⁵ = 32
+
+If:
+
+n = 10
+
+Maximum DFA states:
+
+2¹⁰ = 1024
+
+### Important Theoretical Result
+
+The subset construction can cause exponential state growth.
+
+However, not every NFA produces an exponentially large DFA.
+
+Some NFAs produce much smaller equivalent DFAs.
+
+The exponential upper bound is nevertheless asymptotically tight: there are families of NFAs for which exponentially many DFA states are necessary.
+
+============================================================
+# 8.11 NFA EQUIVALENCE
+============================================================
+
+Two automata are equivalent if they recognize exactly the same language.
+
+Mathematical definition:
+
+L(M1) = L(M2)
+
+This means:
+
+For every input string w:
+
+w ∈ L(M1) if and only if w ∈ L(M2).
+
+### How to Check Equivalence?
+
+A standard approach:
+
+1. Convert both NFAs into equivalent DFAs.
+2. Construct their product automaton.
+3. Identify states where exactly one component is accepting.
+4. Check whether any such state is reachable from the product initial state.
+
+If no such state is reachable, the automata are equivalent.
+
+If such a state is reachable, a path to it gives a string that distinguishes the automata.
+
+### Mathematical Concept
+
+The symmetric difference of two languages is:
+
+L1 △ L2
+
+= (L1 − L2) ∪ (L2 − L1)
+
+Two automata are equivalent precisely when:
+
+L1 △ L2 = ∅
+
+This gives another way to formulate the equivalence problem.
+
+============================================================
+# IMPORTANT THEOREMS AND PROOFS
+============================================================
+
+## Theorem 1: Every NFA Has an Equivalent DFA
+
+Statement:
+
+For every NFA, there exists a DFA recognizing exactly the same language.
+
+Proof:
+
+Let:
+
+N = (Q,Sigma,delta,q0,F)
+
+Construct a DFA:
+
+D = (P,Sigma,Delta,S0,FD)
+
+Where:
+
+S0 = {q0}
+
+Delta(S,a) = Union of delta(q,a) for every q in S.
+
+FD = {S | S ∩ F ≠ ∅}
+
+We prove that both automata recognize the same language.
+
+Base Case:
+
+For empty input ε, the NFA is in its initial state q0.
+
+The DFA is in subset {q0}.
+
+Both represent the same reachable state.
+
+Inductive Hypothesis:
+
+Assume that after reading an arbitrary string w, the DFA represents exactly all NFA states reachable after reading w.
+
+Inductive Step:
+
+Consider the string wa.
+
+After reading a, the NFA can move from any currently reachable state q to any state in delta(q,a).
+
+The union of all these destinations is:
+
+Union of delta(q,a), for q in S.
+
+This is exactly the DFA transition definition.
+
+Therefore, the DFA correctly represents all possible NFA states after reading wa.
+
+Acceptance:
+
+The DFA accepts if its current subset contains at least one accepting NFA state.
+
+This is exactly the NFA acceptance condition.
+
+Hence:
+
+L(D) = L(N)
+
+Q.E.D.
+
+## Theorem 2: DFA and NFA Have Equal Expressive Power
+
+Statement:
+
+The class of languages recognized by DFAs is identical to the class recognized by NFAs.
+
+Proof:
+
+First direction:
+
+Every DFA is an NFA.
+
+A deterministic transition can be represented as a singleton set in an NFA.
+
+Therefore:
+
+DFA languages ⊆ NFA languages.
+
+Second direction:
+
+By Theorem 1, every NFA has an equivalent DFA.
+
+Therefore:
+
+NFA languages ⊆ DFA languages.
+
+Combining both:
+
+DFA languages = NFA languages.
+
+Thus, both models recognize exactly the regular languages.
+
+Q.E.D.
+
+## Theorem 3: Epsilon Transitions Do Not Increase Expressive Power
+
+Statement:
+
+Every epsilon-NFA has an equivalent NFA without epsilon transitions.
+
+Construction:
+
+Let E(q) denote the epsilon closure of q.
+
+Define:
+
+delta'(q,a) = E(Union of delta(p,a), for p in E(q))
+
+Define the new final-state set:
+
+F' = {q | E(q) ∩ F ≠ ∅}
+
+The new automaton incorporates all epsilon movements into its transition function and final-state definition.
+
+Proof idea:
+
+The new automaton simulates the epsilon-NFA by including all states reachable through epsilon transitions before consuming an input symbol and after the transition.
+
+By induction on input length, both automata have equivalent reachable-state sets after every input prefix, with epsilon reachability accounted for.
+
+The accepting-state definition ensures that acceptance is preserved.
+
+Therefore, both recognize the same language.
+
+Q.E.D.
+
+============================================================
+# ADVANCED PROBLEM-SOLVING TECHNIQUES
+============================================================
+
+### Technique 1: Pattern Recognition
+
+For a language containing a particular substring:
+
+- Use a scanning state.
+- Add a branching transition when the first pattern symbol appears.
+- Create a chain matching the remaining symbols.
+- Make the final chain state accepting.
+
+### Technique 2: Union of Languages
+
+For:
+
+L = L1 ∪ L2
+
+Create a new initial state.
+
+Add epsilon transitions to both component automata.
+
+### Technique 3: Concatenation
+
+For:
+
+L = L1L2
+
+Connect accepting states of the first automaton to the initial state of the second using epsilon transitions.
+
+### Technique 4: Kleene Star
+
+For:
+
+L = L1*
+
+Introduce a new initial state that is also accepting.
+
+Use epsilon transitions to enter the original automaton and repeat its computation.
+
+============================================================
+# APPLICATIONS OF NFA
+============================================================
+
+1. Lexical analysis in compiler design.
+2. Regular expression matching.
+3. Pattern recognition.
+4. Text processing.
+5. Protocol verification.
+6. Model checking.
+7. Formal verification.
+8. Language processing.
+9. Finite-state system modeling.
+10. Computational linguistics.
+
+============================================================
+# COMMON MISCONCEPTIONS
+============================================================
+
+| Misconception | Correct Concept |
+|---|---|
+| Every NFA path must accept | Only one complete accepting path is required |
+| NFA is more powerful than DFA | Both recognize regular languages |
+| Epsilon consumes an input symbol | Epsilon consumes no input |
+| Missing transition rejects the entire NFA | It only kills that branch |
+| Every subset must be final | At least one final state must be present |
+| Every NFA generates 2^n DFA states | 2^n is only an upper bound |
+| Reaching a final state is sufficient | Entire input must be consumed |
+
+============================================================
+# CHAPTER 8 — FINAL SUMMARY
+============================================================
+
+Important definitions:
+
+NFA:
+
+M = (Q,Sigma,delta,q0,F)
+
+Transition function:
+
+delta : Q × Sigma → P(Q)
+
+Epsilon-NFA:
+
+delta : Q × (Sigma ∪ {ε}) → P(Q)
+
+Epsilon closure:
+
+E(q) = All states reachable through zero or more epsilon transitions.
+
+Subset construction:
+
+Delta(S,a) = Union of delta(q,a), for q in S.
+
+Final DFA states:
+
+FD = {S | S ∩ F ≠ ∅}
+
+Maximum DFA states:
+
+2^n
+
+Important theorems:
+
+1. Every NFA has an equivalent DFA.
+2. DFA and NFA recognize exactly the regular languages.
+3. Epsilon transitions do not increase expressive power.
+
+---
+
+# CHAPTER 8 — COMPLETION STATUS
+
+| Component | Status |
+|---|---|
+| 8.1 NFA Fundamentals | Covered |
+| 8.2 Formal Definition | Covered |
+| 8.3 Nondeterministic Computation | Covered |
+| 8.4 Multiple Transitions | Covered |
+| 8.5 Missing Transitions | Covered |
+| 8.6 Epsilon Transitions | Covered |
+| 8.7 Epsilon Closure | Covered |
+| 8.8 Subset Construction | Covered |
+| 8.9 NFA to DFA Conversion | Covered |
+| 8.10 State Complexity | Covered |
+| 8.11 NFA Equivalence | Covered |
+| Theorems and Proofs | Covered |
+| Worked Examples | Covered |
+| ASCII Diagrams | Included |
+| PDF Documentation | Created |
+
+**Current progress:**
+
+- Phase 3: Finite Automata Theory
+- Current chapter: Chapter 8
+- Theory: Explanation completed
+- Practice: Not started
+

@@ -1,0 +1,1046 @@
+# CHAPTER 9 — REGULAR EXPRESSIONS
+**Theory of Computation | PhD First-Year Level**  
+**Phase 3 — Finite Automata Theory**
+
+Regular Expressions are one of the fundamental mathematical tools in Theory of Computation. They provide an algebraic way to describe regular languages and are closely connected with finite automata.
+
+We will cover all 10 topics in Chapter 9, including mathematical definitions, derivations, theorems, proofs, ASCII diagrams and worked examples.
+
+---
+
+# 9.1 REGULAR EXPRESSION FUNDAMENTALS
+
+## 1. Introduction
+
+A Regular Expression (RE) is a mathematical notation used to represent a regular language over a finite alphabet.
+
+It describes a collection of strings using a finite set of operations.
+
+For example:
+
+Alphabet:
+
+Σ = {a, b}
+
+Regular Expression:
+
+(a|b)*
+
+This expression represents all possible finite strings over the alphabet {a,b}.
+
+Examples of accepted strings:
+
+ε, a, b, aa, ab, ba, bb, aaa, aba, bab, ...
+
+Here ε represents the empty string.
+
+## 2. Fundamental symbols
+
+There are three fundamental types of regular expressions.
+
+**A. Empty language**
+
+∅
+
+Represents a language containing no strings.
+
+L(∅) = ∅
+
+**B. Empty string**
+
+ε
+
+Represents a language containing exactly one string: the empty string.
+
+L(ε) = {ε}
+
+**C. Alphabet symbol**
+
+If a ∈ Σ, then:
+
+L(a) = {a}
+
+For example:
+
+L(0) = {0}
+
+L(1) = {1}
+
+## 3. Three fundamental operations
+
+### A. Union
+
+Notation:
+
+r | s
+
+Definition:
+
+L(r|s) = L(r) ∪ L(s)
+
+Example:
+
+a|b
+
+Result:
+
+{a,b}
+
+### B. Concatenation
+
+Notation:
+
+rs
+
+Definition:
+
+L(rs) = {xy : x ∈ L(r), y ∈ L(s)}
+
+Example:
+
+a followed by b.
+
+Expression:
+
+ab
+
+Result:
+
+{ab}
+
+### C. Kleene Star
+
+Notation:
+
+r*
+
+Definition:
+
+L(r*) = L(r)^0 ∪ L(r)^1 ∪ L(r)^2 ∪ ...
+
+Example:
+
+a*
+
+Result:
+
+{ε, a, aa, aaa, aaaa, ...}
+
+## 4. ASCII diagram
+
+```text
+             REGULAR EXPRESSION
+                     |
+          +----------+----------+
+          |          |          |
+         UNION   CONCATENATION  KLEENE
+          |          |          |
+         r|s         rs         r*
+          |          |          |
+       Choice     Sequence   Repetition
+```
+
+## 5. Worked examples
+
+Example 1:
+
+Expression:
+
+(0|1)
+
+Language:
+
+L = {0,1}
+
+Example 2:
+
+Expression:
+
+(0|1)*
+
+Language:
+
+All binary strings.
+
+Example 3:
+
+Expression:
+
+1(0|1)*
+
+Language:
+
+All binary strings beginning with 1.
+
+Examples:
+
+1, 10, 11, 100, 101, 110, 111.
+
+Example 4:
+
+Expression:
+
+(0|1)*01
+
+Language:
+
+All binary strings ending with 01.
+
+---
+
+# 9.2 REGULAR EXPRESSION ALGEBRA
+
+Regular expressions follow algebraic identities based on union, concatenation and Kleene closure.
+
+These identities are important for simplifying expressions and proving equivalence.
+
+## 1. Union properties
+
+Commutative law:
+
+r|s = s|r
+
+Associative law:
+
+(r|s)|t = r|(s|t)
+
+Idempotent law:
+
+r|r = r
+
+Identity law:
+
+r|∅ = r
+
+## 2. Concatenation properties
+
+Associative law:
+
+(rs)t = r(st)
+
+Identity law:
+
+εr = rε = r
+
+Annihilation law:
+
+∅r = r∅ = ∅
+
+Important:
+
+Concatenation is NOT commutative.
+
+Generally:
+
+ab ≠ ba
+
+## 3. Distributive laws
+
+Left distributive:
+
+r(s|t) = rs|rt
+
+Right distributive:
+
+(r|s)t = rt|st
+
+Example:
+
+a(b|c)
+
+= ab|ac
+
+## 4. Kleene Star properties
+
+Important identities:
+
+r* = ε|rr*
+
+r* = ε|r*r
+
+(r*)* = r*
+
+ε* = ε
+
+∅* = ε
+
+r*r* = r*
+
+(ε|r)* = r*
+
+## 5. Important distinction
+
+Consider:
+
+∅ and ε.
+
+They are NOT equivalent.
+
+| Expression | Meaning |
+|---|---|
+| ∅ | No strings |
+| ε | Empty string |
+| ∅* | {ε} |
+| ε* | {ε} |
+
+This distinction is extremely important in GATE examinations.
+
+---
+
+# 9.3 OPERATOR PRECEDENCE
+
+Regular expressions have a defined operator precedence.
+
+Highest to lowest:
+
+1. Kleene Star (*)
+2. Concatenation
+3. Union (|)
+
+Example:
+
+ab*|c
+
+Equivalent interpretation:
+
+(a(b*))|c
+
+Not:
+
+(ab)*|c
+
+## ASCII syntax tree
+
+Expression:
+
+(a|b)*c
+
+```text
+             CONCATENATION
+                  |
+             +----+----+
+             |         |
+           STAR        c
+             |
+            UNION
+           /     \
+          a       b
+```
+
+The expression represents strings consisting of zero or more occurrences of a or b, followed by c.
+
+Examples:
+
+c
+
+ac
+
+bc
+
+abc
+
+aabc
+
+bbac
+
+---
+
+# 9.4 REGULAR EXPRESSION CONSTRUCTION
+
+This topic focuses on constructing expressions for given language conditions.
+
+## Example 1: Strings ending with 01
+
+Alphabet:
+
+Σ = {0,1}
+
+Required:
+
+Every string must end with 01.
+
+Expression:
+
+(0|1)*01
+
+Explanation:
+
+- (0|1)* permits any binary prefix.
+- 01 forces the final two symbols.
+
+## Example 2: Strings beginning with 1
+
+Expression:
+
+1(0|1)*
+
+Examples:
+
+1, 10, 11, 101, 110, 111.
+
+## Example 3: Strings containing 00
+
+Expression:
+
+(0|1)*00(0|1)*
+
+Explanation:
+
+Any prefix + mandatory 00 + any suffix.
+
+## Example 4: Exactly two occurrences of 1
+
+Expression:
+
+0*10*10*
+
+Explanation:
+
+```text
+       0*       1       0*       1       0*
+        |       |        |       |        |
+        +-------+--------+-------+--------+
+```
+
+The expression allows:
+
+- Any number of zeros before the first 1.
+- Any number of zeros between the two 1s.
+- Any number of zeros after the second 1.
+
+Examples:
+
+11
+
+011
+
+101
+
+110
+
+00100100
+
+Not accepted:
+
+1
+
+111
+
+1011
+
+## Example 5: No two consecutive b's
+
+Alphabet:
+
+Σ = {a,b}
+
+Expression:
+
+(a|ba)*(ε|b)
+
+This expression permits individual b symbols but never permits two consecutive b symbols.
+
+---
+
+# 9.5 REGULAR EXPRESSION EQUIVALENCE
+
+Two regular expressions are equivalent if they represent exactly the same language.
+
+Formal definition:
+
+r ≡ s iff L(r) = L(s)
+
+## Example
+
+Consider:
+
+r = (a|b)*a(a|b)*
+
+s = b*a(a|b)*
+
+Both describe strings over {a,b} containing at least one occurrence of a.
+
+Therefore:
+
+L(r) = L(s)
+
+Hence:
+
+r ≡ s
+
+## Algorithmic equivalence testing
+
+We can decide whether two regular expressions are equivalent.
+
+Method:
+
+1. Convert both expressions into finite automata.
+2. Construct an automaton recognizing their symmetric difference.
+3. Check whether the resulting language is empty.
+4. If empty, the expressions are equivalent.
+5. Otherwise, a string accepted by the symmetric-difference automaton is a counterexample.
+
+Mathematically:
+
+L(r) △ L(s)
+
+= (L(r) - L(s)) ∪ (L(s) - L(r))
+
+Equivalence holds exactly when:
+
+L(r) △ L(s) = ∅
+
+This gives a decision procedure for regular-expression equivalence.
+
+---
+
+# 9.6 ARDEN'S THEOREM
+
+Arden's theorem is an important mathematical result used to solve regular-language equations.
+
+It is particularly useful for converting finite automata into regular expressions.
+
+## 1. Theorem statement
+
+Consider:
+
+X = AX ∪ B
+
+If:
+
+ε ∉ A
+
+Then the unique solution is:
+
+X = A*B
+
+Similarly:
+
+X = XA ∪ B
+
+If ε ∉ A, then:
+
+X = BA*
+
+## 2. Proof
+
+We consider:
+
+X = AX ∪ B
+
+Proposed solution:
+
+X = A*B
+
+Substitute:
+
+AX ∪ B
+
+= AA*B ∪ B
+
+Using the Kleene identity:
+
+AA* = A+
+
+Therefore:
+
+= A+B ∪ B
+
+= A*B
+
+Hence, A*B is a solution.
+
+For uniqueness, let X be any solution.
+
+Since:
+
+X = AX ∪ B
+
+We obtain:
+
+B ⊆ X
+
+and:
+
+AX ⊆ X
+
+Repeated application gives:
+
+AⁿB ⊆ X for every n ≥ 0.
+
+Therefore:
+
+A*B ⊆ X
+
+Conversely, because ε ∉ A, every finite string in X must eventually terminate through the B component when repeatedly decomposed.
+
+Thus:
+
+X ⊆ A*B
+
+Therefore:
+
+**X = A*B**
+
+## 3. Worked example
+
+Given:
+
+X = aX ∪ b
+
+Identify:
+
+A = a
+
+B = b
+
+Since:
+
+ε ∉ a
+
+Applying Arden's theorem:
+
+X = a*b
+
+Therefore:
+
+L(X) = {b, ab, aab, aaab, ...}
+
+## 4. Application
+
+Arden's theorem is used in:
+
+- Automata-to-regular-expression conversion.
+- Solving systems of language equations.
+- Formal language analysis.
+- Algebraic automata theory.
+
+---
+
+# 9.7 STATE ELIMINATION METHOD
+
+State elimination is a systematic technique for converting finite automata into regular expressions.
+
+It works by removing intermediate states while preserving the accepted language.
+
+## 1. Basic idea
+
+Suppose an automaton contains:
+
+- Initial state.
+- Intermediate states.
+- Final state.
+
+We eliminate intermediate states one at a time.
+
+The transitions are replaced by equivalent regular-expression labels.
+
+## 2. Fundamental formula
+
+When eliminating state k:
+
+Rij := Rij | Rik(Rkk)*Rkj
+
+Where:
+
+- Rij = Existing transition from i to j.
+- Rik = Transition from i to k.
+- Rkk = Loop on k.
+- Rkj = Transition from k to j.
+
+## 3. ASCII diagram
+
+```text
+              Rik
+       +--------------+
+       |              |
+       v              |
+      (i) ----------> (k)
+       |                |
+       | Rij            | Rkk
+       |                |
+       v                |
+      (j) <-------------+
+              Rkj
+```
+
+After eliminating k:
+
+```text
+       (i) =================> (j)
+
+           Rij | Rik(Rkk)*Rkj
+```
+
+## 4. Procedure
+
+Step 1: Convert the automaton into a GNFA.
+
+Step 2: Add a new initial state.
+
+Step 3: Add a new final state.
+
+Step 4: Ensure transitions have regular-expression labels.
+
+Step 5: Eliminate intermediate states.
+
+Step 6: Simplify expressions after every elimination.
+
+Step 7: Continue until only initial and final states remain.
+
+The remaining transition label is the required regular expression.
+
+---
+
+# 9.8 BRZOZOWSKI DERIVATIVES
+
+Brzozowski derivatives provide an algebraic method for computing the remaining language after consuming a symbol.
+
+This is a deeper concept connecting regular expressions with automata theory.
+
+## 1. Definition
+
+The derivative of regular expression r with respect to symbol a is:
+
+Dₐ(r)
+
+Its language is:
+
+L(Dₐ(r)) = a⁻¹L(r)
+
+Where:
+
+a⁻¹L(r) = {w | aw ∈ L(r)}
+
+In simple terms:
+
+The derivative removes one required leading occurrence of symbol a and describes what may remain.
+
+## 2. Derivative rules
+
+For empty language:
+
+Dₐ(∅) = ∅
+
+For empty string:
+
+Dₐ(ε) = ∅
+
+For a symbol b:
+
+Dₐ(b) = ε if a = b
+
+Otherwise:
+
+Dₐ(b) = ∅
+
+For union:
+
+Dₐ(r|s) = Dₐ(r)|Dₐ(s)
+
+For concatenation:
+
+If ε ∉ L(r):
+
+Dₐ(rs) = Dₐ(r)s
+
+If ε ∈ L(r):
+
+Dₐ(rs) = Dₐ(r)s | Dₐ(s)
+
+For Kleene Star:
+
+Dₐ(r*) = Dₐ(r)r*
+
+## 3. Nullable expressions
+
+An expression is nullable if it accepts ε.
+
+Define:
+
+ν(r) = true if ε ∈ L(r).
+
+Important rules:
+
+ν(∅) = false
+
+ν(ε) = true
+
+ν(a) = false
+
+ν(r|s) = ν(r) OR ν(s)
+
+ν(rs) = ν(r) AND ν(s)
+
+ν(r*) = true
+
+## 4. Worked example
+
+Consider:
+
+r = ab*
+
+Calculate:
+
+Dₐ(ab*)
+
+Using the concatenation rule:
+
+Dₐ(a)b* = εb*
+
+Therefore:
+
+Dₐ(ab*) = b*
+
+Now:
+
+Dᵦ(b*) = b*
+
+Thus:
+
+After reading a, any number of b symbols may follow.
+
+Accepted strings:
+
+a
+
+ab
+
+abb
+
+abbb
+
+Rejected:
+
+ε
+
+b
+
+ba
+
+## 5. Derivative-based automata
+
+A derivative-based automaton can be constructed using:
+
+- Regular expressions as states.
+- Derivatives as transitions.
+- Nullable expressions as accepting states.
+
+This is an important connection between algebraic language theory and automata construction.
+
+---
+
+# 9.9 ANTIMIROV PARTIAL DERIVATIVES
+
+Antimirov partial derivatives are related to Brzozowski derivatives.
+
+The important difference:
+
+- Brzozowski derivative produces one regular expression.
+- Antimirov partial derivative produces a finite set of regular expressions.
+
+## 1. Definition
+
+Let:
+
+∂ₐ(r)
+
+represent the set of partial derivatives of r with respect to symbol a.
+
+Their fundamental property is:
+
+L(Dₐ(r)) = Union of L(p), for all p ∈ ∂ₐ(r).
+
+## 2. Rules
+
+For empty language:
+
+∂ₐ(∅) = ∅
+
+For empty string:
+
+∂ₐ(ε) = ∅
+
+For symbol b:
+
+∂ₐ(b) = {ε}, if a = b.
+
+Otherwise:
+
+∂ₐ(b) = ∅
+
+For union:
+
+∂ₐ(r|s) = ∂ₐ(r) ∪ ∂ₐ(s)
+
+For concatenation:
+
+If ε ∉ L(r):
+
+∂ₐ(rs) = {xs | x ∈ ∂ₐ(r)}
+
+If ε ∈ L(r):
+
+∂ₐ(rs) = {xs | x ∈ ∂ₐ(r)} ∪ ∂ₐ(s)
+
+For Kleene Star:
+
+∂ₐ(r*) = {xr* | x ∈ ∂ₐ(r)}
+
+## 3. Worked example
+
+Consider:
+
+r = (a|b)c
+
+Calculate partial derivatives.
+
+With respect to a:
+
+∂ₐ((a|b)c) = {c}
+
+With respect to b:
+
+∂ᵦ((a|b)c) = {c}
+
+Explanation:
+
+After consuming either a or b, the remaining required symbol is c.
+
+Therefore:
+
+```text
+          (a|b)c
+             |
+       +-----+-----+
+       |           |
+       a           b
+       |           |
+       v           v
+       c           c
+```
+
+## 4. Applications
+
+- NFA construction.
+- Regular-expression analysis.
+- Automata minimization research.
+- Efficient symbolic language processing.
+
+---
+
+# 9.10 EFFICIENT REGULAR EXPRESSION MATCHING
+
+This topic studies algorithms for matching strings against regular expressions.
+
+There are several important approaches.
+
+## 1. Thompson NFA simulation
+
+Thompson construction converts a regular expression into an NFA.
+
+If:
+
+m = size of regular expression
+
+n = length of input string
+
+A standard NFA simulation can run in:
+
+O(mn)
+
+This provides predictable worst-case performance for classical regular expressions.
+
+## 2. DFA-based matching
+
+A DFA processes one input symbol per transition.
+
+After construction:
+
+Matching time:
+
+O(n)
+
+However, determinization can require exponentially many states in the size of the original NFA.
+
+Worst-case state count:
+
+2^m
+
+## 3. Derivative-based matching
+
+Derivative matching repeatedly computes:
+
+Dₐ(r)
+
+for each input symbol.
+
+With suitable simplification and memoization, repeated residual expressions can be reused.
+
+## 4. Backtracking engines
+
+Many practical regex engines use backtracking.
+
+Advantages:
+
+- Supports advanced matching features.
+- Supports capture groups.
+- Supports convenient pattern syntax.
+
+Disadvantages:
+
+Some patterns can cause exponential running time.
+
+This phenomenon is called catastrophic backtracking.
+
+## 5. Comparison
+
+| Method | Main characteristic |
+|---|---|
+| Thompson NFA | Predictable matching |
+| DFA | Fast execution |
+| Brzozowski derivatives | Algebraic state construction |
+| Antimirov derivatives | Partial-derivative NFA |
+| Backtracking | Flexible practical matching |
+
+## 6. Practical security consideration
+
+For systems processing untrusted input, predictable matching time is important.
+
+An inefficient backtracking expression can cause Regular Expression Denial of Service (ReDoS).
+
+Therefore, linear-time NFA-based matching is often preferable when security and worst-case guarantees matter.
+
+---
+
+# CHAPTER 9 — IMPORTANT THEOREMS AND RESULTS
+
+The following results are particularly important.
+
+1. Algebraic laws of regular expressions.
+2. Arden's theorem.
+3. Regular-expression equivalence decidability.
+4. State-elimination correctness.
+5. Brzozowski derivative theorem.
+6. Antimirov partial-derivative property.
+7. Equivalence between regular expressions and regular languages.
+
+Remember that the complete proof of equivalence between finite automata and regular expressions is developed in Chapter 10 through Kleene's theorem.
+
+---
+
+# CHAPTER 9 — FINAL SUMMARY
+
+| Topic | Main Concept |
+|---|---|
+| 9.1 | Regular Expression Fundamentals |
+| 9.2 | Regular Expression Algebra |
+| 9.3 | Operator Precedence |
+| 9.4 | Regular Expression Construction |
+| 9.5 | Regular Expression Equivalence |
+| 9.6 | Arden's Theorem |
+| 9.7 | State Elimination |
+| 9.8 | Brzozowski Derivatives |
+| 9.9 | Antimirov Partial Derivatives |
+| 9.10 | Efficient Regular Expression Matching |
+
