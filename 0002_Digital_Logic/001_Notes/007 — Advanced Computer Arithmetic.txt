@@ -1,0 +1,472 @@
+DIGITAL LOGIC DESIGN — PhD MASTER SYLLABUS
+CHAPTER 7 — ADVANCED COMPUTER ARITHMETIC
+Detailed study notes | PhD 1st Year | Foundations to research level
+
+CHAPTER LEARNING OBJECTIVES
+After studying this chapter, you should be able to:
+1. Explain integer, fixed-point and floating-point arithmetic at bit level.
+2. Derive IEEE 754 encodings and perform arithmetic conceptually.
+3. Explain rounding, normalization, overflow, underflow and exceptional values.
+4. Design and compare signed multipliers, Booth recoding and high-performance arithmetic structures.
+5. Explain CORDIC and systolic arithmetic architectures and evaluate PPA trade-offs.
+
+7.1 INTEGER ARITHMETIC
+
+An n-bit unsigned word b(n-1)...b1b0 represents:
+V = sum(i=0 to n-1) bi * 2^i.
+Its range is 0 through 2^n - 1.
+
+Example: 10110110₂ = 128 + 32 + 16 + 4 + 2 = 182.
+
+An n-bit two's-complement word has value:
+V = -b(n-1)*2^(n-1) + sum(i=0 to n-2) bi*2^i.
+Its range is -2^(n-1) through 2^(n-1)-1.
+
+Example (8-bit): 11110110₂ = -128 + 64 + 32 + 16 + 4 + 2 = -10.
+The same bit pattern is 246 if interpreted as unsigned. A bit pattern has no unique numerical meaning until its representation is specified.
+
+Addition is performed modulo 2^n at the hardware level. For unsigned arithmetic, carry-out indicates a result outside the n-bit range. For signed two's-complement arithmetic, overflow occurs when two operands of the same sign produce a result of the opposite sign.
+
+Signed overflow test:
+OV = (signA == signB) AND (signResult != signA).
+Equivalent carry test: XOR of carry into and carry out of the sign bit.
+
+Example (4-bit signed): 0111 (+7) + 0011 (+3) = 1010.
+The bit result represents -6, but +10 is outside [-8,7], so signed overflow occurred.
+
+Subtraction is implemented as A - B = A + (two's complement of B).
+For n bits: A - B = A + (~B) + 1.
+
+ASCII datapath:
+ A[n-1:0] ----\
+               >---[ n-bit adder ]----> SUM
+ B[n-1:0] --[XOR]/
+                 ^
+              SUB control
+When SUB=0, B passes unchanged and carry-in=0.
+When SUB=1, B is inverted and carry-in=1, so the adder computes A + ~B + 1.
+
+Carry and overflow are different:
+- Carry-out is primarily an unsigned range indicator.
+- Signed overflow indicates that the signed mathematical result is unrepresentable.
+Never use them interchangeably.
+
+7.2 FIXED-POINT ARITHMETIC
+
+Fixed-point arithmetic stores an integer code while assigning a fixed scale to the binary point. If F fractional bits are implied, the represented value is:
+x = X * 2^(-F), where X is the signed or unsigned stored integer.
+
+For a signed Q-format convention QI.F, I and F identify integer and fractional bit counts; conventions differ on whether the sign bit is included in I, so always state the convention.
+
+Example: 8-bit two's-complement with F=4:
+01101000₂ = 104 as an integer code.
+Real value = 104/16 = 6.5.
+For -2.25, scaled integer = -2.25*16 = -36; 8-bit two's complement of 36 is 11011100₂.
+
+Addition:
+If both operands have the same F, add their integer codes; the scale remains 2^-F.
+If F differs, align binary points by shifting the lower-precision operand, while checking precision loss and range.
+
+Multiplication:
+If x=X*2^-F1 and y=Y*2^-F2, then xy=(X*Y)*2^-(F1+F2).
+The full product generally has about twice the operand width. To return to Fout fractional bits, shift/round by F1+F2-Fout positions.
+
+Quantization:
+- Truncation discards low bits; it is cheap but introduces bias in many signed distributions.
+- Rounding reduces average error; round-to-nearest-even is commonly used to avoid systematic tie bias.
+- Saturation clamps to the largest/smallest representable value.
+- Wraparound keeps only low bits and behaves modulo 2^n.
+
+Example: signed 8-bit with F=4 has range -8 to 7.9375. A computed value 8.25:
+wraparound produces a modular bit pattern (not 8.25);
+saturation produces 7.9375.
+Saturation is often safer in signal processing; wraparound is natural in modular arithmetic.
+
+7.3 FLOATING-POINT ARITHMETIC
+
+Floating-point represents a number approximately as:
+x = (-1)^s * significand * 2^exponent.
+It provides a wide dynamic range by allowing the binary point to move.
+
+A normalized binary significand for a nonzero finite value is conventionally 1.f in binary, so the leading 1 is implicit in common IEEE binary formats. Floating-point spacing depends on magnitude: values are denser near zero and farther apart at large magnitudes.
+
+Conceptual format:
++------+----------------+----------------------+
+| sign | exponent field| fraction/significand |
++------+----------------+----------------------+
+
+Floating-point is not real-number arithmetic. Each operation may round to the nearest representable value. Therefore:
+(a+b)+c may differ from a+(b+c), and x*(y+z) may differ from x*y+x*z.
+This matters in numerical algorithms and parallel reductions.
+
+7.4 IEEE 754 ARITHMETIC
+
+IEEE 754 specifies binary and decimal floating-point formats, operations, rounding attributes and exceptional conditions. Common binary formats:
+
+Format       Total bits   Exponent bits   Fraction bits   Precision
+binary16         16            5               10          11 bits
+binary32         32            8               23          24 bits
+binary64         64           11               52          53 bits
+
+For a normal binary value:
+value = (-1)^s * (1.fraction)₂ * 2^(E-bias).
+Bias is 2^(k-1)-1 for a k-bit exponent field:
+binary32 bias=127; binary64 bias=1023.
+
+For subnormal values, exponent field is all zeros and there is no implicit leading 1:
+value = (-1)^s * (0.fraction)₂ * 2^(1-bias).
+Subnormals provide gradual underflow.
+
+Exponent field all ones:
+- fraction zero: positive or negative infinity.
+- fraction nonzero: NaN (not-a-number).
+
+binary32 worked encoding:
+12.5₁₀ = 1100.1₂ = 1.1001₂ * 2^3.
+Sign s=0.
+Exponent E=3+127=130=10000010₂.
+Fraction = 10010000000000000000000.
+Encoding:
+0 | 10000010 | 10010000000000000000000
+Hexadecimal: 0x41480000.
+
+IEEE arithmetic concepts:
+- Operations are specified as if an exact result were computed and then rounded according to the selected rounding mode.
+- Common modes include roundTiesToEven, roundTowardZero, roundTowardPositive and roundTowardNegative.
+- Exception flags include invalid, divideByZero, overflow, underflow and inexact.
+- NaNs propagate in many operations, but exact propagation details depend on operation and implementation rules.
+
+7.5 FLOATING-POINT ADDITION
+
+To add two finite values:
+1. Compare exponents.
+2. Shift the significand of the smaller-exponent operand right until exponents align.
+3. Add significands if signs match; subtract magnitudes if signs differ.
+4. Normalize the result.
+5. Round to target precision.
+6. Check overflow, underflow and exceptional conditions.
+
+ASCII datapath:
+ A ---->[unpack]----\
+                     [exponent compare / align]-->[add/sub]-->[normalize]
+ B ---->[unpack]----/                                      |
+                                                          v
+                                              [round + exception]
+                                                          |
+                                                        RESULT
+
+Example (exact binary arithmetic):
+1.5 = 1.1₂ * 2^0
+0.5 = 1.0₂ * 2^-1 = 0.01₂ * 2^0
+1.1₂ + 0.1₂ = 10.0₂ = 1.0₂ * 2^1
+Result = 2.0.
+
+Alignment can discard low-order information. Hardware commonly retains guard, round and sticky (GRS) information:
+- Guard: first bit beyond retained precision.
+- Round: second bit beyond retained precision.
+- Sticky: OR of all remaining discarded bits.
+GRS bits support correctly rounded results.
+
+Cancellation occurs when nearly equal opposite-sign values are subtracted. Leading significant bits cancel, potentially exposing rounding error and reducing relative accuracy.
+
+7.6 FLOATING-POINT MULTIPLICATION
+
+For normalized operands:
+x=(-1)^sa * Ma * 2^Ea
+y=(-1)^sb * Mb * 2^Eb
+Then:
+xy=(-1)^(sa XOR sb) * (Ma*Mb) * 2^(Ea+Eb).
+
+Steps:
+1. XOR signs.
+2. Add unbiased exponents (or add encoded exponents and subtract bias).
+3. Multiply significands.
+4. Normalize product.
+5. Round and check range.
+
+Example:
+1.5 * 2.0 = (1.1₂*2^0)*(1.0₂*2^1)
+= 1.10₂*2^1 = 11.0₂ = 3.0.
+
+Hardware block:
+sign XOR | exponent adder | significand multiplier | normalize | round
+
+A p-bit significand multiplier produces up to 2p product bits. Truncating without correct rounding can cause systematic numerical error.
+
+7.7 FLOATING-POINT DIVISION
+
+For nonzero finite operands:
+x/y = (-1)^(sx XOR sy) * (Mx/My) * 2^(Ex-Ey).
+
+Steps:
+1. Determine result sign with XOR.
+2. Subtract exponents.
+3. Divide significands.
+4. Normalize quotient.
+5. Round and handle exceptional cases.
+
+Example:
+6.0/2.0 = 3.0.
+In binary: 6=1.1₂*2^2; 2=1.0₂*2^1.
+Quotient significand=1.1₂/1.0₂=1.1₂; exponent=1; result=1.1₂*2^1=11₂=3.
+
+Important cases:
+- finite nonzero / zero -> signed infinity and divideByZero flag.
+- 0/0 and infinity/infinity -> invalid operation, generally NaN.
+- finite / infinity -> signed zero.
+Actual sign and NaN details follow IEEE rules.
+
+Implementations may use iterative division, reciprocal approximation followed by multiplication, or specialized algorithms. Reciprocal methods can be faster but require error analysis and correction to meet the required rounding guarantee.
+
+7.8 ROUNDING ALGORITHMS
+
+Rounding maps an exact value to a representable value.
+
+Common modes:
+1. Round to nearest, ties to even: choose nearest; exact midpoint goes to the result with an even least-significant retained bit.
+2. Toward zero: discard magnitude beyond precision.
+3. Toward +infinity: choose the least representable value not below exact result.
+4. Toward -infinity: choose the greatest representable value not above exact result.
+
+Example in decimal to illustrate ties-to-even at one decimal place:
+2.25 -> 2.2 because the retained last digit 2 is even.
+2.35 -> 2.4 because 3 is odd, so choose the adjacent result with even last digit 4.
+
+Binary rounding uses retained bits plus GRS information. A common nearest-even increment condition is:
+increment = guard AND (round OR sticky OR retained_LSB).
+This assumes the guard/round/sticky bits are formed in the conventional way and the retained LSB is the least-significant kept bit.
+
+Rounding error for round-to-nearest is at most half an ulp (unit in the last place) for a normal result, subject to the format and operation. Truncation error can approach one ulp.
+
+7.9 OVERFLOW AND UNDERFLOW
+
+Overflow: the rounded result's magnitude exceeds the largest finite representable value. Depending on rounding mode and sign, the result may be infinity or the largest finite value; the overflow flag is raised.
+
+Underflow: a tiny result is delivered with loss of accuracy under IEEE tininess/ inexact rules. Subnormal numbers support gradual underflow rather than an abrupt jump directly to zero.
+
+Other conditions:
+- Inexact: exact result was not representable and rounding occurred.
+- Invalid: operation has no defined real-number result, such as 0/0.
+- DivideByZero: finite nonzero divided by zero.
+
+Fixed-point overflow and floating-point overflow are different. Fixed-point wrap/saturate policy is often chosen by the designer; IEEE floating-point defines standardized behavior and flags.
+
+7.10 SIGNED ARITHMETIC
+
+Two's-complement is dominant for integer datapaths because addition and subtraction use the same adder structure.
+Sign extension preserves value when widening:
+8-bit -5 = 11111011.
+16-bit sign extension = 1111111111111011.
+
+Zero extension is used for unsigned values. Incorrect extension changes the value.
+
+For multiplication, signed operands must be interpreted with sign weights. Common approaches include:
+- Baugh-Wooley transformation for two's-complement array multipliers.
+- Booth recoding to reduce partial-product rows.
+- Dedicated signed/unsigned modes in arithmetic units.
+
+Example:
+(-3)*2 using 4-bit two's complement:
+-3 = 1101; +2 = 0010.
+Mathematical result = -6, represented in 8-bit two's complement as 11111010.
+The product width must be sufficient; an n-by-n full product typically needs 2n bits.
+
+7.11 BOOTH MULTIPLICATION
+
+Radix-2 Booth recoding examines adjacent multiplier bits with an appended q(-1)=0:
+pair 00 or 11 -> 0
+pair 01 -> +M
+pair 10 -> -M
+The recoding converts runs of ones into a difference of powers of two and naturally supports signed two's-complement multiplication.
+
+Example: multiplier 00111₂ (=7), append q(-1)=0.
+From LSB upward:
+(q0,q-1)=10 -> -M at shift 0
+(q1,q0)=11 -> 0
+(q2,q1)=11 -> 0
+(q3,q2)=01 -> +M at shift 3
+Total = -M + 8M = 7M.
+
+Conceptual iterative datapath:
++-------------------------------+
+| A accumulator | Q multiplier  |
++-------------------------------+
+             |
+       [inspect Q0,Q-1]
+             |
+       [add/subtract M]
+             |
+       [arithmetic right shift]
+             |
+       repeat n times -> product
+
+Radix-4 modified Booth examines overlapping 3-bit groups and selects 0, +M, +2M, -M, -2M. It approximately halves the number of partial-product rows compared with ordinary shift-and-add multiplication, at the cost of recoding and multiple-generation logic.
+
+7.12 MODIFIED BOOTH ENCODING
+
+Radix-4 recoding table (group y(2i+1), y(2i), y(2i-1)):
+000 -> 0
+001 -> +M
+010 -> +M
+011 -> +2M
+100 -> -2M
+101 -> -M
+110 -> -M
+111 -> 0
+
+Each group contributes a signed multiple shifted by 2i. Sign extension and correction bits are essential for correct two's-complement partial products.
+
+Advantages:
+- Fewer partial-product rows.
+- Reduced compression-tree depth.
+- Useful for high-throughput multipliers.
+
+Costs:
+- Generation of 2M and its negative.
+- Recoding delay and wiring.
+- Layout and fan-out effects may offset theoretical savings.
+
+7.13 CORDIC ALGORITHMS
+
+CORDIC = COordinate Rotation DIgital Computer. It computes trigonometric, hyperbolic and other functions using shift-add iterations rather than general multipliers.
+
+For circular rotation, one common iteration is:
+x(i+1) = x(i) - d(i) * y(i) * 2^-i
+y(i+1) = y(i) + d(i) * x(i) * 2^-i
+z(i+1) = z(i) - d(i) * atan(2^-i)
+where d(i) is +1 or -1 selected from the residual angle.
+
+The iteration rotates the vector by a sequence of elementary angles. The accumulated scale factor is:
+K_n = product(i=0 to n-1) 1/sqrt(1+2^(-2i)).
+A scale compensation is required unless absorbed into input initialization.
+
+ASCII:
+(x0,y0,z0) --> [shift-add stage 0] --> [stage 1] --> ... --> (xn,yn,zn)
+                       ^                  ^
+                  angle table        direction bits
+
+Example concept:
+To compute sin(theta) and cos(theta), initialize a vector with suitable scale compensation, set z0=theta, perform iterations, then x_n approximates cos(theta) and y_n approximates sin(theta), subject to finite-iteration and quantization error.
+
+CORDIC variants include rotation and vectoring modes, circular/hyperbolic/linear coordinate systems. It is attractive when multipliers are expensive, especially in FPGA or resource-constrained datapaths. Modern ASICs with efficient multipliers may favor other methods depending on throughput, area and precision.
+
+7.14 SYSTOLIC ARITHMETIC ARCHITECTURES
+
+A systolic array is a regular network of processing elements (PEs). Data moves rhythmically between neighboring PEs; each PE performs a small local operation each cycle.
+
+Example: a multiply-accumulate (MAC) chain:
+A0,B0 -> [PE0: acc += A0*B0] -> [PE1] -> [PE2] -> ...
+Operands or partial sums flow between cells according to a schedule.
+
+For matrix multiplication C=A*B:
+Cij = sum(k) Aik * Bkj.
+A systolic array streams A and B elements through a 2-D PE grid; each PE multiplies local inputs and accumulates a partial sum.
+
+Advantages:
+- High data reuse and throughput.
+- Local communication and regular layout.
+- Suitable for DSP, convolution and AI accelerators.
+
+Challenges:
+- Pipeline latency and data alignment.
+- Boundary handling and utilization for small matrices.
+- Accumulator width and overflow.
+- Memory bandwidth and data movement.
+- Clock, power and physical interconnect constraints.
+
+7.15 HIGH-PERFORMANCE ARITHMETIC UNITS
+
+High-performance arithmetic is a joint optimization problem across latency, throughput, area, energy, accuracy and physical implementation.
+
+Adder architectures:
+- Ripple-carry: small area, carry propagates through n stages; delay O(n).
+- Carry-lookahead: computes group generate/propagate to reduce carry depth.
+- Carry-select: computes alternatives for carry-in and selects; trades area for speed.
+- Prefix adders: use tree networks for parallel prefix computation; typical logical depth O(log n), with wiring/fan-out trade-offs.
+
+Multiplier architectures:
+- Array: regular but may have long carry propagation.
+- Wallace tree: compresses partial products aggressively using 3:2 compressors.
+- Dadda tree: reduces rows with a planned height schedule, often using fewer counters.
+- Booth plus compressor tree: reduces partial-product count and compression depth.
+
+Key metrics:
+Latency = cycles or time from input acceptance to result.
+Throughput = results per unit time.
+Area = cell/gate or silicon footprint.
+Power = energy per unit time.
+Energy/op = energy consumed per operation.
+PPA = power, performance and area.
+Numerical quality = rounding error, ulp error, signal-to-noise ratio or application-level error.
+
+Design procedure:
+1. Specify operand width, signedness and numerical range.
+2. Specify exactness/rounding requirements and exceptional behavior.
+3. Set latency and throughput targets.
+4. Choose architecture (ripple, prefix, Booth, tree, iterative, pipelined).
+5. Estimate bit growth and guard bits.
+6. Verify with directed tests and randomized reference models.
+7. Prove critical properties where feasible.
+8. Synthesize, place and route; measure actual PPA.
+9. Compare under identical constraints and report reproducible results.
+
+RESEARCH-LEVEL CONNECTIONS
+
+1. Approximate arithmetic: trade controlled numerical error for lower energy, area or delay. Requires application-specific error bounds and quality metrics.
+2. Reproducible floating-point: parallel execution changes operation order; deterministic reductions may require fixed trees or exact/long accumulators.
+3. Posit and alternative number formats: explore tapered precision and dynamic range, but comparison must include ecosystem, conversion cost and workload.
+4. Hardware/software co-design: algorithm reformulation can reduce arithmetic cost more than local gate optimization.
+5. Physical design: a theoretically shallow prefix network may lose to a simpler adder due to wire capacitance, congestion and fan-out.
+
+CHAPTER SUMMARY
+
+- Integer arithmetic is modular at the bit level; signed interpretation determines overflow meaning.
+- Fixed-point arithmetic uses an implicit scale and requires explicit range/quantization management.
+- Floating-point provides broad dynamic range but introduces rounding and non-associativity.
+- IEEE 754 defines formats, rounding behavior and exceptional conditions.
+- Floating-point add aligns exponents; multiply multiplies significands and adds exponents; divide divides significands and subtracts exponents.
+- Booth recoding reduces partial products; modified radix-4 Booth uses signed multiples up to 2M.
+- CORDIC uses shift-add iterations for coordinate functions.
+- Systolic arrays exploit regular local data movement.
+- High-performance arithmetic must be evaluated using actual PPA, latency, throughput and numerical accuracy.
+
+FORMULA SHEET
+
+Unsigned n-bit range: 0 ... 2^n-1
+Two's-complement n-bit range: -2^(n-1) ... 2^(n-1)-1
+Two's-complement negation: ~X + 1
+Signed overflow: same-sign inputs, opposite-sign result
+Fixed point: x = X * 2^-F
+Normal IEEE binary: (-1)^s * (1.f)₂ * 2^(E-bias)
+Subnormal: (-1)^s * (0.f)₂ * 2^(1-bias)
+Multiply: sign XOR; exponent add; significands multiply
+Divide: sign XOR; exponent subtract; significands divide
+CORDIC circular rotation: x' = x - d*y*2^-i; y' = y + d*x*2^-i; z' = z - d*atan(2^-i)
+
+SELF-CHECK EXAMPLES WITH ANSWERS
+
+1. Interpret 8-bit 11110110 as signed and unsigned.
+Answer: signed -10; unsigned 246.
+
+2. Add 4-bit signed 0111 and 0011.
+Answer: bit result 1010; signed overflow because +10 is outside [-8,7].
+
+3. Convert 8-bit fixed-point 01101000 with four fractional bits.
+Answer: integer code 104; value 104/16 = 6.5.
+
+4. Encode 12.5 in binary32.
+Answer: sign 0; exponent 10000010; fraction 10010000000000000000000; hex 0x41480000.
+
+5. What is the main purpose of Booth recoding?
+Answer: reduce partial-product rows by encoding runs of multiplier bits as signed multiples.
+
+6. Why are guard, round and sticky bits used?
+Answer: preserve information discarded during significand alignment/normalization so rounding can be performed correctly.
+
+7. What is the central idea of CORDIC?
+Answer: compute functions through iterative shift-add rotations/vectoring using a table of elementary angles.
+
+8. Why can a systolic array be efficient?
+Answer: it reuses data through regular local communication and supports pipelined parallel computation.
+
+END OF CHAPTER 7
