@@ -1,0 +1,2977 @@
+DIGITAL LOGIC DESIGN — PhD MASTER COURSE
+========================================
+
+PART I — MATHEMATICAL AND DIGITAL FOUNDATIONS
+
+CHAPTER 1 — NUMBER SYSTEMS AND DIGITAL REPRESENTATION
+
+Academic Level: PhD 1st Year
+Starting Level: Zero
+Teaching Level: Fundamental to Advanced
+Chapter Topics: 19
+Learning Mode: Detailed Theory
+Practice Mode: Not Started
+
+============================================================
+CHAPTER 1 — COMPLETE CONTENT
+============================================================
+
+CHAPTER OBJECTIVES
+------------------
+
+After completing this chapter, you should understand:
+
+1. How digital systems represent information.
+2. How computers represent numbers internally.
+3. How different number systems work.
+4. How binary arithmetic is performed.
+5. How positive and negative numbers are represented.
+6. How fixed-point and floating-point numbers work.
+7. How IEEE 754 represents real numbers.
+8. How binary codes represent non-numeric information.
+9. How errors occur during digital communication.
+10. How error detection and correction mechanisms work.
+
+============================================================
+TOPIC 1.1 — INTRODUCTION TO DIGITAL SYSTEMS
+============================================================
+
+1.1.1 What is a System?
+
+A system is a collection of interconnected components that work together to perform a particular operation.
+
+Example:
+
+A computer system contains:
+
+- Processor
+- Memory
+- Input devices
+- Output devices
+- Storage devices
+
+These components work together to process information.
+
+1.1.2 What is a Digital System?
+
+A digital system is an electronic system that represents and processes information using discrete values.
+
+Most modern digital systems use two logical values:
+
+0 and 1.
+
+These values are called binary digits or bits.
+
+0 = LOW
+1 = HIGH
+
+Example:
+
+A digital circuit can represent:
+
+0 = Switch OFF
+1 = Switch ON
+
+ASCII DIAGRAM:
+
+        INPUT
+          |
+          v
+   +--------------+
+   | Digital      |
+   | Processing   |
+   | System       |
+   +--------------+
+          |
+          v
+        OUTPUT
+
+Example:
+
+Input:  1010
+Output: 0101
+
+A digital circuit processes the input according to its internal logic.
+
+1.1.3 Why Do Computers Use Binary?
+
+There are several important reasons.
+
+1. Electronic devices can distinguish between two voltage ranges.
+2. Binary circuits are relatively simple to implement.
+3. Binary representation provides good noise tolerance.
+4. Boolean algebra provides a mathematical foundation for binary logic.
+5. Binary systems are suitable for reliable electronic implementation.
+
+For example:
+
+A simplified digital circuit may interpret:
+
+0 V       = Logic 0
+5 V       = Logic 1
+
+Important:
+
+Real digital circuits use specified voltage ranges rather than requiring exactly 0 V and 5 V.
+
+1.1.4 Applications of Digital Systems
+
+- Computers
+- Smartphones
+- Microprocessors
+- Microcontrollers
+- FPGA
+- ASIC
+- Digital communication
+- Artificial intelligence hardware
+- Medical equipment
+- Automotive electronics
+
+1.1.5 Fundamental Components
+
+A digital system generally contains:
+
+1. Input unit
+2. Processing unit
+3. Memory unit
+4. Output unit
+
+ASCII DIAGRAM:
+
+       +-------------+
+       | INPUT UNIT  |
+       +-------------+
+              |
+              v
+       +-------------+
+       | PROCESSING  |
+       | UNIT        |
+       +-------------+
+              |
+        +-----+-----+
+        |           |
+        v           v
+   +---------+  +----------+
+   | MEMORY  |  | OUTPUT   |
+   +---------+  +----------+
+
+Important Concept:
+
+A digital system is not necessarily a computer.
+
+A simple digital counter is also a digital system.
+
+============================================================
+TOPIC 1.2 — ANALOG VS DIGITAL SYSTEMS
+============================================================
+
+1.2.1 Analog System
+
+An analog system processes continuous-valued signals.
+
+A continuous signal can have infinitely many possible values within a specified range.
+
+Example:
+
+Temperature:
+
+20.1 C
+20.11 C
+20.111 C
+20.1111 C
+
+These values can represent progressively finer measurements.
+
+1.2.2 Digital System
+
+A digital system processes discrete-valued signals.
+
+Example:
+
+A binary signal has two possible logical values:
+
+0 and 1.
+
+1.2.3 Comparison
+
+Analog System:
+
+- Continuous-valued representation.
+- Sensitive to accumulated noise.
+- Often uses analog electronic components.
+- Examples include analog amplifiers and traditional radio circuits.
+
+Digital System:
+
+- Discrete-valued representation.
+- Can regenerate signals to restore logical levels.
+- Uses digital logic circuits.
+- Examples include computers and digital processors.
+
+1.2.4 ASCII Diagram
+
+ANALOG SIGNAL:
+
+Amplitude
+   |
+   |       /\
+   |      /  \
+   |     /    \       /\
+   |____/      \_____/  \____ Time
+
+
+DIGITAL SIGNAL:
+
+Amplitude
+   |
+ 1 |    +------+       +------+
+   |    |      |       |      |
+ 0 |____|      |_______|      |____ Time
+   |
+   +-----------------------------> Time
+
+1.2.5 Advantages of Digital Systems
+
+1. Better noise immunity.
+2. Easy information storage.
+3. Easy programmability.
+4. High processing speed.
+5. Reproducible results.
+6. Easier implementation of complex logic.
+7. Compatibility with modern computing architectures.
+
+1.2.6 Limitations
+
+1. Real-world signals are generally analog.
+2. Analog-to-digital conversion introduces quantization error.
+3. Digital processing requires sampling and representation.
+4. Finite bit width limits numerical precision.
+
+Example:
+
+A microphone receives an analog sound signal.
+
+A digital audio system converts it into digital samples.
+
+PROCESS:
+
+Sound
+  |
+  v
+Microphone
+  |
+  v
+Analog Signal
+  |
+  v
+ADC
+  |
+  v
+Binary Data
+  |
+  v
+Digital Processing
+
+ADC = Analog-to-Digital Converter.
+
+============================================================
+TOPIC 1.3 — CONTINUOUS AND DISCRETE SIGNALS
+============================================================
+
+1.3.1 Continuous-Time Signal
+
+A continuous-time signal is defined for every instant of time.
+
+Mathematically:
+
+x(t)
+
+Here:
+
+x = Signal amplitude
+t = Continuous time variable
+
+Example:
+
+x(t) = sin(2*pi*t)
+
+This represents a sinusoidal signal.
+
+ASCII DIAGRAM:
+
+Amplitude
+   |
+   |       /\
+   |      /  \
+   |_____/    \_____/    \____
+   |
+   +--------------------------> Time
+
+1.3.2 Discrete-Time Signal
+
+A discrete-time signal is defined only at particular time instants.
+
+Mathematically:
+
+x[n]
+
+Here:
+
+n = Integer-valued time index.
+
+Example:
+
+x[n] = sin(pi*n/4)
+
+ASCII DIAGRAM:
+
+Amplitude
+   |
+   |       *
+   |    *     *
+   |  *         *
+   |_*_____________*________
+   |
+   +-------------------------> n
+
+Each star represents one sample.
+
+1.3.3 Sampling
+
+Sampling is the process of converting a continuous-time signal into a discrete-time sequence.
+
+Mathematical representation:
+
+x[n] = x(nTs)
+
+Where:
+
+Ts = Sampling period
+
+Sampling frequency:
+
+fs = 1/Ts
+
+Example:
+
+If:
+
+Ts = 0.001 seconds
+
+Then:
+
+fs = 1/0.001
+
+fs = 1000 Hz
+
+Therefore, the signal is sampled 1000 times per second.
+
+1.3.4 Nyquist-Shannon Sampling Theorem
+
+A band-limited signal with maximum frequency fm can theoretically be reconstructed from its samples if:
+
+fs > 2fm
+
+Where:
+
+fs = Sampling frequency
+fm = Maximum signal frequency
+
+The minimum theoretical sampling rate is called the Nyquist rate.
+
+Nyquist rate = 2fm
+
+Example:
+
+Suppose the maximum frequency of a signal is:
+
+fm = 4000 Hz
+
+Then:
+
+Nyquist rate = 2 * 4000
+
+Nyquist rate = 8000 samples/second
+
+Practical systems often sample above the theoretical minimum.
+
+1.3.5 Quantization
+
+Quantization converts continuous amplitude values into a finite set of discrete levels.
+
+Suppose an ADC uses 3 bits.
+
+Number of quantization levels:
+
+L = 2^n
+
+L = 2^3
+
+L = 8 levels
+
+For an ideal uniform quantizer spanning a range of 0 V to 8 V:
+
+Step size:
+
+Delta = 8/8
+
+Delta = 1 V
+
+Possible quantization intervals:
+
+0 to 1 V
+1 to 2 V
+2 to 3 V
+3 to 4 V
+4 to 5 V
+5 to 6 V
+6 to 7 V
+7 to 8 V
+
+1.3.6 Quantization Error
+
+Quantization error is the difference between the actual input and its quantized representation.
+
+e = Actual value - Quantized value
+
+For an ideal uniform quantizer using rounding:
+
+Maximum absolute quantization error:
+
+|e|max = Delta/2
+
+Example:
+
+Actual input = 3.7 V
+
+Quantized value = 4 V
+
+Error:
+
+e = 3.7 - 4
+
+e = -0.3 V
+
+1.3.7 Complete ADC Process
+
+Continuous Signal
+       |
+       v
+   Sampling
+       |
+       v
+  Quantization
+       |
+       v
+    Encoding
+       |
+       v
+   Binary Data
+
+Important:
+
+Sampling discretizes time.
+
+Quantization discretizes amplitude.
+
+These are different operations.
+
+============================================================
+TOPIC 1.4 — POSITIONAL NUMBER SYSTEMS
+============================================================
+
+1.4.1 What is a Number System?
+
+A number system is a method of representing numerical values using a collection of symbols and rules.
+
+Examples:
+
+Decimal
+Binary
+Octal
+Hexadecimal
+
+1.4.2 What is a Base or Radix?
+
+The base represents the number of distinct symbols available in a positional number system.
+
+For example:
+
+Decimal uses 10 symbols:
+
+0,1,2,3,4,5,6,7,8,9
+
+Therefore:
+
+Base = 10
+
+Binary uses:
+
+0,1
+
+Therefore:
+
+Base = 2
+
+1.4.3 General Positional Representation
+
+Consider a number:
+
+(N)r = (an an-1 ... a1 a0 . a-1 a-2)r
+
+Its decimal value is:
+
+N = an*r^n
+  + an-1*r^(n-1)
+  + ...
+  + a1*r^1
+  + a0*r^0
+  + a-1*r^(-1)
+  + a-2*r^(-2)
+
+Where:
+
+r = Radix
+a = Digit value
+
+1.4.4 Example
+
+Consider:
+
+(345)10
+
+Expand:
+
+= 3*10^2 + 4*10^1 + 5*10^0
+
+= 300 + 40 + 5
+
+= 345
+
+Another example:
+
+(1011)2
+
+Expand:
+
+= 1*2^3 + 0*2^2 + 1*2^1 + 1*2^0
+
+= 8 + 0 + 2 + 1
+
+= 11
+
+Therefore:
+
+(1011)2 = (11)10
+
+1.4.5 Fractional Representation
+
+Consider:
+
+(101.101)2
+
+Expand:
+
+= 1*2^2
++ 0*2^1
++ 1*2^0
++ 1*2^-1
++ 0*2^-2
++ 1*2^-3
+
+= 4 + 0 + 1 + 0.5 + 0 + 0.125
+
+= 5.625
+
+Therefore:
+
+(101.101)2 = (5.625)10
+
+IMPORTANT:
+
+The position of each digit determines its weight.
+
+============================================================
+TOPIC 1.5 — BINARY, OCTAL, DECIMAL AND HEXADECIMAL
+============================================================
+
+1.5.1 Decimal Number System
+
+Base = 10
+
+Digits:
+
+0,1,2,3,4,5,6,7,8,9
+
+Example:
+
+(572)10
+
+= 5*100 + 7*10 + 2*1
+
+= 572
+
+1.5.2 Binary Number System
+
+Base = 2
+
+Digits:
+
+0,1
+
+Example:
+
+(1101)2
+
+= 1*8 + 1*4 + 0*2 + 1*1
+
+= 13
+
+1.5.3 Octal Number System
+
+Base = 8
+
+Digits:
+
+0,1,2,3,4,5,6,7
+
+Example:
+
+(157)8
+
+= 1*64 + 5*8 + 7
+
+= 64 + 40 + 7
+
+= 111
+
+1.5.4 Hexadecimal Number System
+
+Base = 16
+
+Digits:
+
+0,1,2,3,4,5,6,7,8,9,A,B,C,D,E,F
+
+Symbol values:
+
+A = 10
+B = 11
+C = 12
+D = 13
+E = 14
+F = 15
+
+Example:
+
+(2AF)16
+
+= 2*16^2 + 10*16^1 + 15*16^0
+
+= 512 + 160 + 15
+
+= 687
+
+1.5.5 Number System Comparison
+
+System       Base       Digits
+
+Binary        2         0,1
+Octal         8         0-7
+Decimal      10         0-9
+Hexadecimal  16         0-9,A-F
+
+1.5.6 Relationship Between Binary, Octal and Hexadecimal
+
+Binary to Octal:
+
+Group binary digits into sets of 3.
+
+Example:
+
+Binary = 101101
+
+Grouping:
+
+101 101
+
+101 = 5
+101 = 5
+
+Therefore:
+
+(101101)2 = (55)8
+
+Binary to Hexadecimal:
+
+Group binary digits into sets of 4.
+
+Example:
+
+Binary = 10101111
+
+Grouping:
+
+1010 1111
+
+1010 = A
+1111 = F
+
+Therefore:
+
+(10101111)2 = (AF)16
+
+Important relationship:
+
+1 Octal digit = 3 binary bits
+
+1 Hexadecimal digit = 4 binary bits
+
+============================================================
+TOPIC 1.6 — NUMBER SYSTEM CONVERSION
+============================================================
+
+Number conversion means representing the same numerical value using a different radix.
+
+1.6.1 Binary to Decimal
+
+Example:
+
+Convert:
+
+(11010)2 to decimal.
+
+Solution:
+
+= 1*2^4 + 1*2^3 + 0*2^2 + 1*2^1 + 0*2^0
+
+= 16 + 8 + 0 + 2 + 0
+
+= 26
+
+Answer:
+
+(11010)2 = (26)10
+
+1.6.2 Decimal to Binary
+
+Method: Repeated division by 2.
+
+Example:
+
+Convert 25 into binary.
+
+25 / 2 = 12 remainder 1
+12 / 2 = 6  remainder 0
+6  / 2 = 3  remainder 0
+3  / 2 = 1  remainder 1
+1  / 2 = 0  remainder 1
+
+Read remainders from bottom to top.
+
+Result:
+
+(25)10 = (11001)2
+
+ASCII DIAGRAM:
+
+25
+ |
+ | /2
+ v
+12 ---- remainder 1
+ |
+ v
+6  ---- remainder 0
+ |
+ v
+3  ---- remainder 0
+ |
+ v
+1  ---- remainder 1
+ |
+ v
+0  ---- remainder 1
+
+Read upward:
+
+11001
+
+1.6.3 Decimal Fraction to Binary
+
+Method: Repeated multiplication by 2.
+
+Example:
+
+Convert 0.625 into binary.
+
+0.625 * 2 = 1.250
+Integer part = 1
+
+0.250 * 2 = 0.500
+Integer part = 0
+
+0.500 * 2 = 1.000
+Integer part = 1
+
+Read integer parts from top to bottom.
+
+Result:
+
+(0.625)10 = (0.101)2
+
+1.6.4 Decimal to Octal
+
+Example:
+
+Convert 83 to octal.
+
+83 / 8 = 10 remainder 3
+10 / 8 = 1 remainder 2
+1 / 8 = 0 remainder 1
+
+Read bottom to top:
+
+(83)10 = (123)8
+
+1.6.5 Decimal to Hexadecimal
+
+Example:
+
+Convert 254 to hexadecimal.
+
+254 / 16 = 15 remainder 14
+
+15 / 16 = 0 remainder 15
+
+14 = E
+15 = F
+
+Therefore:
+
+(254)10 = (FE)16
+
+1.6.6 Binary Fraction to Decimal
+
+Example:
+
+(101.11)2
+
+= 1*2^2 + 0*2^1 + 1*2^0
+  + 1*2^-1 + 1*2^-2
+
+= 4 + 0 + 1 + 0.5 + 0.25
+
+= 5.75
+
+============================================================
+TOPIC 1.7 — BINARY ARITHMETIC
+============================================================
+
+Binary arithmetic is the foundation of arithmetic operations in digital processors.
+
+1.7.1 Binary Addition
+
+Four fundamental rules:
+
+0 + 0 = 0
+0 + 1 = 1
+1 + 0 = 1
+1 + 1 = 10
+
+The last result means:
+
+Sum = 0
+Carry = 1
+
+Example:
+
+    1011
+  + 0110
+  -------
+   10001
+
+Verification:
+
+1011 = 11
+0110 = 6
+
+11 + 6 = 17
+
+10001 = 17
+
+1.7.2 Binary Subtraction
+
+Four fundamental rules:
+
+0 - 0 = 0
+1 - 0 = 1
+1 - 1 = 0
+0 - 1 = 1 with borrow
+
+Example:
+
+    1010
+  - 0011
+  -------
+    0111
+
+Verification:
+
+10 - 3 = 7
+
+1.7.3 Binary Multiplication
+
+Rules:
+
+0 * 0 = 0
+0 * 1 = 0
+1 * 0 = 0
+1 * 1 = 1
+
+Example:
+
+       101
+     * 011
+     -----
+       101
+      101
+     -----
+      1111
+
+Verification:
+
+5 * 3 = 15
+
+1111 = 15
+
+1.7.4 Binary Division
+
+Example:
+
+1100 / 0010
+
+1100 = 12
+0010 = 2
+
+12 / 2 = 6
+
+Result:
+
+(0110)2
+
+1.7.5 Carry and Borrow
+
+Carry occurs when an addition produces a value that exceeds the capacity of one binary position.
+
+Borrow occurs when a subtraction requires a higher-order position to provide a value.
+
+These concepts are essential for designing adders and subtractors.
+
+1.7.6 Arithmetic Overflow
+
+Overflow occurs when the mathematical result cannot be represented within the available number of bits.
+
+Example:
+
+Using 4-bit unsigned numbers:
+
+1111 + 0001
+
+= 10000
+
+But a 4-bit register can store only:
+
+0000 to 1111
+
+The fifth bit is discarded if only four bits are retained.
+
+Result:
+
+0000 with carry-out 1.
+
+The mathematical result is 16, but the 4-bit result is 0.
+
+============================================================
+TOPIC 1.8 — SIGNED NUMBER REPRESENTATION
+============================================================
+
+1.8.1 Why Signed Representation Is Required
+
+Computers must represent:
+
+Positive numbers
+Negative numbers
+Zero
+
+Unsigned representation cannot directly represent negative values.
+
+Therefore, signed representations are required.
+
+Three important methods are:
+
+1. Sign-Magnitude
+2. 1's Complement
+3. 2's Complement
+
+1.8.2 Sign-Magnitude Representation
+
+The most significant bit represents the sign.
+
+0 = Positive
+1 = Negative
+
+Remaining bits represent magnitude.
+
+Example using 8 bits:
+
++5 = 00000101
+
+-5 = 10000101
+
+Structure:
+
++---+-------------------+
+| S | Magnitude         |
++---+-------------------+
+
+S = Sign bit.
+
+Advantages:
+
+- Simple conceptual interpretation.
+
+Disadvantages:
+
+- Two representations of zero.
+- Arithmetic implementation is more complicated.
+
+For n bits:
+
+Range:
+
+-(2^(n-1)-1) to +(2^(n-1)-1)
+
+There are two representations of zero.
+
+1.8.3 1's Complement Representation
+
+A negative number is obtained by complementing every bit of its positive representation.
+
+Complement rule:
+
+0 becomes 1
+1 becomes 0
+
+Example:
+
++5 = 00000101
+
+Invert all bits:
+
+-5 = 11111010
+
+Range for n bits:
+
+-(2^(n-1)-1) to +(2^(n-1)-1)
+
+There are two representations of zero.
+
+Positive zero:
+
+00000000
+
+Negative zero:
+
+11111111
+
+1.8.4 2's Complement Representation
+
+2's complement is widely used for signed integer representation in modern processors.
+
+Method:
+
+Step 1: Write the positive binary number.
+
+Step 2: Invert every bit.
+
+Step 3: Add 1.
+
+Example:
+
+Find -5 using 8 bits.
+
+Positive 5:
+
+00000101
+
+Invert:
+
+11111010
+
+Add 1:
+
+       11111010
+     + 00000001
+     -----------
+       11111011
+
+Therefore:
+
+-5 = 11111011
+
+1.8.5 Range of 2's Complement
+
+For n bits:
+
+Minimum = -2^(n-1)
+
+Maximum = 2^(n-1)-1
+
+For 8 bits:
+
+Minimum = -128
+
+Maximum = +127
+
+Therefore:
+
+Range = -128 to +127
+
+1.8.6 Why 2's Complement Is Preferred
+
+1. Only one representation of zero.
+2. Addition and subtraction use the same binary adder hardware.
+3. Hardware implementation is efficient.
+4. Sign extension is straightforward.
+5. It simplifies arithmetic circuit design.
+
+1.8.7 Example of 2's Complement Addition
+
+Calculate:
+
+5 + (-3)
+
+Using 4 bits:
+
+5 = 0101
+
+3 = 0011
+
+Find -3:
+
+0011
+Invert:
+
+1100
+
+Add 1:
+
+1101
+
+Now addition:
+
+   0101
+ + 1101
+ -------
+  10010
+
+Discard carry-out:
+
+0010
+
+Result:
+
+2
+
+Therefore:
+
+5 + (-3) = 2
+
+============================================================
+TOPIC 1.9 — 1'S AND 2'S COMPLEMENT
+============================================================
+
+This topic deserves additional attention because complement arithmetic is fundamental to processor design.
+
+1.9.1 1's Complement Mathematical Definition
+
+For an n-bit binary number A:
+
+1's complement:
+
+A' = (2^n - 1) - A
+
+Example:
+
+A = 00000101
+
+1's complement:
+
+11111010
+
+1.9.2 2's Complement Mathematical Definition
+
+For an n-bit number A:
+
+2's complement:
+
+-A = 2^n - A
+
+For A = 5 and n = 8:
+
+2^8 - 5
+
+= 256 - 5
+
+= 251
+
+251 in binary:
+
+11111011
+
+1.9.3 Subtraction Using 2's Complement
+
+The fundamental identity is:
+
+A - B = A + (-B)
+
+Therefore:
+
+A - B = A + 2's complement(B)
+
+Example:
+
+Calculate:
+
+9 - 4
+
+Using 4 bits:
+
+9 = 1001
+
+4 = 0100
+
+Find 2's complement of 4:
+
+0100
+
+Invert:
+
+1011
+
+Add 1:
+
+1100
+
+Now add:
+
+   1001
+ + 1100
+ -------
+  10101
+
+Discard the carry-out:
+
+0101
+
+Answer:
+
+5
+
+1.9.4 Sign Extension
+
+Sign extension increases the bit width of a signed binary number without changing its numerical value.
+
+Example:
+
+4-bit representation of -3:
+
+1101
+
+Extend to 8 bits:
+
+11111101
+
+The sign bit is replicated.
+
+Why?
+
+Because the negative number must retain its numerical value after increasing the bit width.
+
+1.9.5 Important Distinction
+
+1's Complement:
+
+Invert all bits.
+
+2's Complement:
+
+Invert all bits and add 1.
+
+Do not confuse these operations.
+
+============================================================
+TOPIC 1.10 — FIXED-POINT REPRESENTATION
+============================================================
+
+1.10.1 What is Fixed-Point Representation?
+
+Fixed-point representation stores numbers using a predetermined binary-point position.
+
+Example:
+
+101.101
+
+The binary point remains at a fixed position.
+
+ASCII DIAGRAM:
+
++---------+---------+
+| Integer | Fraction|
++---------+---------+
+    101       101
+
+1.10.2 Binary Fraction Weights
+
+Positions after the binary point have negative powers of 2.
+
+Position:
+
+2^-1 = 0.5
+2^-2 = 0.25
+2^-3 = 0.125
+2^-4 = 0.0625
+
+Example:
+
+101.101
+
+= 4 + 1 + 0.5 + 0.125
+
+= 5.625
+
+1.10.3 Q-Format Representation
+
+A common notation for fixed-point representation is Q-format.
+
+For example:
+
+Q4.4
+
+This commonly indicates:
+
+4 integer bits
+4 fractional bits
+
+The exact interpretation of the integer-bit count, including the sign bit, varies between conventions.
+
+For a 4-bit integer field and 4-bit fractional field:
+
+Total width = 8 bits.
+
+Example:
+
+0011.1000
+
+Integer part:
+
+0011 = 3
+
+Fractional part:
+
+.1000 = 0.5
+
+Value:
+
+3.5
+
+1.10.4 Resolution
+
+Resolution is the smallest representable change between adjacent values.
+
+For F fractional bits:
+
+Resolution = 2^-F
+
+Example:
+
+F = 4
+
+Resolution = 1/16
+
+= 0.0625
+
+1.10.5 Advantages
+
+- Simple hardware.
+- Fast arithmetic.
+- Predictable precision.
+- Lower implementation cost in many applications.
+
+1.10.6 Disadvantages
+
+- Limited dynamic range.
+- Scaling must be managed.
+- Overflow can occur.
+- Precision depends on binary-point position.
+
+1.10.7 Applications
+
+- Digital signal processing.
+- Embedded systems.
+- Microcontrollers.
+- Audio processing.
+- Control systems.
+- FPGA arithmetic.
+
+============================================================
+TOPIC 1.11 — FLOATING-POINT REPRESENTATION
+============================================================
+
+1.11.1 What is Floating-Point Representation?
+
+Floating-point representation stores numbers using:
+
+1. Sign
+2. Exponent
+3. Significand
+
+The binary point effectively moves according to the exponent.
+
+General form:
+
+N = (-1)^S * M * 2^E
+
+Where:
+
+S = Sign
+M = Significand
+E = Exponent
+
+1.11.2 Example
+
+Consider:
+
+101.101
+
+Normalize it:
+
+1.01101 * 2^2
+
+Therefore:
+
+Significand = 1.01101
+
+Exponent = 2
+
+1.11.3 Floating-Point Structure
+
+       +---------+----------+-------------+
+       | Sign    | Exponent | Significand |
+       +---------+----------+-------------+
+
+1.11.4 Why Floating Point Is Needed
+
+Consider these numbers:
+
+0.0000000001
+
+1000000000000
+
+Fixed-point representation may require many bits to represent both numbers accurately.
+
+Floating-point representation provides a much wider dynamic range.
+
+1.11.5 Normalization
+
+A normalized binary number generally has the form:
+
+1.xxxxx * 2^E
+
+Example:
+
+10110.1
+
+Move binary point four positions left:
+
+1.01101 * 2^4
+
+This is normalized binary representation.
+
+1.11.6 Advantages
+
+- Large dynamic range.
+- Supports very small and very large numbers.
+- Useful for scientific computing.
+- Widely supported by processors.
+
+1.11.7 Disadvantages
+
+- More complicated hardware.
+- Rounding errors.
+- Limited precision.
+- Arithmetic operations require additional processing.
+
+============================================================
+TOPIC 1.12 — IEEE 754 STANDARD
+============================================================
+
+1.12.1 What is IEEE 754?
+
+IEEE 754 is a widely used standard for floating-point arithmetic.
+
+It defines:
+
+- Floating-point formats.
+- Number representation.
+- Arithmetic operations.
+- Rounding modes.
+- Special values.
+- Exceptional conditions.
+
+1.12.2 IEEE 754 Single Precision
+
+Single precision uses 32 bits.
+
+Structure:
+
++-------+----------------+----------------------+
+| Sign  | Exponent       | Fraction             |
++-------+----------------+----------------------+
+| 1 bit | 8 bits         | 23 bits              |
++-------+----------------+----------------------+
+
+Total:
+
+1 + 8 + 23 = 32 bits.
+
+1.12.3 Sign Bit
+
+0 = Positive
+
+1 = Negative
+
+1.12.4 Exponent Field
+
+Single precision uses an exponent bias of:
+
+127
+
+Actual exponent:
+
+E = Stored exponent - 127
+
+For normal numbers.
+
+1.12.5 Fraction Field
+
+The fraction field stores the bits after the implicit leading 1 in normalized binary representation.
+
+For normal numbers:
+
+Value = (-1)^S * 1.F * 2^(E-127)
+
+Where:
+
+S = Sign bit
+F = Fraction field
+E = Stored exponent
+
+1.12.6 Example: Represent 5.75
+
+Step 1: Convert to binary.
+
+5.75 = 101.11
+
+Step 2: Normalize.
+
+101.11 = 1.0111 * 2^2
+
+Step 3: Sign bit.
+
+Positive number:
+
+S = 0
+
+Step 4: Calculate exponent.
+
+Actual exponent = 2
+
+Bias = 127
+
+Stored exponent:
+
+2 + 127 = 129
+
+129 in binary:
+
+10000001
+
+Step 5: Fraction.
+
+Normalized number:
+
+1.0111
+
+Fraction:
+
+01110000000000000000000
+
+Step 6: Combine fields.
+
+Sign:
+
+0
+
+Exponent:
+
+10000001
+
+Fraction:
+
+01110000000000000000000
+
+Final representation:
+
+0 10000001 01110000000000000000000
+
+1.12.7 IEEE 754 Double Precision
+
+Double precision uses 64 bits.
+
+Structure:
+
+Sign = 1 bit
+
+Exponent = 11 bits
+
+Fraction = 52 bits
+
+Total:
+
+1 + 11 + 52 = 64 bits
+
+Exponent bias:
+
+1023
+
+1.12.8 Special Values
+
+IEEE 754 supports:
+
+1. Positive zero
+2. Negative zero
+3. Positive infinity
+4. Negative infinity
+5. NaN (Not a Number)
+6. Subnormal numbers
+
+Important exponent patterns:
+
+All exponent bits zero:
+
+- Zero or subnormal values.
+
+All exponent bits one:
+
+- Infinity or NaN.
+
+1.12.9 Why IEEE 754 Matters
+
+It provides a standardized way to represent floating-point values across processors and software systems.
+
+Applications:
+
+- Scientific computing.
+- Machine learning.
+- Graphics processing.
+- Numerical simulation.
+- Digital signal processing.
+
+============================================================
+TOPIC 1.13 — BINARY CODES
+============================================================
+
+1.13.1 What is a Binary Code?
+
+A binary code is a representation system that uses binary digits to encode information.
+
+Information may include:
+
+- Numbers.
+- Characters.
+- Instructions.
+- Control signals.
+- Symbols.
+
+1.13.2 Weighted Codes
+
+In weighted codes, each bit position has an assigned weight.
+
+Example:
+
+8421 BCD.
+
+Weights:
+
+8 4 2 1
+
+Decimal 7:
+
+0111
+
+Calculation:
+
+0*8 + 1*4 + 1*2 + 1*1
+
+= 7
+
+1.13.3 Non-Weighted Codes
+
+In non-weighted codes, bit positions do not have fixed positional weights.
+
+Examples:
+
+- Gray code.
+- Excess-3 code.
+
+1.13.4 BCD Code
+
+BCD = Binary Coded Decimal.
+
+Each decimal digit is represented separately using four bits.
+
+Example:
+
+Decimal 59.
+
+5 = 0101
+
+9 = 1001
+
+Therefore:
+
+59 = 0101 1001 (BCD)
+
+Important:
+
+59 in pure binary:
+
+111011
+
+59 in BCD:
+
+0101 1001
+
+These representations are different.
+
+1.13.5 Applications of Binary Codes
+
+- Digital displays.
+- Computer communication.
+- Character representation.
+- Error detection.
+- Digital control systems.
+
+============================================================
+TOPIC 1.14 — GRAY CODE
+============================================================
+
+1.14.1 What is Gray Code?
+
+Gray code is a binary coding system in which consecutive codewords differ by exactly one bit.
+
+It is also called a unit-distance code.
+
+1.14.2 Why Is Gray Code Important?
+
+During transitions between binary values, multiple bits may change simultaneously.
+
+This can produce transient errors in physical circuits.
+
+Gray code reduces the number of changing bits between adjacent codewords.
+
+Example:
+
+Binary sequence:
+
+00
+01
+10
+11
+
+Notice:
+
+01 to 10 changes two bits.
+
+Gray code sequence:
+
+00
+01
+11
+10
+
+Every adjacent pair changes only one bit.
+
+1.14.3 Binary to Gray Conversion
+
+Rules:
+
+Gray MSB = Binary MSB
+
+Remaining Gray bits:
+
+Gi = Bi XOR Bi+1
+
+Example:
+
+Binary = 1011
+
+Binary bits:
+
+B3 = 1
+B2 = 0
+B1 = 1
+B0 = 1
+
+Gray:
+
+G3 = 1
+
+G2 = 1 XOR 0 = 1
+
+G1 = 0 XOR 1 = 1
+
+G0 = 1 XOR 1 = 0
+
+Result:
+
+1110
+
+1.14.4 Gray to Binary Conversion
+
+Rules:
+
+Binary MSB = Gray MSB
+
+Each subsequent binary bit:
+
+Bi = Bi-1 XOR Gi
+
+Example:
+
+Gray = 1110
+
+B3 = 1
+
+B2 = 1 XOR 1 = 0
+
+B1 = 0 XOR 1 = 1
+
+B0 = 1 XOR 0 = 1
+
+Result:
+
+1011
+
+1.14.5 Applications
+
+- Rotary encoders.
+- Position sensors.
+- Karnaugh maps.
+- Asynchronous FIFO pointers.
+- Error reduction during state transitions.
+
+Important:
+
+Gray code reduces transition ambiguity but does not provide general error detection or correction.
+
+============================================================
+TOPIC 1.15 — BCD AND EXCESS-3
+============================================================
+
+1.15.1 BCD
+
+BCD represents every decimal digit independently using four bits.
+
+Example:
+
+Decimal 27
+
+2 = 0010
+
+7 = 0111
+
+BCD:
+
+0010 0111
+
+Valid BCD combinations:
+
+0000 to 1001
+
+Invalid combinations:
+
+1010 to 1111
+
+1.15.2 BCD Addition
+
+When adding two BCD digits:
+
+1. Perform ordinary binary addition.
+2. Check whether the result exceeds 1001 or produces a carry.
+3. If necessary, add 0110.
+4. Propagate the carry to the next decimal digit.
+
+Example:
+
+8 + 7
+
+Binary:
+
+1000
+0111
+-----
+1111
+
+1111 is not a valid BCD digit.
+
+Add correction:
+
+1111
+0110
+-----
+10101
+
+Result:
+
+0001 0101
+
+BCD representation of 15.
+
+1.15.3 Excess-3 Code
+
+Excess-3 is a non-weighted decimal code.
+
+To encode a decimal digit:
+
+Add 3 to the digit.
+
+Convert the result into 4-bit binary.
+
+Example:
+
+Decimal 5.
+
+5 + 3 = 8
+
+8 in binary:
+
+1000
+
+Therefore:
+
+Excess-3 representation of 5 = 1000
+
+1.15.4 Excess-3 Table
+
+Decimal    BCD      Excess-3
+
+0          0000     0011
+1          0001     0100
+2          0010     0101
+3          0011     0110
+4          0100     0111
+5          0101     1000
+6          0110     1001
+7          0111     1010
+8          1000     1011
+9          1001     1100
+
+1.15.5 Important Property
+
+Excess-3 is self-complementing.
+
+The 9's complement of a decimal digit can be obtained by complementing all four bits of its Excess-3 code.
+
+Example:
+
+Digit 2:
+
+Excess-3 = 0101
+
+Complement:
+
+1010
+
+1010 is Excess-3 for 7.
+
+Since:
+
+9 - 2 = 7
+
+The property holds.
+
+============================================================
+TOPIC 1.16 — ERROR DETECTION CODES
+============================================================
+
+1.16.1 What is an Error?
+
+An error occurs when transmitted or stored information changes from its intended value.
+
+Example:
+
+Original data:
+
+1011001
+
+Received data:
+
+1010001
+
+One bit has changed.
+
+This is a transmission or storage error.
+
+1.16.2 Why Do Errors Occur?
+
+Possible causes:
+
+- Electrical noise.
+- Electromagnetic interference.
+- Hardware faults.
+- Transmission disturbances.
+- Memory defects.
+- Radiation-induced bit flips.
+
+1.16.3 Error Detection
+
+Error detection mechanisms identify whether data may have been corrupted.
+
+Examples:
+
+- Parity.
+- Checksum.
+- CRC.
+
+1.16.4 Error Correction
+
+Error correction mechanisms identify and, under specified conditions, correct corrupted data.
+
+Example:
+
+Hamming codes.
+
+1.16.5 Basic Communication Model
+
+       TRANSMITTER
+            |
+            v
+       Original Data
+            |
+            v
+       Encoder
+            |
+            v
+       Transmission
+            |
+        +-------+
+        | Noise |
+        +-------+
+            |
+            v
+        Decoder
+            |
+            v
+       Error Check
+            |
+            v
+        Receiver
+
+1.16.6 Types of Errors
+
+Single-bit error:
+
+Only one bit changes.
+
+Example:
+
+1010 -> 1000
+
+Multiple-bit error:
+
+More than one bit changes.
+
+Example:
+
+1010 -> 0100
+
+Burst error:
+
+A group of bits within a sequence is affected.
+
+Important:
+
+The ability to detect or correct errors depends on the code's mathematical properties.
+
+============================================================
+TOPIC 1.17 — PARITY AND CHECKSUM
+============================================================
+
+1.17.1 Parity Bit
+
+A parity bit is an additional bit used to detect certain transmission errors.
+
+Two types:
+
+1. Even parity.
+2. Odd parity.
+
+1.17.2 Even Parity
+
+The total number of 1s must be even.
+
+Example:
+
+Data:
+
+1011
+
+Number of 1s:
+
+3
+
+Since 3 is odd, parity bit = 1.
+
+Transmitted data:
+
+10111
+
+Now the total number of 1s is 4.
+
+Therefore, even parity is satisfied.
+
+1.17.3 Odd Parity
+
+The total number of 1s must be odd.
+
+Example:
+
+Data:
+
+1011
+
+Number of 1s:
+
+3
+
+Already odd.
+
+Parity bit = 0.
+
+Transmitted data:
+
+10110
+
+1.17.4 Parity Checking
+
+Suppose transmitted data:
+
+10111
+
+Received data:
+
+10011
+
+The receiver counts the number of 1s.
+
+Received number of 1s = 3.
+
+For even parity, the expected count is even.
+
+Therefore:
+
+Error detected.
+
+1.17.5 Limitation of Parity
+
+Parity detects every odd number of bit flips.
+
+However, it cannot detect every even number of bit flips.
+
+Example:
+
+Original:
+
+1011
+
+Two-bit corruption:
+
+0101
+
+Both contain an even number of 1s.
+
+A simple even-parity checker cannot detect this change.
+
+1.17.6 Two-Dimensional Parity
+
+Two-dimensional parity uses row and column parity bits.
+
+Example:
+
+       D1 D2 D3 | Row Parity
+       --------------------
+       1  0  1  | 0
+       0  1  1  | 0
+       1  1  0  | 0
+       --------------------
+       0  0  0
+
+       Column parity
+
+A single-bit error can be localized by identifying the row and column with parity failures.
+
+1.17.7 Checksum
+
+A checksum is a value calculated from data and transmitted or stored with it.
+
+The receiver recalculates the checksum and compares the result.
+
+Basic procedure:
+
+1. Divide data into fixed-size words.
+2. Add the words.
+3. Apply the specified carry handling.
+4. Generate a checksum.
+5. Transmit data and checksum.
+6. Recalculate at the receiver.
+7. Check whether the result is consistent.
+
+Example using 4-bit words and one's-complement addition:
+
+Data:
+
+0101
+0011
+
+Add:
+
+0101
+0011
+-----
+1000
+
+Complement:
+
+0111
+
+Checksum:
+
+0111
+
+At the receiver:
+
+0101 + 0011 + 0111
+
+= 1111
+
+An all-ones result indicates a valid checksum under this simplified example.
+
+Important:
+
+Checksums have different algorithms and cannot guarantee detection of every possible corruption.
+
+============================================================
+TOPIC 1.18 — HAMMING DISTANCE
+============================================================
+
+1.18.1 What is Hamming Distance?
+
+Hamming distance is the number of bit positions in which two equal-length binary strings differ.
+
+Mathematical definition:
+
+d(x,y) = Number of positions where x_i != y_i
+
+1.18.2 Example
+
+Consider:
+
+X = 101101
+
+Y = 100001
+
+Comparison:
+
+X: 1 0 1 1 0 1
+Y: 1 0 0 0 0 1
+   -----------
+   0 0 1 1 0 0
+
+Different positions:
+
+Position 3
+Position 4
+
+Therefore:
+
+d(X,Y) = 2
+
+1.18.3 Hamming Distance and Error Detection
+
+If a code has minimum Hamming distance dmin:
+
+It can detect up to:
+
+dmin - 1 errors.
+
+Example:
+
+If:
+
+dmin = 3
+
+Detection capability:
+
+3 - 1 = 2 errors.
+
+1.18.4 Hamming Distance and Error Correction
+
+A code with minimum distance dmin can correct up to:
+
+t = floor((dmin - 1)/2)
+
+Example:
+
+dmin = 5
+
+t = floor((5 - 1)/2)
+
+t = 2
+
+Therefore, the code can correct up to two bit errors.
+
+1.18.5 Why?
+
+Codewords are separated by a certain distance.
+
+When corruption occurs, the received word moves away from the original codeword.
+
+If the error count is sufficiently small, the original codeword can be uniquely identified.
+
+1.18.6 Important Mathematical Relationship
+
+For a code with minimum distance dmin:
+
+Error detection:
+
+s <= dmin - 1
+
+Error correction:
+
+t <= floor((dmin - 1)/2)
+
+These are fundamental results in coding theory.
+
+============================================================
+TOPIC 1.19 — ERROR CORRECTION FUNDAMENTALS
+============================================================
+
+1.19.1 What is Error Correction?
+
+Error correction is the process of recovering original information even when some bits have been corrupted.
+
+Unlike simple error detection, error correction can identify and repair certain errors.
+
+1.19.2 Redundancy
+
+Error correction requires additional information called redundancy.
+
+Suppose original data contains:
+
+1011
+
+Additional parity bits are introduced.
+
+The resulting codeword contains more bits than the original message.
+
+The redundancy provides information that helps identify errors.
+
+1.19.3 Hamming Code
+
+Hamming code is an important family of error-correcting codes.
+
+It uses parity bits at specific positions.
+
+For a basic Hamming code:
+
+Parity bits occupy positions:
+
+1, 2, 4, 8, 16, ...
+
+These positions are powers of two.
+
+1.19.4 Number of Parity Bits
+
+For m data bits and r parity bits:
+
+2^r >= m + r + 1
+
+This condition is required for a conventional single-error-correcting Hamming code.
+
+Example:
+
+Suppose:
+
+m = 4
+
+Try r = 3.
+
+Left side:
+
+2^3 = 8
+
+Right side:
+
+4 + 3 + 1 = 8
+
+Therefore:
+
+8 >= 8
+
+Three parity bits are sufficient.
+
+Total codeword length:
+
+n = m + r
+
+n = 4 + 3
+
+n = 7
+
+This produces a Hamming (7,4) code.
+
+1.19.5 Hamming (7,4) Structure
+
+There are 7 total positions.
+
+Parity positions:
+
+1, 2, 4
+
+Data positions:
+
+3, 5, 6, 7
+
+ASCII DIAGRAM:
+
+Position:
+
+ 1   2   3   4   5   6   7
++---+---+---+---+---+---+---+
+|P1 |P2 |D1 |P4 |D2 |D3 |D4 |
++---+---+---+---+---+---+---+
+
+P1 = First parity bit
+P2 = Second parity bit
+P4 = Fourth parity bit
+
+D1-D4 = Data bits
+
+1.19.6 Parity Coverage
+
+For even parity:
+
+P1 checks positions:
+
+1, 3, 5, 7
+
+P2 checks positions:
+
+2, 3, 6, 7
+
+P4 checks positions:
+
+4, 5, 6, 7
+
+Each parity bit checks a specific group of positions.
+
+1.19.7 Complete Hamming (7,4) Example
+
+Suppose data:
+
+1011
+
+Place data bits:
+
+Position 1 = P1
+Position 2 = P2
+Position 3 = 1
+Position 4 = P4
+Position 5 = 0
+Position 6 = 1
+Position 7 = 1
+
+Find P1.
+
+P1 checks:
+
+1, 3, 5, 7
+
+P1, 1, 0, 1
+
+For even parity:
+
+P1 XOR 1 XOR 0 XOR 1 = 0
+
+Therefore:
+
+P1 = 0
+
+Find P2.
+
+P2 checks:
+
+2, 3, 6, 7
+
+P2, 1, 1, 1
+
+For even parity:
+
+P2 XOR 1 XOR 1 XOR 1 = 0
+
+Therefore:
+
+P2 = 1
+
+Find P4.
+
+P4 checks:
+
+4, 5, 6, 7
+
+P4, 0, 1, 1
+
+For even parity:
+
+P4 XOR 0 XOR 1 XOR 1 = 0
+
+Therefore:
+
+P4 = 0
+
+Final codeword:
+
+Position:
+
+1 2 3 4 5 6 7
+
+Bits:
+
+0 1 1 0 0 1 1
+
+Answer:
+
+0110011
+
+1.19.8 Error Detection and Correction
+
+Suppose the transmitted codeword is:
+
+0110011
+
+During transmission, bit 6 changes.
+
+Received codeword:
+
+0110001
+
+The receiver recalculates the parity checks.
+
+Define syndrome bits:
+
+S1 = Parity result for positions 1,3,5,7
+
+S2 = Parity result for positions 2,3,6,7
+
+S4 = Parity result for positions 4,5,6,7
+
+For the received codeword:
+
+S1 = 0
+
+S2 = 1
+
+S4 = 1
+
+Syndrome:
+
+S4 S2 S1 = 110
+
+Binary 110 = Decimal 6.
+
+Therefore:
+
+Error position = 6.
+
+Correct bit 6.
+
+Received:
+
+0110001
+
+Corrected:
+
+0110011
+
+Original data:
+
+1011
+
+The original message has been recovered.
+
+1.19.9 Extended Hamming Code
+
+An additional overall parity bit can be added to a Hamming code.
+
+This produces a single-error-correcting, double-error-detecting code.
+
+It is commonly called SECDED.
+
+SECDED means:
+
+Single Error Correction
+Double Error Detection
+
+1.19.10 Applications
+
+- Computer memory.
+- ECC RAM.
+- Data communication.
+- Satellite communication.
+- Storage devices.
+- Digital transmission systems.
+
+============================================================
+CHAPTER 1 — IMPORTANT MATHEMATICAL FORMULAS
+============================================================
+
+NUMBER SYSTEMS
+
+1. Positional representation:
+
+N = Sum(ai * r^i)
+
+2. Number of values represented by n bits:
+
+2^n
+
+3. Number of bits required to represent M distinct values:
+
+n = ceil(log2(M))
+
+4. Binary fractional weight:
+
+2^-i
+
+SAMPLING AND QUANTIZATION
+
+5. Sampling frequency:
+
+fs = 1/Ts
+
+6. Nyquist condition:
+
+fs > 2fm
+
+7. Number of quantization levels:
+
+L = 2^n
+
+8. Uniform quantization step:
+
+Delta = (Vmax - Vmin)/L
+
+9. Maximum ideal rounding error:
+
+|e|max = Delta/2
+
+SIGNED NUMBERS
+
+10. n-bit unsigned range:
+
+0 to 2^n - 1
+
+11. n-bit 2's complement range:
+
+-2^(n-1) to 2^(n-1)-1
+
+12. 1's complement:
+
+A' = (2^n - 1) - A
+
+13. 2's complement:
+
+-A = 2^n - A
+
+FLOATING POINT
+
+14. General representation:
+
+N = (-1)^S * M * 2^E
+
+15. IEEE 754 single precision:
+
+1 + 8 + 23 = 32 bits
+
+16. Single precision exponent bias:
+
+127
+
+17. IEEE 754 double precision:
+
+1 + 11 + 52 = 64 bits
+
+18. Double precision exponent bias:
+
+1023
+
+ERROR DETECTION AND CORRECTION
+
+19. Hamming distance:
+
+d(x,y) = Number of differing bit positions
+
+20. Error detection capability:
+
+dmin - 1
+
+21. Error correction capability:
+
+floor((dmin - 1)/2)
+
+22. Hamming parity-bit condition:
+
+2^r >= m + r + 1
+
+============================================================
+CHAPTER 1 — IMPORTANT CONCEPTUAL DIFFERENCES
+============================================================
+
+1. ANALOG VS DIGITAL
+
+Analog:
+Continuous-valued representation.
+
+Digital:
+Discrete-valued representation.
+
+2. SAMPLING VS QUANTIZATION
+
+Sampling:
+Discretizes time.
+
+Quantization:
+Discretizes amplitude.
+
+3. BINARY VS BCD
+
+Binary:
+Represents the complete numerical value using base 2.
+
+BCD:
+Represents each decimal digit separately using four bits.
+
+4. SIGN-MAGNITUDE VS 1'S COMPLEMENT
+
+Sign-Magnitude:
+Separate sign bit and magnitude.
+
+1's Complement:
+Negative representation obtained by bit inversion.
+
+5. 1'S COMPLEMENT VS 2'S COMPLEMENT
+
+1's Complement:
+Invert all bits.
+
+2's Complement:
+Invert all bits and add 1.
+
+6. FIXED-POINT VS FLOATING-POINT
+
+Fixed-Point:
+Binary-point position is fixed.
+
+Floating-Point:
+Binary-point position effectively changes through the exponent.
+
+7. ERROR DETECTION VS ERROR CORRECTION
+
+Detection:
+Identifies corrupted data.
+
+Correction:
+Recovers the original data under specified error conditions.
+
+8. PARITY VS HAMMING CODE
+
+Parity:
+Simple error detection.
+
+Hamming:
+Error correction using structured redundancy.
+
+============================================================
+CHAPTER 1 — ADVANCED AND RESEARCH-LEVEL CONNECTIONS
+============================================================
+
+Although the preceding topics establish the foundations, doctoral-level digital design requires understanding how these concepts connect to modern hardware research.
+
+1. COMPUTER ARITHMETIC ARCHITECTURE
+
+Binary arithmetic is implemented through hardware structures such as:
+
+- Ripple Carry Adders.
+- Carry Look-Ahead Adders.
+- Carry Select Adders.
+- Prefix Adders.
+
+Research parameters:
+
+- Area.
+- Delay.
+- Power.
+- Energy.
+- Hardware complexity.
+
+2. NUMERICAL PRECISION IN HARDWARE
+
+Fixed-point and floating-point representations influence:
+
+- Hardware cost.
+- Numerical accuracy.
+- Energy consumption.
+- Processing throughput.
+
+Research areas:
+
+- Reduced-precision computing.
+- Mixed-precision arithmetic.
+- Quantized neural networks.
+- Approximate arithmetic.
+
+3. ERROR-RESILIENT COMPUTING
+
+Modern hardware can experience errors because of:
+
+- Radiation.
+- Process variation.
+- Voltage fluctuations.
+- Aging.
+- Manufacturing defects.
+
+Research areas:
+
+- ECC memory.
+- Fault-tolerant processors.
+- Redundant computation.
+- Reliability-aware architecture.
+
+4. CODING THEORY AND HARDWARE
+
+Error-correcting codes are implemented using digital circuits.
+
+Important research topics:
+
+- Linear block codes.
+- Cyclic codes.
+- BCH codes.
+- Reed-Solomon codes.
+- LDPC codes.
+- Polar codes.
+
+These subjects will be explored further when studying advanced digital systems and hardware verification.
+
+5. ENERGY-EFFICIENT NUMERICAL REPRESENTATION
+
+Different number formats can produce different power and area requirements.
+
+Examples:
+
+- Fixed-point arithmetic.
+- Floating-point arithmetic.
+- Block floating-point.
+- Posit number systems.
+- Low-precision integer arithmetic.
+
+These are particularly important in machine learning accelerators.
+
+============================================================
+CHAPTER 1 — COMPLETE TOPIC CHECKLIST
+============================================================
+
+1.1 Introduction to Digital Systems                  [Covered]
+1.2 Analog vs Digital Systems                         [Covered]
+1.3 Continuous and Discrete Signals                   [Covered]
+1.4 Positional Number Systems                         [Covered]
+1.5 Binary, Octal, Decimal and Hexadecimal            [Covered]
+1.6 Number System Conversion                          [Covered]
+1.7 Binary Arithmetic                                 [Covered]
+1.8 Signed Number Representation                      [Covered]
+1.9 1's and 2's Complement                             [Covered]
+1.10 Fixed-Point Representation                       [Covered]
+1.11 Floating-Point Representation                    [Covered]
+1.12 IEEE 754 Standard                                [Covered]
+1.13 Binary Codes                                     [Covered]
+1.14 Gray Code                                        [Covered]
+1.15 BCD and Excess-3                                 [Covered]
+1.16 Error Detection Codes                            [Covered]
+1.17 Parity and Checksum                              [Covered]
+1.18 Hamming Distance                                 [Covered]
+1.19 Error Correction Fundamentals                   [Covered]
+
+============================================================
+CHAPTER 1 — COMPLETION STATUS
+============================================================
+
+Chapter: 1
+Title: Number Systems and Digital Representation
+
+Total Topics: 19
+Topics Explained: 19
+
+Status: THEORY COVERED
+
+Important distinction:
+
+Theory coverage does not automatically mean mastery. Numerical derivations, problem-solving ability and conceptual understanding will need to be tested.
+
+PRACTICE MODE STATUS: LOCKED
+
+According to your learning rules, GATE-level practice mode will begin only after completing all 32 chapters.
+
+NEXT CHAPTER:
+
+CHAPTER 2 — MATHEMATICAL FOUNDATIONS FOR DIGITAL LOGIC
+
+Topics:
+
+2.1 Set Theory
+2.2 Propositional Logic
+2.3 Predicate Logic
+2.4 Relations and Functions
+2.5 Mathematical Induction
+2.6 Recurrence Relations
+2.7 Discrete Mathematics
+2.8 Graph Theory
+2.9 Combinatorics
+2.10 Probability Fundamentals
+2.11 Linear Algebra Fundamentals
+2.12 Mathematical Proof Techniques
+
+============================================================
+END OF CHAPTER 1
+============================================================
