@@ -1,0 +1,1164 @@
+# CHAPTER 33 — ADVANCED COMPUTABILITY
+## PHASE 8 — COMPUTABILITY THEORY
+
+**Academic Level:** PhD 1st Year  
+**Difficulty:** Beginner → Advanced → Research Level  
+**Prerequisites:** Reduction Theory, Recursion Theory, Turing Machines and Undecidability.
+
+**PDF status:** Data analysis is temporarily unavailable. I cannot create the requested PDF attachment right now. It is estimated to become available again in approximately 6 hours 31 minutes; this is not guaranteed. The chapter explanation is provided below in plain text.
+
+Your authoritative syllabus identifies Chapter 33 as Advanced Computability. Since it does not specify individual subtopics, I have expanded the chapter to provide appropriate PhD-level coverage.
+
+# CHAPTER 33 — COMPLETE CONTENTS
+
+```text
+33.1  Advanced Computability Fundamentals
+33.2  Oracle Computation
+33.3  Relative Computability
+33.4  Turing Degrees
+33.5  Degree of Unsolvability
+33.6  Turing Jump
+33.7  Iterated Turing Jump
+33.8  Arithmetical Hierarchy
+33.9  Post's Theorem
+33.10 Rice's Theorem
+33.11 Rice-Shapiro Theorem
+33.12 Index Sets
+33.13 Creative Sets
+33.14 Productive Sets
+33.15 Immune Sets
+33.16 Many-One Completeness
+33.17 Effective Inseparability
+33.18 Advanced Applications
+```
+
+---
+
+# 1. ADVANCED COMPUTABILITY FUNDAMENTALS
+
+## 1.1 Introduction
+
+In basic computability theory, we studied whether a problem can be solved by an algorithm.
+
+For example:
+
+- Addition is computable.
+- Multiplication is computable.
+- The Halting Problem is undecidable.
+- The Acceptance Problem is undecidable.
+
+However, advanced computability investigates a deeper question:
+
+Are all undecidable problems equally difficult?
+
+The answer is NO.
+
+Consider three computational problems:
+
+```text
+Problem A: A computable problem.
+
+Problem B: An undecidable problem.
+
+Problem C: Another undecidable problem.
+```
+
+Although B and C are both undecidable, they may have different computational power.
+
+One problem might provide enough information to solve another, while the reverse may be impossible.
+
+This is the motivation behind advanced computability.
+
+## 1.2 Main objectives
+
+Advanced computability studies:
+
+1. Relative computational power.
+2. Oracle computation.
+3. Turing degrees.
+4. Degrees of unsolvability.
+5. Turing jumps.
+6. Arithmetical hierarchy.
+7. Advanced undecidability.
+8. Effective classifications of computational problems.
+
+## 1.3 Fundamental structure
+
+```text
+             COMPUTABILITY THEORY
+                      |
+                      v
+             ADVANCED COMPUTABILITY
+                      |
+          +-----------+-----------+
+          |           |           |
+          v           v           v
+       Oracle      Turing      Arithmetical
+     Computation   Degrees      Hierarchy
+          |           |           |
+          v           v           v
+       Relative    Degree of    Logical
+     Computability Unsolvability Complexity
+          |
+          v
+      Turing Jump
+```
+
+---
+
+# 2. ORACLE COMPUTATION
+
+## 2.1 What is an Oracle?
+
+An oracle is an abstract computational device that can instantly answer membership questions about a particular language or set.
+
+Suppose we have a language A.
+
+An oracle for A answers:
+
+```text
+Is x ∈ A?
+```
+
+The answer is either:
+
+```text
+YES
+```
+
+or:
+
+```text
+NO
+```
+
+The oracle is treated as an ideal mathematical resource.
+
+It does not need to be an ordinary algorithm.
+
+For example, we can imagine having an oracle for the Halting Problem.
+
+Such an oracle would answer whether any given Turing machine halts on a particular input.
+
+## 2.2 Oracle Turing Machine
+
+An Oracle Turing Machine is an ordinary Turing machine equipped with an oracle.
+
+It can:
+
+1. Perform normal computation.
+2. Submit a membership query.
+3. Receive an answer.
+4. Continue computation using that answer.
+
+## 2.3 ASCII Diagram
+
+```text
+              INPUT x
+                 |
+                 v
+       +--------------------+
+       | Oracle Turing      |
+       | Machine            |
+       +--------------------+
+                 |
+                 v
+           Query y ∈ A?
+                 |
+                 v
+       +--------------------+
+       | ORACLE A           |
+       |                    |
+       | Membership test    |
+       +--------------------+
+                 |
+          +------+------+
+          |             |
+          v             v
+         YES            NO
+          |             |
+          +------+------+
+                 |
+                 v
+       Continue computation
+                 |
+                 v
+            Final output
+```
+
+## 2.4 Example
+
+Suppose an oracle A answers whether a given number is prime.
+
+Input:
+
+```text
+17
+```
+
+Oracle response:
+
+```text
+YES
+```
+
+Input:
+
+```text
+20
+```
+
+Oracle response:
+
+```text
+NO
+```
+
+This example uses a computable oracle.
+
+In advanced computability, the interesting case is an oracle for an undecidable set.
+
+For example:
+
+```text
+HALT_TM
+```
+
+## 2.5 Importance
+
+Oracle computation allows us to study what becomes computable when additional information is available.
+
+It provides the foundation for:
+
+- Relative computability.
+- Turing reducibility.
+- Turing degrees.
+- Turing jumps.
+- Computational hierarchies.
+
+---
+
+# 3. RELATIVE COMPUTABILITY
+
+## 3.1 Definition
+
+A set B is Turing computable relative to A if there exists an Oracle Turing Machine with oracle A that decides B.
+
+Notation:
+
+```text
+B ≤T A
+```
+
+Read:
+
+"B is Turing reducible to A."
+
+It means that an algorithm can solve B when it has access to an oracle for A.
+
+## 3.2 Example
+
+Suppose:
+
+```text
+A = HALT_TM
+```
+
+and B is another computational problem.
+
+If a machine can decide B using queries to HALT_TM, then:
+
+```text
+B ≤T HALT_TM
+```
+
+The Halting Problem acts as an additional computational resource.
+
+## 3.3 Important theorem
+
+If A is computable, then every set B that is Turing reducible to A is also computable.
+
+Formally:
+
+```text
+B ≤T A
+
+AND
+
+A is computable
+
+THEN
+
+B is computable.
+```
+
+### Proof
+
+Assume:
+
+```text
+B ≤T A
+```
+
+Therefore, there exists an oracle machine M that decides B using oracle A.
+
+Since A is computable, replace every oracle query with an ordinary algorithm that decides membership in A.
+
+The resulting machine no longer requires an oracle.
+
+It is an ordinary Turing machine deciding B.
+
+Therefore:
+
+```text
+B is computable.
+```
+
+---
+
+# 4. TURING DEGREES
+
+## 4.1 Introduction
+
+Turing degrees classify sets according to their relative computational power.
+
+Two sets may be different mathematically but computationally equivalent.
+
+For example, they may be able to compute each other using oracle machines.
+
+## 4.2 Turing Equivalence
+
+Two sets A and B are Turing equivalent if:
+
+```text
+A ≤T B
+
+AND
+
+B ≤T A
+```
+
+Notation:
+
+```text
+A ≡T B
+```
+
+This means that A and B have equivalent computational power.
+
+## 4.3 Turing Degree
+
+The Turing degree of A is the collection of all sets Turing equivalent to A.
+
+Notation:
+
+```text
+degT(A)
+```
+
+## 4.4 Example
+
+Suppose:
+
+```text
+A ≤T B
+
+B ≤T A
+```
+
+Then:
+
+```text
+degT(A) = degT(B)
+```
+
+Although A and B may contain different elements, they belong to the same computational degree.
+
+## 4.5 Diagram
+
+```text
+             ALL COMPUTABLE SETS
+                      |
+                      v
+                DEGREE ZERO
+                      |
+                      v
+             NONCOMPUTABLE DEGREES
+                      |
+             +--------+--------+
+             |                 |
+             v                 v
+          DEGREE A          DEGREE B
+             |                 |
+             v                 v
+       Undecidable Set   Undecidable Set
+```
+
+The diagram is conceptual: nonzero Turing degrees need not be linearly ordered.
+
+## 4.6 Important Properties
+
+Turing degrees form a partially ordered structure.
+
+Properties:
+
+1. Reflexivity.
+2. Transitivity.
+3. Antisymmetry at the degree level.
+
+There can be incomparable degrees.
+
+That means:
+
+```text
+A ≰T B
+
+AND
+
+B ≰T A
+```
+
+Neither set can compute the other.
+
+This is a major result in advanced computability theory.
+
+---
+
+# 5. DEGREE OF UNSOLVABILITY
+
+## 5.1 Definition
+
+A degree of unsolvability represents the computational difficulty of an undecidable problem.
+
+Two undecidable problems belong to the same degree when they are mutually Turing reducible.
+
+For example:
+
+```text
+A ≡T B
+```
+
+means both problems have equivalent computational power.
+
+## 5.2 Degree Zero
+
+The degree of all computable sets is called degree zero.
+
+Notation:
+
+```text
+0
+```
+
+Every computable problem belongs to this degree.
+
+The Halting Problem belongs to a strictly higher degree:
+
+```text
+0'
+```
+
+## 5.3 Important distinction
+
+```text
+Degree 0:
+Computable problems.
+
+Degree 0':
+Computational power of the Halting Problem.
+```
+
+Not all undecidable problems have degree 0'.
+
+Some are strictly weaker or stronger, and some are incomparable.
+
+---
+
+# 6. TURING JUMP
+
+## 6.1 Introduction
+
+The Turing Jump is one of the most important concepts in advanced computability.
+
+It constructs a new set that is computationally more powerful than the original set.
+
+For a set A, its Turing jump is written:
+
+```text
+A'
+```
+
+## 6.2 Formal Definition
+
+Let A be a set of natural numbers.
+
+Define:
+
+```text
+A' = {e | Φe^A(e) halts}
+```
+
+Where:
+
+- e represents a program index.
+- Φe^A represents the computation of program e using oracle A.
+- The program is executed on its own index.
+- A' contains indices where the computation halts.
+
+In simpler terms:
+
+The Turing jump determines which oracle programs halt when they have access to A.
+
+## 6.3 Ordinary Halting Problem
+
+If A is the empty set or a computable oracle, the jump corresponds to the ordinary Halting Problem up to standard coding.
+
+Therefore:
+
+```text
+0' = HALTING PROBLEM DEGREE
+```
+
+## 6.4 Diagram
+
+```text
+          COMPUTABLE SETS
+                 |
+                 v
+              DEGREE 0
+                 |
+                 | Turing Jump
+                 v
+              DEGREE 0'
+                 |
+                 | Turing Jump
+                 v
+              DEGREE 0''
+                 |
+                 | Turing Jump
+                 v
+              DEGREE 0'''
+                 |
+                 v
+                ...
+```
+
+Each jump produces a strictly stronger computational degree.
+
+## 6.5 Important Theorem
+
+For every set A:
+
+```text
+A <T A'
+```
+
+The jump is strictly stronger than the original set.
+
+### Proof idea
+
+Assume A' is computable using oracle A.
+
+Construct an A-oracle program that:
+
+1. Asks whether a program halts on its own index.
+2. If the answer is YES, loops forever.
+3. If the answer is NO, halts.
+
+Run this program on its own index.
+
+Either answer creates a contradiction.
+
+Therefore:
+
+```text
+A' is not computable from A.
+```
+
+Hence:
+
+```text
+A <T A'
+```
+
+---
+
+# 7. ITERATED TURING JUMP
+
+The Turing jump can be applied repeatedly.
+
+Starting with:
+
+```text
+0
+```
+
+we obtain:
+
+```text
+0'
+0''
+0'''
+0''''
+```
+
+These represent increasingly powerful computational degrees.
+
+## 7.1 Mathematical Definition
+
+```text
+A^(0) = A
+
+A^(1) = A'
+
+A^(2) = A''
+
+A^(3) = A'''
+```
+
+Generally:
+
+```text
+A^(n+1) = (A^(n))'
+```
+
+## 7.2 Why is this important?
+
+Iterated jumps allow us to study increasingly complicated computational questions.
+
+They are closely connected with the arithmetical hierarchy.
+
+---
+
+# 8. ARITHMETICAL HIERARCHY
+
+## 8.1 Introduction
+
+The arithmetical hierarchy classifies sets according to the logical complexity of their definitions.
+
+It uses alternating existential and universal quantifiers.
+
+The hierarchy has several levels:
+
+```text
+Σ⁰₁
+Π⁰₁
+Σ⁰₂
+Π⁰₂
+Σ⁰₃
+Π⁰₃
+...
+```
+
+## 8.2 Sigma Level
+
+A set A belongs to Σ⁰₁ if membership can be expressed as:
+
+```text
+x ∈ A ⇔ ∃y R(x,y)
+```
+
+Where R is a computable predicate.
+
+This means there exists some witness y that verifies membership.
+
+Example:
+
+A machine eventually halts.
+
+There exists a finite computation length t witnessing that it halts.
+
+## 8.3 Pi Level
+
+A set A belongs to Π⁰₁ if:
+
+```text
+x ∈ A ⇔ ∀y R(x,y)
+```
+
+Where R is computable.
+
+This means the condition must hold for every natural number y.
+
+## 8.4 Higher Levels
+
+Σ⁰₂:
+
+```text
+∃x ∀y R(n,x,y)
+```
+
+Π⁰₂:
+
+```text
+∀x ∃y R(n,x,y)
+```
+
+Σ⁰₃:
+
+```text
+∃x ∀y ∃z R(n,x,y,z)
+```
+
+The number of alternating quantifier blocks determines the level.
+
+## 8.5 Diagram
+
+```text
+        ARITHMETICAL HIERARCHY
+
+              Σ⁰₁
+               |
+              Π⁰₁
+               |
+              Σ⁰₂
+               |
+              Π⁰₂
+               |
+              Σ⁰₃
+               |
+              Π⁰₃
+               |
+              ...
+```
+
+This is a conceptual list of levels, not a simple inclusion chain: Σ and Π classes alternate and have their own inclusion relationships.
+
+## 8.6 Important Relationship
+
+```text
+Σ⁰₁ = Recursively Enumerable Sets
+
+Π⁰₁ = Complements of RE Sets
+```
+
+A set is computable precisely when it is both Σ⁰₁ and Π⁰₁.
+
+---
+
+# 9. POST'S THEOREM
+
+## 9.1 Introduction
+
+Post's theorem establishes a relationship between:
+
+1. The arithmetical hierarchy.
+2. Turing reducibility.
+3. Iterated Turing jumps.
+
+It is a fundamental bridge between logic and computability.
+
+## 9.2 Main Statement
+
+For n ≥ 1:
+
+```text
+Σ⁰_n = Sets c.e. relative to 0^(n-1)
+```
+
+Also:
+
+```text
+Π⁰_n = Complements of Σ⁰_n sets
+```
+
+And:
+
+```text
+Δ⁰_n = Sets computable in 0^(n-1)
+```
+
+## 9.3 Example
+
+At the first level:
+
+```text
+Σ⁰₁ = Ordinary RE sets
+```
+
+At the second level:
+
+```text
+Σ⁰₂ = Sets c.e. relative to 0'
+```
+
+At the third level:
+
+```text
+Σ⁰₃ = Sets c.e. relative to 0''
+```
+
+## 9.4 Importance
+
+Post's theorem explains why increasingly complicated logical definitions correspond to increasingly powerful computational oracles.
+
+---
+
+# 10. RICE'S THEOREM
+
+## 10.1 Definition
+
+Rice's theorem states:
+
+Every nontrivial semantic property of partial computable functions is undecidable.
+
+There are three important terms.
+
+Semantic property:
+
+A property depending on what a program computes rather than how its source code looks.
+
+Nontrivial property:
+
+A property that is true for some computable functions and false for others.
+
+Undecidable:
+
+No algorithm can correctly decide the property for every program description.
+
+## 10.2 Example
+
+Consider the problem:
+
+"Does this program compute the constant-zero function?"
+
+Some programs compute the constant-zero function.
+
+Other programs compute different functions.
+
+Therefore, this is a nontrivial semantic property.
+
+By Rice's theorem, the problem is undecidable.
+
+## 10.3 Diagram
+
+```text
+             PROGRAM
+                |
+                v
+        Examine computed function
+                |
+                v
+       Is property nontrivial?
+                |
+          +-----+-----+
+          |           |
+         YES          NO
+          |           |
+          v           v
+     Undecidable   Rice's theorem
+                   gives no result
+```
+
+---
+
+# 11. RICE-SHAPIRO THEOREM
+
+Rice-Shapiro provides a deeper characterization of which semantic properties of partial computable functions are effectively enumerable.
+
+Its central idea is finite evidence.
+
+If a property is positively recognizable, there must be some finite portion of a function's graph that already guarantees the property for every extension.
+
+Example:
+
+Suppose a partial function has a particular finite input-output behavior.
+
+If that finite behavior is sufficient to establish the property, additional computation cannot invalidate it.
+
+This theorem is more precise than Rice's theorem.
+
+Remember:
+
+```text
+Rice's theorem:
+Nontrivial semantic properties are undecidable.
+
+Rice-Shapiro:
+Characterizes effective enumerability of
+extensional properties through finite evidence.
+```
+
+---
+
+# 12. INDEX SETS
+
+An index set is a set of program indices whose membership depends only on the function computed by the program.
+
+Formally, I is an index set if:
+
+```text
+φe = φj and e ∈ I
+          =>
+         j ∈ I
+```
+
+In other words, equivalent programs must either both belong to the index set or both remain outside it.
+
+Examples:
+
+- Indices of programs computing total functions.
+- Indices of programs computing constant functions.
+- Indices of programs with finite domains.
+
+Index sets help separate program syntax from program semantics.
+
+---
+
+# 13. CREATIVE SETS
+
+A creative set is a recursively enumerable set whose complement has a strong effective incompleteness property.
+
+More formally, a c.e. set A is creative when its complement is productive.
+
+The standard example is the Halting Problem.
+
+Creative sets are important because they capture a particularly strong form of effective undecidability.
+
+---
+
+# 14. PRODUCTIVE SETS
+
+A set P is productive if there exists a partial computable function p such that:
+
+Whenever Wₑ is a c.e. subset of P:
+
+```text
+p(e) ∈ P - Wₑ
+```
+
+The function produces an element of P that was not included in the given c.e. subset.
+
+Intuition:
+
+No c.e. subset can exhaust P, and an effective procedure can produce a missing element.
+
+---
+
+# 15. IMMUNE SETS
+
+An immune set is an infinite set that has no infinite recursively enumerable subset.
+
+Formally:
+
+```text
+P is infinite
+
+AND
+
+No infinite c.e. set W satisfies W ⊆ P.
+```
+
+Immunity describes a type of effective sparsity.
+
+The set contains infinitely many elements, but no algorithm can enumerate an infinite subset consisting entirely of its elements.
+
+---
+
+# 16. MANY-ONE COMPLETENESS
+
+A set A is many-one complete for the c.e. sets if:
+
+1. A belongs to RE.
+2. Every RE set reduces to A by a computable many-one reduction.
+
+The Halting Problem is a standard example.
+
+Formally:
+
+```text
+For every B ∈ RE:
+
+B ≤m A
+```
+
+This means A is at least as hard as every recursively enumerable problem under many-one reductions.
+
+---
+
+# 17. EFFECTIVE INSEPARABILITY
+
+Two disjoint c.e. sets A and B are effectively inseparable if there is an effective procedure that can escape any proposed pair of disjoint c.e. supersets.
+
+More intuitively:
+
+Even when we try to separate A and B using effective enumerable supersets, a computable procedure can find an element outside both proposed supersets.
+
+Effective inseparability appears in:
+
+- Mathematical logic.
+- Formal theories.
+- Undecidable problems.
+- Computable structures.
+
+It represents a particularly strong form of computational complexity.
+
+---
+
+# 18. WORKED EXAMPLES
+
+## Example 1: Turing reducibility
+
+Suppose B is computable.
+
+Prove:
+
+```text
+B ≤T A
+```
+
+for every set A.
+
+Solution:
+
+Construct a machine that ignores the oracle and runs the ordinary decider for B.
+
+Therefore:
+
+```text
+B ≤T A
+```
+
+## Example 2: Halting set
+
+Define:
+
+```text
+K = {e | program e halts on input e}
+```
+
+Why is K RE?
+
+Solution:
+
+Simulate program e on input e.
+
+If it halts, accept.
+
+If it never halts, continue forever.
+
+Therefore K is RE.
+
+## Example 3: Complement of the Halting Set
+
+The complement of K belongs to Π⁰₁.
+
+It is not RE.
+
+If both K and its complement were RE, K would be decidable.
+
+That contradicts the undecidability of the Halting Problem.
+
+## Example 4: Turing jump
+
+Given a set A, construct:
+
+```text
+A' = {e | Φe^A(e) halts}
+```
+
+The jump produces a set strictly more powerful than A.
+
+Therefore:
+
+```text
+A <T A'
+```
+
+---
+
+# 19. COMMON MISCONCEPTIONS
+
+1. All undecidable problems have equal computational difficulty.
+
+   Incorrect. Turing degrees distinguish their relative computational power.
+
+2. An oracle must be an ordinary algorithm.
+
+   Incorrect. It is an abstract computational resource.
+
+3. A ≤T B means A is harder than B.
+
+   Incorrect. B can compute A.
+
+4. Turing jump is only another name for the Halting Problem.
+
+   Incorrect. A' is defined relative to any oracle A.
+
+5. Rice's theorem applies to every property of program source code.
+
+   Incorrect. It applies to nontrivial semantic properties of computed partial functions.
+
+6. Σ⁰₁ and Π⁰₁ are identical.
+
+   Incorrect. They represent different logical classes.
+
+---
+
+# 20. COMPLETE CHAPTER SUMMARY
+
+```text
+CHAPTER 33 — ADVANCED COMPUTABILITY
+
+33.1  Advanced Computability Fundamentals
+33.2  Oracle Computation
+33.3  Relative Computability
+33.4  Turing Degrees
+33.5  Degree of Unsolvability
+33.6  Turing Jump
+33.7  Iterated Turing Jump
+33.8  Arithmetical Hierarchy
+33.9  Post's Theorem
+33.10 Rice's Theorem
+33.11 Rice-Shapiro Theorem
+33.12 Index Sets
+33.13 Creative Sets
+33.14 Productive Sets
+33.15 Immune Sets
+33.16 Many-One Completeness
+33.17 Effective Inseparability
+33.18 Advanced Applications
+```
+
+## Important formulas
+
+```text
+1. Turing Reducibility
+
+   B ≤T A
+
+
+2. Turing Equivalence
+
+   A ≤T B AND B ≤T A
+
+
+3. Turing Jump
+
+   A' = {e | Φe^A(e) halts}
+
+
+4. Strict Jump Theorem
+
+   A <T A'
+
+
+5. Iterated Jump
+
+   A^(n+1) = (A^(n))'
+
+
+6. Sigma Level
+
+   x ∈ A ⇔ ∃y R(x,y)
+
+
+7. Pi Level
+
+   x ∈ A ⇔ ∀y R(x,y)
+
+
+8. Post's Theorem
+
+   Σ⁰_n = RE sets relative to 0^(n-1)
+```

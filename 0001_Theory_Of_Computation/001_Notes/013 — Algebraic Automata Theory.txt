@@ -1,0 +1,770 @@
+THEORY OF COMPUTATION
+CHAPTER 13 — ALGEBRAIC AUTOMATA THEORY
+PhD 1st Year | Detailed Study Notes
+
+SYLLABUS ALIGNMENT
+This chapter follows the supplied syllabus:
+13.1 Algebraic foundations
+13.2 Semigroups and automata
+13.3 Transition monoids
+13.4 Syntactic monoids
+13.5 Syntactic congruence
+13.6 Syntactic semigroups
+13.7 Recognizable languages
+13.8 Star-free languages
+13.9 Aperiodic monoids
+13.10 Schutzenberger's theorem
+13.11 Eilenberg's variety theory
+13.12 Algebraic characterization of regular languages
+
+============================================================
+0. WHY ALGEBRAIC AUTOMATA THEORY?
+============================================================
+
+Classical automata theory asks: can a finite-state machine recognize a language?
+Algebraic automata theory asks a deeper question: what algebraic structure
+captures the behavior of that machine, and what does that structure reveal
+about the language?
+
+A finite automaton processes strings by composing state transformations.
+Composition is associative, so the transformations form a semigroup; when
+the empty string is included as the identity transformation, they form a
+monoid. The language itself also has a canonical algebraic object, its
+syntactic monoid.
+
+This viewpoint is powerful because it turns language properties into
+algebraic properties. For example, star-free regular languages are exactly
+the languages whose syntactic monoids are aperiodic. This connects regular
+expressions without Kleene star, finite semigroups, and first-order logic
+over word positions.
+
+The chapter develops these connections step by step.
+
+============================================================
+1. ALGEBRAIC FOUNDATIONS (13.1)
+============================================================
+
+1.1 Binary operation
+
+A binary operation on a set M is a function
+    · : M x M -> M
+that assigns one element a·b in M to every ordered pair (a,b) in M.
+
+The condition that the result remains in M is called closure.
+
+Examples:
+- Integers under addition: (Z,+).
+- Strings over an alphabet under concatenation: (Sigma*, concatenation).
+- Functions from a set Q to itself under composition.
+
+1.2 Associativity
+
+An operation is associative if
+    (a·b)·c = a·(b·c)
+for all a,b,c in M.
+
+Associativity permits unambiguous products of many elements. It does NOT
+generally permit reordering: a·b need not equal b·a.
+
+String concatenation is associative:
+    (xy)z = x(yz)
+but is usually not commutative:
+    xy != yx.
+
+1.3 Semigroup
+
+A semigroup is a nonempty set S equipped with an associative binary
+operation. No identity element is required.
+
+Example: the nonempty strings Sigma+ under concatenation form a semigroup.
+
+1.4 Monoid
+
+A monoid is a semigroup with an identity element 1 such that
+    1·a = a·1 = a.
+The set Sigma* is a monoid under concatenation; its identity is epsilon,
+the empty string.
+
+1.5 Groups and finite-order behavior
+
+A group is a monoid in which every element has an inverse. Groups matter
+because nontrivial groups inside a transition monoid represent reversible,
+cyclic behavior in state transformations.
+
+For an element g in a finite group, some positive power is the identity:
+    g^k = 1
+for some k > 0.
+This periodic behavior is exactly what is absent from aperiodic monoids.
+
+1.6 Homomorphisms
+
+A semigroup homomorphism h:S->T preserves multiplication:
+    h(ab) = h(a)h(b).
+A monoid homomorphism also preserves identity:
+    h(1_S)=1_T.
+
+Homomorphisms let us map complicated strings or transformations into a
+smaller algebraic structure without losing the operation being studied.
+
+1.7 Congruences and quotients
+
+An equivalence relation ~ on a semigroup S is a congruence if
+    a~a' and b~b' imply ab~a'b'.
+The quotient S/~ consists of equivalence classes, with
+    [a][b] = [ab].
+The congruence condition guarantees this product is well-defined.
+
+Key idea: a quotient merges algebraically indistinguishable elements.
+
+============================================================
+2. SEMIGROUPS AND AUTOMATA (13.2)
+============================================================
+
+Let a deterministic finite automaton be
+    A = (Q, Sigma, delta, q0, F)
+where Q is a finite state set, Sigma is the input alphabet, delta is the
+transition function, q0 is the initial state, and F is the accepting set.
+
+For each word w, define a state transformation
+    T_w : Q -> Q
+by T_w(q)=delta*(q,w), where delta* is the extended transition function.
+
+The transformation associated with concatenation satisfies
+    T_xy = T_y o T_x
+under the usual convention that functions are composed right-to-left.
+If instead products are defined in reading order, define
+    f_x · f_y = T_y o T_x.
+Then f_x·f_y=f_xy. State the convention explicitly to avoid a common
+composition-order error.
+
+The set of transformations induced by all words is finite and closed under
+composition. It is therefore a finite monoid, called the transition monoid
+of the automaton.
+
+ASCII VIEW
+
+        word x              word y
+   q ------------> r ----------------> s
+       transformation f_x     f_y
+
+   Reading xy is the composite transformation:
+       f_xy = f_y o f_x
+
+The automaton is therefore a finite action of the free monoid Sigma* on Q.
+
+2.1 Example: parity automaton
+
+Let Sigma={a}. The automaton has states E (even number of a's) and O
+(odd number of a's). On input a, it swaps the states.
+
+        a
+   (E) -----> (O)
+    ^          |
+    |__________|
+         a
+
+There are only two transformations:
+- identity e: E->E and O->O, induced by epsilon and a^2.
+- swap s: E->O and O->E, induced by a and every odd power of a.
+
+The transition monoid is {e,s}, with s^2=e. It is a group of order 2.
+The language of even-length a-strings is regular, but its transition
+monoid has nontrivial periodic behavior.
+
+2.2 Why semigroups rather than states?
+
+States describe the machine's current memory. Transformations describe the
+effect of an entire input block on every possible starting state.
+The latter are compositional: the effect of xy is determined by the effects
+of x and y. This makes algebraic analysis possible.
+
+============================================================
+3. TRANSITION MONOIDS (13.3)
+============================================================
+
+For a DFA A, its transition monoid is
+    M(A) = {T_w : w in Sigma*}
+with multiplication given by function composition in the reading-order
+convention above. It contains the identity T_epsilon and is finite because
+there are at most |Q|^|Q| functions Q->Q.
+
+Important facts:
+1. M(A) is a finite monoid.
+2. The map w -> T_w is a monoid morphism from Sigma* onto M(A), using
+   the corresponding multiplication convention.
+3. The language recognized from initial state q0 and final set F is
+       L(A) = {w : T_w(q0) is in F}.
+4. Different DFAs recognizing the same language can have different
+   transition monoids.
+
+The transition monoid is machine-dependent. It records all transformations
+generated by the input letters, including distinctions that may be
+irrelevant to the recognized language.
+
+3.1 Transformation monoid example
+
+Take Q={0,1,2}. Suppose a induces the cycle
+    0->1, 1->2, 2->0.
+Then T_a^3 is identity, and the generated monoid is a cyclic group of
+order 3:
+    {I, T_a, T_a^2}.
+The input action has period 3.
+
+3.2 Upper bound
+
+A set Q with n elements has n^n possible functions Q->Q. Therefore
+    |M(A)| <= n^n.
+This is a crude general bound; the actual generated monoid is often much
+smaller.
+
+============================================================
+4. SYNTACTIC CONGRUENCE (13.5)
+============================================================
+
+This is the central construction.
+
+Let L be a language over Sigma. Define the two-sided syntactic
+congruence by
+    u ~_L v  iff  for every x,y in Sigma*,
+                    xuy in L exactly when xvy is in L.
+
+In words: u and v are equivalent if no possible left context x and right
+context y can distinguish them with respect to membership in L.
+
+The pair (x,y) is a context. A distinguishing context is a pair for which
+exactly one of xuy and xvy belongs to L.
+
+4.1 Why both left and right contexts?
+
+A language need not be determined only by what happens after a prefix.
+A substring can occur with a preceding context and a following context.
+The two-sided definition captures all possible placements of the word.
+
+4.2 Proof that syntactic equivalence is a congruence
+
+Reflexivity: for all x,y, xuy in L iff xuy in L.
+
+Symmetry: if xuy in L iff xvy in L, then the reverse equivalence holds.
+
+Transitivity: if u~v and v~w, then for every x,y,
+xuy in L iff xvy in L iff xwy in L; hence u~w.
+
+Compatibility with concatenation:
+Suppose u~v. For arbitrary p,q in Sigma*,
+we must show puq ~ pvq.
+Take arbitrary x,y. Then
+    x(puq)y = (xp)u(qy)
+    x(pvq)y = (xp)v(qy).
+Since u~v, these two words are either both in L or both outside L.
+Thus puq~pvq. Therefore ~_L is a monoid congruence.
+
+4.3 Syntactic monoid
+
+The quotient monoid
+    M_L = Sigma* / ~_L
+is called the syntactic monoid of L.
+
+The equivalence class of u is written [u]_L. Multiplication is
+    [u]_L [v]_L = [uv]_L.
+
+The congruence proof guarantees that this is well-defined.
+
+4.4 Example: L = strings over {a} of even length
+
+For Sigma={a}, let L={epsilon, aa, aaaa, ...}.
+Two words are equivalent exactly when their lengths have the same parity.
+
+Why?
+- If |u| and |v| have the same parity, then for any x,y, the lengths
+  |xuy| and |xvy| have the same parity. Thus membership agrees.
+- If their parities differ, choose x=y=epsilon. One word is in L and
+  the other is not.
+
+There are exactly two syntactic classes:
+    E = even-length words
+    O = odd-length words
+
+Multiplication:
+    E·E=E, E·O=O, O·E=O, O·O=E.
+
+The syntactic monoid is the cyclic group C2.
+
+============================================================
+5. SYNTACTIC MONOIDS (13.4)
+============================================================
+
+The syntactic monoid is canonical: it depends only on L, not on a
+particular automaton chosen to recognize L.
+
+The syntactic morphism is
+    eta_L : Sigma* -> M_L
+    eta_L(w) = [w]_L.
+
+A fundamental recognition property is
+    w in L iff eta_L(w) in P,
+where P is the set of syntactic classes contained in L. More precisely,
+P={ [w]_L : w in L } is well-defined because syntactically equivalent
+words have the same membership when x=y=epsilon.
+
+5.1 Minimal DFA and syntactic monoid
+
+For a regular language, the syntactic monoid is isomorphic to the
+transition monoid of its minimal complete DFA.
+
+Reason, at a high level:
+- The minimal DFA states correspond to distinct left quotients u^-1 L.
+- A word acts on these quotients by taking a further left quotient.
+- Two words induce the same transformation exactly when no state/context
+  can distinguish their actions.
+- This is precisely syntactic equivalence.
+
+This result connects three canonical objects:
+    left quotients <-> states of minimal DFA
+    word actions   <-> transition transformations
+    transformations <-> elements of syntactic monoid
+
+5.2 Myhill-Nerode connection
+
+The Myhill-Nerode relation on prefixes is:
+    u ≡_R v iff for every z, uz in L iff vz in L.
+Its classes are the states of the minimal DFA.
+
+Syntactic congruence is two-sided and compares the effect of a word in
+every left and right context. The two relations are related but should
+not be confused: Myhill-Nerode classes describe residual languages;
+syntactic classes describe the canonical recognizing monoid.
+
+============================================================
+6. SYNTACTIC SEMIGROUPS (13.6)
+============================================================
+
+If the empty word is excluded and only nonempty words are considered,
+the quotient of Sigma+ by the corresponding syntactic equivalence is
+called the syntactic semigroup. For a language over Sigma*, the syntactic
+monoid includes the identity class of epsilon.
+
+Terminology varies slightly across texts. The safe distinction is:
+- syntactic monoid: includes the identity and uses Sigma*;
+- syntactic semigroup: nonempty-word version based on Sigma+.
+
+The syntactic semigroup retains the multiplication structure relevant to
+nonempty factors. It is useful in finite semigroup theory, especially when
+studying Green's relations, ideals, and varieties of finite semigroups.
+
+6.1 Green's relations: research-level orientation
+
+For a semigroup S, Green's relations classify elements by the principal
+ideals they generate:
+- R: same principal right ideal;
+- L: same principal left ideal;
+- H = R intersect L;
+- J: same principal two-sided ideal;
+- D: join of L and R.
+
+These relations help analyze the internal structure of syntactic
+semigroups and the algebraic complexity of regular languages.
+
+============================================================
+7. RECOGNIZABLE LANGUAGES (13.7)
+============================================================
+
+A language L subseteq Sigma* is recognized by a finite monoid M if there
+exist:
+- a monoid morphism h:Sigma*->M, and
+- a subset P subseteq M,
+such that
+    L = h^-1(P) = {w : h(w) in P}.
+
+The morphism maps each input word to its algebraic summary. The set P
+identifies which summaries correspond to accepted words.
+
+A language recognized by a finite monoid is regular.
+
+Proof:
+Construct a DFA whose states are elements of M (or the reachable image
+h(Sigma*)). Initial state is 1_M. On letter a, move m to m h(a).
+Accepting states are P. After reading w, the state is h(w), by induction
+on the length of w. Hence the DFA accepts exactly h^-1(P).
+
+Conversely, every regular language is recognized by the transition monoid
+of a DFA recognizing it.
+
+Therefore:
+    L is regular iff L is recognized by some finite monoid.
+
+7.1 Recognized versus syntactically recognized
+
+Many monoids can recognize the same language. The syntactic monoid is
+the smallest canonical recognizing quotient in the sense that every
+recognizing morphism identifies only words that are syntactically
+equivalent or finer distinctions are retained.
+
+More precisely, if h:Sigma*->M recognizes L, then
+    h(u)=h(v) implies u~_L v.
+Thus the kernel equivalence of h is contained in syntactic equivalence,
+and the syntactic monoid is a quotient of the image h(Sigma*).
+
+============================================================
+8. STAR-FREE LANGUAGES (13.8)
+============================================================
+
+Regular expressions are built from:
+- finite languages / letters,
+- union,
+- concatenation,
+- Kleene star.
+
+A star-free expression uses union, concatenation, and complement, but
+does not use Kleene star. The constants empty language, epsilon, and
+letters are allowed in the usual formulation.
+
+Example over Sigma={a,b}:
+    Sigma* a Sigma*
+contains all words with at least one a, but it uses Sigma* and is not
+written star-free in that form.
+
+A star-free equivalent is:
+    complement( b* )
+but this also uses star, so it is not a valid star-free expression.
+A correct star-free description of "contains at least one a" is simply
+    complement( {epsilon, b, bb, bbb, ...} )
+which is not a finite star-free expression as written. This illustrates
+why not every intuitive complement rewrite removes star.
+
+A genuinely star-free example:
+    a b* is not star-free as written, but over a fixed finite alphabet
+    the singleton language {ab} is star-free:
+        {a}{b}
+and finite unions of finite words are star-free.
+
+More useful nontrivial examples can be built using complement:
+- words whose first symbol is a: a Sigma* is star-free because
+  Sigma* can itself be expressed as complement(empty) only if the
+  expression formalism includes the universal language constant.
+  Standard definitions commonly allow Sigma* as a constant.
+- The exact syntax convention matters; the algebraic characterization
+  below is independent of notation.
+
+The key theorem gives the robust characterization: a regular language
+is star-free exactly when its syntactic monoid is aperiodic.
+
+============================================================
+9. APERIODIC MONOIDS (13.9)
+============================================================
+
+A finite monoid M is aperiodic if it contains no nontrivial subgroup.
+Equivalent finite-monoid characterization:
+there exists n >= 1 such that for every m in M,
+    m^n = m^(n+1).
+
+The exponent n can be chosen uniformly because M is finite.
+
+Intuition:
+In a group, powers can cycle:
+    g, g^2, g^3, ..., 1, g, ...
+Aperiodicity rules out nontrivial cycles in the power behavior. Repeated
+multiplication eventually stabilizes.
+
+Example 1: the two-element monoid {0,1} with 1 as identity and 0
+absorbing. Every element stabilizes: 0^1=0^2 and 1^1=1^2.
+It is aperiodic.
+
+Example 2: C2={e,s}, s^2=e. Since s^n never equals s^(n+1), the
+monoid is not aperiodic.
+
+Important caution: aperiodicity does not mean every element is
+idempotent. It means powers eventually stabilize at consecutive
+exponents. An element may have a transient sequence before stabilization.
+
+9.1 Aperiodicity and automata
+
+If the syntactic monoid of a regular language is aperiodic, the language
+has no group-like periodic counting behavior in its canonical algebra.
+For example, parity of the number of a's requires distinguishing even
+from odd counts forever; its syntactic monoid is C2, so it is not
+aperiodic and the language is not star-free.
+
+============================================================
+10. SCHUTZENBERGER'S THEOREM (13.10)
+============================================================
+
+Schutzenberger's theorem (in its classical language-theoretic form):
+
+A regular language is star-free if and only if its syntactic monoid is
+aperiodic (equivalently, has no nontrivial subgroup).
+
+This is one of the central bridges in algebraic automata theory.
+
+Interpretation:
+- Syntactic side: compute the canonical finite monoid of the language.
+- Algebraic side: test whether it has a nontrivial subgroup / whether
+  powers stabilize.
+- Language side: determine whether the language can be described without
+  Kleene star, using Boolean operations and concatenation.
+
+Proof idea (not a full proof):
+(=>) Languages built from finite languages using Boolean operations and
+concatenation have aperiodic syntactic monoids. The class of aperiodic
+finite monoids is preserved by the relevant constructions.
+
+(<=) If the syntactic monoid is finite and aperiodic, one can construct
+a star-free description of the language. The proof uses induction on
+algebraic structure and carefully decomposes words according to their
+images in the monoid. The difficult direction is the constructive
+algebraic-to-logical argument.
+
+A full graduate proof is substantial; it is not merely the observation
+that powers stabilize. The theorem is a deep equivalence.
+
+10.1 Example application
+
+L_even = {a^(2k) : k>=0}.
+Its syntactic monoid is C2, which has a nontrivial subgroup.
+Therefore L_even is not star-free.
+
+L_contains_a = {w in {a,b}* : w contains at least one a}.
+Its minimal DFA has a start state "no a seen" and an accepting sink
+"an a has been seen". The transition monoid is aperiodic; hence the
+language is star-free. One star-free expression, using complement and
+the alphabet-universe constant, is:
+    Sigma* a Sigma*
+where Sigma* is the universe constant in this notation, and the
+expression is equivalent to the complement of b*; in standard star-free
+syntax the latter is represented through Boolean/concatenation operations
+without a Kleene-star operator by the theorem. (The precise grammar of
+star-free expressions may include Sigma* as a primitive constant.)
+
+============================================================
+11. EILENBERG'S VARIETY THEORY (13.11)
+============================================================
+
+Eilenberg's correspondence relates classes of regular languages to
+classes of finite monoids/semigroups.
+
+A variety of finite monoids is a class closed under:
+1. taking finite direct products;
+2. taking submonoids;
+3. taking homomorphic images (quotients).
+
+A variety of regular languages (often called a variety of languages or
+a variety of recognizable languages) is a class of regular languages
+with suitable closure properties, including Boolean operations and
+left/right quotients, and compatibility across finite alphabets.
+
+Eilenberg's variety theorem establishes a correspondence between
+varieties of regular languages and varieties of finite monoids.
+
+11.1 Why this matters
+
+Instead of studying infinitely many languages one by one, we study a
+whole class through algebraic closure properties. This supports:
+- classification of language families;
+- decidability questions;
+- logical characterizations;
+- structural decompositions of automata;
+- transfer of results between algebra and formal language theory.
+
+11.2 Examples of algebraic classes
+
+- All finite monoids correspond to all regular languages.
+- Finite aperiodic monoids correspond to star-free languages.
+- Other pseudovarieties correspond to important subclasses of regular
+  languages and have connections to temporal or first-order logics.
+
+Technical note: finite algebraic varieties are often called
+pseudovarieties to distinguish them from varieties of all (possibly
+infinite) algebras defined by identities. In finite semigroup theory,
+the term pseudovariety is standard for closure under finite products,
+subobjects, and quotients.
+
+============================================================
+12. ALGEBRAIC CHARACTERIZATION OF REGULAR LANGUAGES (13.12)
+============================================================
+
+The central theorem:
+
+For a language L subseteq Sigma*:
+L is regular if and only if its syntactic monoid M_L is finite.
+
+Proof:
+
+(=>) Suppose L is regular. Then some DFA A recognizes L. Its transition
+monoid M(A) is finite. If two words induce the same transformation on
+all states, no context can distinguish them with respect to acceptance.
+Thus equality of transformations implies syntactic equivalence. Hence
+the syntactic monoid is a quotient of a finite transition monoid, and
+therefore finite.
+
+(<=) Suppose M_L is finite. The syntactic morphism
+eta_L:Sigma*->M_L has finite image. Construct a DFA with states M_L,
+initial state [epsilon], transition
+    delta(m,a)=m[a],
+and accepting set
+    F_L={ [w] : w in L }.
+After reading w, the automaton is in [w], by induction. It accepts
+exactly L. Therefore L is regular.
+
+This theorem is a canonical algebraic test for regularity.
+
+12.1 Three levels of description
+
+A regular language can be represented in three equivalent ways:
+
+    REGULAR EXPRESSION
+          |
+          v
+    FINITE AUTOMATON
+          |
+          v
+    FINITE MONOID
+
+More precisely, each representation has its own strengths:
+- Regular expressions: concise language descriptions.
+- Automata: operational recognition and state complexity.
+- Monoids: algebraic structure, varieties, and logical classification.
+
+12.2 Practical workflow for a language
+
+Given L:
+1. Establish regularity or construct a DFA.
+2. Minimize the DFA.
+3. Compute its transition monoid.
+4. Identify the syntactic monoid (for the minimal DFA these are
+   isomorphic).
+5. Examine subgroups and power behavior.
+6. Apply algebraic theorems, such as Schutzenberger's theorem.
+7. Infer language properties, for example star-freeness.
+
+============================================================
+13. WORKED EXAMPLES
+============================================================
+
+EXAMPLE A: Even number of a's
+
+Sigma={a}; L={a^(2k): k>=0}.
+Minimal DFA has two states E and O, with a swapping them.
+Transition/syntactic monoid = C2.
+C2 has a nontrivial subgroup.
+Conclusion: L is regular but not star-free.
+
+EXAMPLE B: At least one a over {a,b}
+
+L={w : w contains a}.
+DFA states:
+N = no a has appeared yet
+Y = at least one a has appeared
+
+Transitions:
+- From N: a->Y, b->N
+- From Y: a->Y, b->Y
+
+ASCII:
+             a
+       +------------+
+       |            v
+   --> (N) ------> ((Y))
+       ^  b          | a,b
+       |             |
+       +-------------+
+
+The induced transformations are identity, the map sending both states
+to Y, and the map fixing N while sending Y to Y (the latter is identity
+on this particular two-state description; the generated set is just
+identity and constant-to-Y). The monoid is aperiodic.
+Therefore L is star-free.
+
+EXAMPLE C: A cyclic counter
+
+Suppose a single letter cycles n states:
+    0->1->2->...->n-1->0.
+The transition monoid is the cyclic group C_n. For n>1 it is not
+aperiodic. The language that tests a particular residue class modulo n
+is regular, but not star-free.
+
+============================================================
+14. COMMON MISCONCEPTIONS
+============================================================
+
+1. Transition monoid and syntactic monoid are not always identical for
+   an arbitrary DFA. They are isomorphic for the minimal complete DFA.
+2. A regular language need not have an aperiodic syntactic monoid.
+3. Aperiodic does not mean commutative.
+4. Aperiodic does not mean every element is idempotent.
+5. Syntactic congruence uses every left and right context.
+6. Myhill-Nerode equivalence and syntactic congruence are related but
+   are not the same definition.
+7. A language recognized by a finite monoid is regular; the converse
+   also holds.
+8. Schutzenberger's theorem is an equivalence, not merely a one-way
+   sufficient condition.
+9. "Star-free" means no Kleene-star operation in the expression; it
+   does not mean the language is finite.
+10. A syntactic monoid is canonical for a language; an arbitrary
+    recognizing monoid is not.
+
+============================================================
+15. CHAPTER SUMMARY
+============================================================
+
+- Associative operations give semigroups; adding identity gives monoids.
+- Words act on automaton states as transformations.
+- These transformations form the transition monoid.
+- Syntactic congruence identifies words no context can distinguish.
+- The quotient Sigma*/~_L is the syntactic monoid.
+- A language is regular exactly when its syntactic monoid is finite.
+- A language is recognized by a finite monoid exactly when it is regular.
+- A finite monoid is aperiodic when powers eventually stabilize, or
+  equivalently when it has no nontrivial subgroup.
+- Schutzenberger's theorem: star-free regular languages are exactly
+  those with aperiodic syntactic monoids.
+- Eilenberg's variety theory relates classes of regular languages to
+  algebraic classes of finite monoids.
+
+============================================================
+16. SELF-CHECK: IMPORTANT FORMULAS
+============================================================
+
+Transition action:
+    T_w(q)=delta*(q,w)
+
+Syntactic congruence:
+    u~_L v iff for all x,y in Sigma*,
+                 xuy in L <=> xvy in L
+
+Syntactic monoid:
+    M_L=Sigma*/~_L
+
+Recognition:
+    L=h^(-1)(P)={w:h(w) in P}
+
+Aperiodicity (finite monoid):
+    exists n>=1 such that for every m in M,
+        m^n=m^(n+1)
+
+Regularity characterization:
+    L regular <=> M_L finite
+
+Schutzenberger:
+    L star-free <=> M_L aperiodic
+
+============================================================
+17. PRACTICE MODE — GATE LEVEL (ONE QUESTION AT A TIME)
+============================================================
+
+Question 1:
+
+Let Sigma={a}, and let
+    L={a^(3k) : k>=0}.
+
+Which statement is correct?
+
+A. L is not regular because it requires counting.
+B. L is regular, and its syntactic monoid is isomorphic to the cyclic
+   group C3.
+C. L is star-free because every unary regular language is star-free.
+D. Its syntactic monoid is aperiodic.
+
+Answer with A, B, C, or D. After your answer, the concept and all
+options will be explained in detail before the next question.
+
+END OF CHAPTER 13 NOTES

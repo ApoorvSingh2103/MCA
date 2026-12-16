@@ -1,0 +1,1215 @@
+# CHAPTER 16 — NORMAL FORMS OF CONTEXT-FREE GRAMMARS (CFG)
+
+**Subject:** Theory of Computation  
+**Level:** PhD 1st Year  
+**Phase:** 5 — Context-Free Languages  
+**Chapter:** 16 of 50  
+**Difficulty:** Advanced / GATE CSE / Research Level
+
+---
+
+# 1. CHAPTER OVERVIEW
+
+A Context-Free Grammar (CFG) can have productions in many different forms.
+
+For example:
+
+```text
+S -> AB
+A -> aA | epsilon
+B -> bB | C
+C -> c
+```
+
+Although this grammar can generate a language, its structure is not always convenient for mathematical proofs, parsing algorithms, and theoretical analysis.
+
+To simplify CFG structures, we transform grammars into standardized forms called Normal Forms.
+
+There are two fundamental normal forms:
+
+1. Chomsky Normal Form (CNF)
+2. Greibach Normal Form (GNF)
+
+Other important concepts include:
+
+- Elimination of epsilon-productions.
+- Elimination of unit-productions.
+- Elimination of useless symbols.
+- Grammar normalization algorithms.
+- Language-equivalence proofs.
+- Applications of normal forms.
+
+## 1.1 Why Normal Forms Are Necessary
+
+Consider:
+
+```text
+S -> ABCD
+A -> a
+B -> b
+C -> c
+D -> d
+```
+
+This grammar contains a production with four nonterminals.
+
+Different algorithms become easier when production structures follow strict mathematical restrictions.
+
+For example:
+
+```text
+S -> AB
+A -> a
+B -> b
+```
+
+This is a much more structured grammar.
+
+Normal forms help us:
+
+1. Simplify grammar structures.
+2. Develop parsing algorithms.
+3. Prove mathematical properties.
+4. Analyze derivation trees.
+5. Construct formal-language algorithms.
+6. Establish theoretical results about CFLs.
+
+---
+
+# 2. FORMAL PRELIMINARIES
+
+Before studying normal forms, understand these definitions.
+
+## 2.1 Context-Free Grammar
+
+A CFG is represented by:
+
+```text
+G = (V, Sigma, P, S)
+```
+
+Where:
+
+```text
+V     = Set of nonterminals
+Sigma = Set of terminals
+P     = Set of production rules
+S     = Start symbol
+```
+
+Example:
+
+```text
+S -> aSb
+S -> ab
+```
+
+Here:
+
+```text
+V     = {S}
+Sigma = {a,b}
+P     = {S -> aSb, S -> ab}
+S     = Start symbol
+```
+
+The grammar generates:
+
+```text
+ab
+aabb
+aaabbb
+aaaabbbb
+...
+```
+
+Therefore:
+
+```text
+L(G) = { a^n b^n | n >= 1 }
+```
+
+## 2.2 Important Terminology
+
+**Nullable Nonterminal**
+
+A nonterminal A is nullable if:
+
+```text
+A =>* epsilon
+```
+
+Example:
+
+```text
+A -> aA | epsilon
+```
+
+A is nullable.
+
+**Unit Production**
+
+A production of the form:
+
+```text
+A -> B
+```
+
+where A and B are nonterminals.
+
+Example:
+
+```text
+S -> A
+A -> B
+B -> a
+```
+
+**Generating Symbol**
+
+A symbol is generating if it can derive a string containing only terminals.
+
+Example:
+
+```text
+A -> ab
+```
+
+A is generating.
+
+**Reachable Symbol**
+
+A symbol is reachable if it can be reached from the start symbol through derivations.
+
+Example:
+
+```text
+S -> AB
+A -> a
+B -> b
+```
+
+A and B are reachable.
+
+**Useless Symbol**
+
+A symbol is useless if it cannot participate in any successful derivation from the start symbol to a terminal string.
+
+---
+
+# 3. CHOMSKY NORMAL FORM (CNF)
+
+## 3.1 Introduction
+
+Chomsky Normal Form is a standardized representation of a context-free grammar.
+
+A CFG is in CNF if every production follows one of these forms:
+
+```text
+A -> BC
+```
+
+OR
+
+```text
+A -> a
+```
+
+Where:
+
+```text
+A, B, C = Nonterminals
+a       = Terminal
+```
+
+There is one important exception.
+
+If the language contains epsilon, we may allow:
+
+```text
+S0 -> epsilon
+```
+
+Here S0 must be a new start symbol that does not occur on any right-hand side.
+
+## 3.2 CNF Production Rules
+
+Allowed:
+
+```text
+A -> BC
+A -> a
+S0 -> epsilon
+```
+
+Not allowed:
+
+```text
+A -> epsilon
+A -> B
+A -> aB
+A -> ABC
+A -> BCD
+```
+
+The epsilon production is allowed only for the designated fresh start symbol when necessary.
+
+## 3.3 CNF Parse Tree Structure
+
+Consider:
+
+```text
+S -> AB
+A -> a
+B -> b
+```
+
+ASCII parse tree:
+
+```text
+          S
+         / \
+        A   B
+        |   |
+        a   b
+```
+
+Generated string:
+
+```text
+ab
+```
+
+Notice:
+
+- Every internal branching production has exactly two nonterminals.
+- Every terminal-producing production produces exactly one terminal.
+
+This binary structure is the defining characteristic of CNF.
+
+## 3.4 Important Properties of CNF
+
+For a grammar in CNF:
+
+1. Every production has one or two symbols on its right-hand side.
+2. A two-symbol right-hand side contains only nonterminals.
+3. A one-symbol right-hand side contains only a terminal.
+4. No epsilon-productions exist except the optional start-symbol production.
+5. No unit-productions exist.
+
+For a nonempty string of length n, a CNF parse tree has:
+
+```text
+n terminal leaves
+n - 1 binary branching nodes
+```
+
+Therefore, the total number of production applications in a corresponding parse tree is:
+
+```text
+2n - 1
+```
+
+This property is useful in theoretical analysis.
+
+---
+
+# 4. CONVERSION OF CFG INTO CNF
+
+This is one of the most important topics in Chapter 16.
+
+We use a systematic conversion procedure.
+
+## 4.1 Complete Conversion Pipeline
+
+```text
+           Original CFG
+                |
+                v
+       Add Fresh Start Symbol
+                |
+                v
+     Eliminate Epsilon Productions
+                |
+                v
+       Eliminate Unit Productions
+                |
+                v
+       Remove Useless Symbols
+                |
+                v
+     Replace Terminals in Long RHS
+                |
+                v
+       Break Long Productions
+                |
+                v
+          Final CNF Grammar
+```
+
+The order is important because transformations can introduce or expose structures that later steps must handle.
+
+## 4.2 Step 1 — Introduce a New Start Symbol
+
+Suppose:
+
+```text
+S -> aS | b
+```
+
+Introduce:
+
+```text
+S0 -> S
+```
+
+Now:
+
+```text
+S0 -> S
+S  -> aS | b
+```
+
+The new start symbol helps preserve the special treatment of epsilon and prevents the original start symbol from causing problems when it appears on right-hand sides.
+
+## 4.3 Step 2 — Elimination of Epsilon Productions
+
+An epsilon-production has the form:
+
+```text
+A -> epsilon
+```
+
+We must eliminate these productions, except for the optional fresh-start production.
+
+Example:
+
+```text
+S -> AB
+A -> a | epsilon
+B -> b
+```
+
+A is nullable.
+
+Original derivations include:
+
+```text
+S => AB => aB => ab
+```
+
+And:
+
+```text
+S => AB => B => b
+```
+
+Therefore, we need:
+
+```text
+S -> AB | B
+A -> a
+B -> b
+```
+
+The new grammar preserves the original nonempty strings.
+
+### Nullable Variable Identification
+
+Consider:
+
+```text
+S -> ABC
+A -> epsilon
+B -> epsilon
+C -> c
+```
+
+Nullable variables:
+
+```text
+A, B
+```
+
+Possible combinations:
+
+```text
+ABC
+BC
+AC
+C
+```
+
+Therefore:
+
+```text
+S -> ABC | BC | AC | C
+A -> ...
+B -> ...
+C -> c
+```
+
+After deleting the epsilon-productions and removing any resulting useless or unit structures, the grammar can be further normalized.
+
+Important:
+
+If the original language contains epsilon, retain it using the permitted fresh-start production:
+
+```text
+S0 -> epsilon
+```
+
+## 4.4 Step 3 — Elimination of Unit Productions
+
+Unit production:
+
+```text
+A -> B
+```
+
+Example:
+
+```text
+S -> A
+A -> B
+B -> a
+B -> b
+```
+
+We can replace the unit-production chain with:
+
+```text
+S -> a | b
+A -> a | b
+B -> a | b
+```
+
+Then remove:
+
+```text
+S -> A
+A -> B
+```
+
+The resulting grammar has no unit-productions.
+
+### Mathematical Explanation
+
+Suppose:
+
+```text
+A => B => C => D => a
+```
+
+The unit-production chain can be replaced by:
+
+```text
+A -> a
+```
+
+The same terminal string remains derivable.
+
+## 4.5 Step 4 — Elimination of Useless Symbols
+
+There are two main categories.
+
+### A. Non-generating Symbols
+
+Consider:
+
+```text
+S -> AB
+A -> a
+B -> BC
+C -> CD
+```
+
+A generates:
+
+```text
+A => a
+```
+
+But B and C cannot derive terminal-only strings.
+
+Therefore, remove B and C and all productions that depend on them.
+
+### B. Unreachable Symbols
+
+Consider:
+
+```text
+S -> aA
+A -> b
+B -> c
+```
+
+B cannot be reached from S.
+
+Therefore, remove:
+
+```text
+B -> c
+```
+
+### Important Algorithm
+
+```text
+Original Grammar
+       |
+       v
+Remove Non-generating Symbols
+       |
+       v
+Remove Unreachable Symbols
+       |
+       v
+Reduced Grammar
+```
+
+## 4.6 Step 5 — Replace Terminals in Long Productions
+
+CNF does not permit terminals mixed with multiple symbols.
+
+Invalid:
+
+```text
+S -> aAB
+```
+
+Introduce:
+
+```text
+Ta -> a
+```
+
+Replace:
+
+```text
+S -> TaAB
+Ta -> a
+```
+
+We have isolated the terminal.
+
+## 4.7 Step 6 — Break Long Productions
+
+CNF permits at most two nonterminals on the right-hand side.
+
+Consider:
+
+```text
+S -> ABCD
+```
+
+This is invalid.
+
+Introduce fresh variables:
+
+```text
+S  -> AX
+X  -> BY
+Y  -> CD
+```
+
+Now all productions have the required binary form.
+
+---
+
+# 5. COMPLETE CNF CONVERSION EXAMPLE
+
+Consider:
+
+```text
+S -> aSb | ab
+```
+
+We want to convert it into CNF.
+
+### Step 1 — Introduce Terminal Variables
+
+```text
+Ta -> a
+Tb -> b
+```
+
+Replace terminals:
+
+```text
+S -> Ta S Tb | Ta Tb
+```
+
+### Step 2 — Break Long Productions
+
+The production:
+
+```text
+S -> Ta S Tb
+```
+
+contains three symbols.
+
+Introduce:
+
+```text
+C -> S Tb
+```
+
+Now:
+
+```text
+S -> Ta C | Ta Tb
+C -> S Tb
+Ta -> a
+Tb -> b
+```
+
+### Step 3 — Introduce a Fresh Start Symbol
+
+```text
+S0 -> S
+```
+
+This introduces a unit production.
+
+Eliminate it by copying the non-unit alternatives of S:
+
+```text
+S0 -> Ta C | Ta Tb
+
+S -> Ta C | Ta Tb
+
+C -> S Tb
+
+Ta -> a
+Tb -> b
+```
+
+### Final CNF Grammar
+
+```text
+S0 -> Ta C | Ta Tb
+S  -> Ta C | Ta Tb
+C  -> S Tb
+Ta -> a
+Tb -> b
+```
+
+Every production follows CNF.
+
+### Verify Generated String
+
+Consider:
+
+```text
+aabb
+```
+
+Derivation:
+
+```text
+S => Ta C
+  => a C
+  => a S Tb
+  => a Ta Tb Tb
+  => a a b b
+```
+
+Therefore:
+
+```text
+aabb belongs to L(G)
+```
+
+---
+
+# 6. GREIBACH NORMAL FORM (GNF)
+
+## 6.1 Introduction
+
+Greibach Normal Form is another important normal form for CFGs.
+
+A CFG is in GNF if every production follows:
+
+```text
+A -> aA1A2...Ak
+```
+
+Where:
+
+```text
+A       = Nonterminal
+a       = Terminal
+A1...Ak = Zero or more nonterminals
+k >= 0
+```
+
+Examples:
+
+```text
+A -> a
+A -> aB
+A -> aBC
+A -> aBCD
+```
+
+All are valid.
+
+Invalid:
+
+```text
+A -> BC
+A -> Ba
+A -> ABC
+A -> epsilon
+```
+
+The optional fresh-start exception applies if epsilon belongs to the language.
+
+## 6.2 GNF Structure
+
+Consider:
+
+```text
+S -> aA
+A -> bA | c
+```
+
+ASCII derivation:
+
+```text
+S
+|
+v
+aA
+|
+v
+abA
+|
+v
+abc
+```
+
+Generated language:
+
+```text
+L(G) = { ab^n c | n >= 0 }
+```
+
+Every production begins with a terminal.
+
+## 6.3 Important Properties of GNF
+
+1. Every production starts with a terminal.
+2. Remaining symbols must be nonterminals.
+3. A production can contain any number of nonterminals after its first terminal.
+4. A derivation of a nonempty string of length n uses exactly n production applications in a leftmost derivation.
+
+This final property is particularly useful in theoretical proofs.
+
+---
+
+# 7. CONVERSION OF CFG INTO GNF
+
+GNF conversion is generally more complicated than CNF conversion.
+
+A conceptual procedure is:
+
+```text
+           Original CFG
+                |
+                v
+       Introduce Fresh Start
+                |
+                v
+      Eliminate Epsilon Rules
+                |
+                v
+       Eliminate Unit Rules
+                |
+                v
+       Remove Useless Symbols
+                |
+                v
+      Order Nonterminals
+                |
+                v
+       Substitute Productions
+                |
+                v
+       Remove Left Recursion
+                |
+                v
+       Ensure Terminal First
+                |
+                v
+           Final GNF
+```
+
+## 7.1 Ordering of Nonterminals
+
+Suppose:
+
+```text
+A1, A2, A3, ..., An
+```
+
+We arrange nonterminals in a specific order.
+
+If a production begins with an earlier nonterminal, substitute that nonterminal's productions.
+
+Example:
+
+```text
+S -> A b
+A -> a
+```
+
+Substitute:
+
+```text
+S -> ab
+A -> a
+```
+
+Now S's production begins with a terminal.
+
+## 7.2 Elimination of Immediate Left Recursion
+
+Consider:
+
+```text
+A -> A alpha | beta
+```
+
+This grammar has immediate left recursion.
+
+A standard transformation introduces a new nonterminal R:
+
+```text
+A -> beta | beta R
+
+R -> alpha | alpha R
+```
+
+For example:
+
+```text
+A -> Aa | b
+```
+
+Transform:
+
+```text
+A -> b | bR
+R -> a | aR
+```
+
+This removes immediate left recursion.
+
+Note: The general transformation requires appropriate nonempty alpha and beta alternatives. Epsilon cases need separate handling.
+
+## 7.3 GNF Example
+
+Consider:
+
+```text
+S -> Ab | a
+A -> a
+```
+
+Substitute A:
+
+```text
+S -> ab | a
+A -> a
+```
+
+Check:
+
+```text
+S -> ab
+S -> a
+A -> a
+```
+
+Every production starts with a terminal.
+
+Therefore, the grammar is in GNF.
+
+---
+
+# 8. MATHEMATICAL PROOFS OF LANGUAGE PRESERVATION
+
+Normalization must preserve the language.
+
+The fundamental requirement is:
+
+```text
+L(G1) = L(G2)
+```
+
+Where:
+
+```text
+G1 = Original grammar
+G2 = Normalized grammar
+```
+
+This means:
+
+```text
+L(G1) subseteq L(G2)
+```
+
+AND
+
+```text
+L(G2) subseteq L(G1)
+```
+
+Together:
+
+```text
+L(G1) = L(G2)
+```
+
+## 8.1 Proof for Epsilon Elimination
+
+Suppose:
+
+```text
+A -> BC
+B -> epsilon
+C -> c
+```
+
+Original derivation:
+
+```text
+A => BC => C => c
+```
+
+After eliminating epsilon:
+
+```text
+A -> C
+C -> c
+```
+
+The string c remains derivable.
+
+General principle:
+
+Whenever a nullable variable is removed from a production, the new production represents the original production with that variable deriving epsilon.
+
+Thus, the same nonempty terminal strings remain derivable.
+
+If epsilon belongs to the original language, preserve it separately through the fresh-start exception.
+
+## 8.2 Proof for Unit Elimination
+
+Suppose:
+
+```text
+A -> B
+B -> C
+C -> a
+```
+
+Original:
+
+```text
+A => B => C => a
+```
+
+After transformation:
+
+```text
+A -> a
+B -> a
+C -> a
+```
+
+The derivation is preserved.
+
+Every removed unit chain is represented by a direct production.
+
+## 8.3 Proof for Useless Symbol Elimination
+
+A non-generating symbol cannot derive a terminal-only string.
+
+An unreachable symbol cannot occur in any derivation beginning at the start symbol.
+
+Therefore, removing these symbols does not remove any successful derivation from the start symbol to a terminal string.
+
+## 8.4 Proof for CNF Binarization
+
+Original:
+
+```text
+A -> BCD
+```
+
+Transformed:
+
+```text
+A -> BX
+X -> CD
+```
+
+Derivation:
+
+```text
+A => BX => BCD
+```
+
+Both grammars produce the same sequence of symbols.
+
+Therefore, binarization preserves the language.
+
+---
+
+# 9. APPLICATIONS OF NORMAL FORMS
+
+## 9.1 CYK Algorithm
+
+Chomsky Normal Form is essential for the standard CYK membership algorithm.
+
+CYK determines whether a string belongs to a context-free language.
+
+Example:
+
+```text
+Grammar:
+S -> AB
+A -> a
+B -> b
+
+Input:
+ab
+```
+
+CYK builds a table of variables that can derive substrings.
+
+Simplified structure:
+
+```text
+          S
+         / \
+        A   B
+        |   |
+        a   b
+```
+
+Since S derives the complete input:
+
+```text
+ab belongs to L(G)
+```
+
+Standard CYK time complexity:
+
+```text
+O(n^3 |P|)
+```
+
+under a conventional implementation.
+
+## 9.2 Theoretical Applications
+
+Normal forms are useful in:
+
+- Context-free language membership.
+- Mathematical proofs.
+- Parse-tree analysis.
+- Grammar transformations.
+- Formal-language research.
+- Computational complexity analysis.
+- Derivation-length analysis.
+
+---
+
+# 10. CNF VS GNF
+
+| Property | CNF | GNF |
+|---|---|---|
+| Full name | Chomsky Normal Form | Greibach Normal Form |
+| Production structure | A → BC | A → aA1...Ak |
+| First symbol | Nonterminal | Terminal |
+| Binary branching | Yes | Not required |
+| Terminal production | A → a | A → a |
+| Unit production | Not allowed | Not allowed |
+| Epsilon | Optional fresh-start exception | Optional fresh-start exception |
+| Main application | CYK algorithm | Leftmost derivation analysis |
+
+---
+
+# 11. COMMON MISCONCEPTIONS
+
+1. CNF and GNF are not the same.
+2. CNF does not permit arbitrary-length productions.
+3. GNF requires the first symbol to be a terminal.
+4. Unit productions must be eliminated.
+5. Epsilon elimination requires identifying all nullable variables.
+6. Useless-symbol elimination requires checking both generating and reachable symbols.
+7. Normalization preserves the language, not necessarily the original parse trees.
+8. A grammar with a terminal somewhere on its right-hand side is not automatically in GNF.
+
+---
+
+# 12. CHAPTER SUMMARY
+
+Chapter 16 covers two fundamental grammar normal forms.
+
+Chomsky Normal Form:
+
+```text
+A -> BC
+A -> a
+```
+
+Greibach Normal Form:
+
+```text
+A -> aA1A2...Ak
+```
+
+Both forms have an optional fresh-start epsilon exception when the language contains the empty string.
+
+The important conversion operations are:
+
+```text
+1. Epsilon elimination
+2. Unit production elimination
+3. Useless symbol elimination
+4. Terminal isolation
+5. Production binarization
+6. Nonterminal substitution
+7. Left recursion elimination
+```
+
+The most important mathematical requirement is:
+
+```text
+L(Original Grammar) = L(Normalized Grammar)
+```
+
+---
+
+# 13. STUDY INSTRUCTIONS
+
+Follow this order:
+
+1. Understand CNF definitions.
+2. Memorize valid and invalid CNF productions.
+3. Practice nullable-variable identification.
+4. Practice epsilon elimination.
+5. Practice unit-production elimination.
+6. Practice useless-symbol elimination.
+7. Solve complete CNF conversions.
+8. Understand GNF definitions.
+9. Practice GNF conversions.
+10. Understand language-preservation proofs.
+11. Study CYK applications.
+12. Solve advanced problems.

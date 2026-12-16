@@ -1,0 +1,1127 @@
+# PHASE 1 — MATHEMATICAL FOUNDATIONS
+# CHAPTER 4 — ALGEBRAIC STRUCTURES
+
+**Study Level:** PhD 1st Year  
+**Subject:** Theory of Computation  
+**Chapter:** 4 of 50  
+**Difficulty:** Advanced Mathematical Foundations  
+**Explanation Style:** Simple English + Mathematical Notation + ASCII Diagrams + Examples
+
+This chapter follows all 12 topics specified in your uploaded Theory of Computation syllabus. 000_TheoryOfComputation.txt
+
+📘 **PDF notes:** Chapter_4_Algebraic_Structures_Notes.pdf[Download Chapter 4 — Algebraic Structures](sandbox:/mnt/data/Chapter_4_Algebraic_Structures_Notes.pdf)
+
+---
+
+# CHAPTER CONTENTS
+
+```text
+CHAPTER 4 — ALGEBRAIC STRUCTURES
+
+4.1  Binary Operations
+4.2  Semigroups
+4.3  Monoids
+4.4  Groups
+4.5  Subgroups
+4.6  Homomorphisms
+4.7  Isomorphisms
+4.8  Congruence Relations
+4.9  Quotient Structures
+4.10 Free Monoids
+4.11 Semigroup Theory
+4.12 Algebraic Structures in Automata Theory
+```
+
+# 4.1 BINARY OPERATIONS
+
+## 1. Introduction
+
+A binary operation is a mathematical operation that takes two elements from a set and produces exactly one element of that set.
+
+Examples:
+- Addition
+- Subtraction
+- Multiplication
+- Division
+- String concatenation
+
+## 2. Formal Definition
+
+Let S be a nonempty set.
+
+A binary operation on S is a function:
+
+```text
+* : S × S → S
+```
+
+It means:
+
+For every a, b belonging to S:
+
+```text
+a * b ∈ S
+```
+
+This property is called closure.
+
+## 3. Examples
+
+Example 1: Integer addition
+
+```text
+S = {1, 2, 3, 4, ...}
+
+2 + 3 = 5
+3 + 4 = 7
+```
+
+The result always belongs to the set of integers.
+
+Therefore, addition is closed over integers.
+
+Example 2: Natural number subtraction
+
+```text
+S = {0, 1, 2, 3, ...}
+
+2 - 5 = -3
+```
+
+But -3 does not belong to S.
+
+Therefore, subtraction is not closed over natural numbers.
+
+## 4. Important Properties
+
+A binary operation can have several properties.
+
+A. Associativity
+
+```text
+(a * b) * c = a * (b * c)
+```
+
+Example:
+
+```text
+(2 + 3) + 4 = 2 + (3 + 4)
+
+9 = 9
+```
+
+B. Commutativity
+
+```text
+a * b = b * a
+```
+
+Example:
+
+```text
+2 + 3 = 3 + 2
+
+5 = 5
+```
+
+C. Identity
+
+An element e is an identity if:
+
+```text
+e * a = a * e = a
+```
+
+For integer addition:
+
+```text
+0 + 5 = 5
+5 + 0 = 5
+```
+
+Identity = 0.
+
+D. Idempotence
+
+```text
+a * a = a
+```
+
+Example:
+
+```text
+A ∪ A = A
+```
+
+E. Cancellation
+
+```text
+a * b = a * c
+
+Therefore:
+
+b = c
+```
+
+These properties are fundamental for constructing algebraic structures.
+
+---
+
+# 4.2 SEMIGROUPS
+
+## 1. Introduction
+
+A semigroup is an algebraic structure consisting of:
+
+1. A nonempty set.
+2. A binary operation.
+3. Associativity.
+
+## 2. Formal Definition
+
+A semigroup is represented as:
+
+```text
+(S, *)
+```
+
+Where:
+
+S = Nonempty set
+
+* = Binary operation
+
+The operation must satisfy:
+
+```text
+(a * b) * c = a * (b * c)
+```
+
+for all a, b, c belonging to S.
+
+## 3. Examples
+
+Example 1:
+
+```text
+(S, +)
+
+S = Positive Integers
+
+(2 + 3) + 4 = 2 + (3 + 4)
+
+9 = 9
+```
+
+Therefore, positive integers under addition form a semigroup.
+
+Example 2: String concatenation
+
+Let:
+
+```text
+S = {a, b, aa, ab, ba, bb, ...}
+```
+
+Then:
+
+```text
+(ab)(ba) = abba
+```
+
+Concatenation is associative.
+
+Therefore, nonempty strings under concatenation form a semigroup.
+
+## 4. ASCII Diagram
+
+```text
+       SET + BINARY OPERATION
+                 |
+                 |
+                 v
+          ASSOCIATIVITY
+                 |
+                 |
+                 v
+             SEMIGROUP
+```
+
+Important:
+
+A semigroup does not necessarily contain an identity element.
+
+---
+
+# 4.3 MONOIDS
+
+## 1. Introduction
+
+A monoid is an extension of a semigroup.
+
+A monoid contains an additional property: an identity element.
+
+## 2. Formal Definition
+
+A monoid is represented as:
+
+```text
+(M, *, e)
+```
+
+It satisfies:
+
+1. Closure.
+2. Associativity.
+3. Identity element.
+
+Identity property:
+
+```text
+e * a = a * e = a
+```
+
+## 3. Example
+
+Integers under addition:
+
+```text
+M = Z
+
+Operation = +
+
+Identity = 0
+```
+
+Because:
+
+```text
+0 + 5 = 5
+5 + 0 = 5
+```
+
+Therefore:
+
+```text
+(Z, +, 0)
+```
+
+is a monoid.
+
+## 4. String Monoid
+
+Consider an alphabet:
+
+```text
+Σ = {a, b}
+```
+
+Its strings include:
+
+```text
+ε
+a
+b
+aa
+ab
+ba
+bb
+aaa
+...
+```
+
+Here ε represents the empty string.
+
+The empty string satisfies:
+
+```text
+ε + w = w
+w + ε = w
+```
+
+Here + represents concatenation.
+
+Therefore:
+
+```text
+(Σ*, concatenation, ε)
+```
+
+is a monoid.
+
+## 5. Important Theorem
+
+Identity Element Uniqueness Theorem:
+
+A monoid has exactly one identity element.
+
+Proof:
+
+Suppose e and f are both identity elements.
+
+Since e is an identity:
+
+```text
+e * f = f
+```
+
+Since f is an identity:
+
+```text
+e * f = e
+```
+
+Therefore:
+
+```text
+e = f
+```
+
+Hence, the identity element is unique.
+
+---
+
+# 4.4 GROUPS
+
+## 1. Introduction
+
+A group is an algebraic structure that extends a monoid by introducing inverse elements.
+
+## 2. Formal Definition
+
+A group is represented as:
+
+```text
+(G, *, e)
+```
+
+It satisfies four properties:
+
+1. Closure.
+2. Associativity.
+3. Identity.
+4. Inverse.
+
+Inverse property:
+
+For every a belonging to G, there exists an element a⁻¹ such that:
+
+```text
+a * a⁻¹ = a⁻¹ * a = e
+```
+
+## 3. Example
+
+Integers under addition:
+
+```text
+G = Z
+Operation = +
+Identity = 0
+```
+
+For every integer a:
+
+```text
+a + (-a) = 0
+```
+
+Example:
+
+```text
+5 + (-5) = 0
+```
+
+Therefore, integers under addition form a group.
+
+## 4. Abelian Group
+
+A group is called an Abelian group if it also satisfies commutativity.
+
+```text
+a * b = b * a
+```
+
+Example:
+
+```text
+(Z, +)
+```
+
+Integer addition forms an Abelian group.
+
+However, invertible matrices under matrix multiplication generally form a non-Abelian group.
+
+## 5. Important Group Theorems
+
+Inverse uniqueness:
+
+Every element of a group has exactly one inverse.
+
+Inverse of inverse:
+
+```text
+(a⁻¹)⁻¹ = a
+```
+
+Inverse of product:
+
+```text
+(a * b)⁻¹ = b⁻¹ * a⁻¹
+```
+
+Notice that the order reverses.
+
+---
+
+# 4.5 SUBGROUPS
+
+## 1. Introduction
+
+A subgroup is a subset of a group that independently satisfies the group properties using the same operation.
+
+Notation:
+
+```text
+H ≤ G
+```
+
+It means H is a subgroup of G.
+
+## 2. Example
+
+Consider:
+
+```text
+G = Z
+
+H = 2Z
+```
+
+Where:
+
+```text
+H = {..., -4, -2, 0, 2, 4, 6, ...}
+```
+
+H contains all even integers.
+
+Under addition, H is a subgroup of Z.
+
+## 3. Subgroup Test
+
+A nonempty subset H of a group G is a subgroup if:
+
+```text
+For every a, b ∈ H:
+
+a * b⁻¹ ∈ H
+```
+
+For additive groups, this becomes:
+
+```text
+a - b ∈ H
+```
+
+This test is particularly useful for mathematical proofs.
+
+---
+
+# 4.6 HOMOMORPHISMS
+
+## 1. Introduction
+
+A homomorphism is a function between algebraic structures that preserves their operations.
+
+The elements can be different, but the operation must be preserved.
+
+## 2. Formal Definition
+
+Let:
+
+```text
+(A, *) and (B, o)
+```
+
+be algebraic structures.
+
+A function:
+
+```text
+f : A → B
+```
+
+is a homomorphism if:
+
+```text
+f(a * b) = f(a) o f(b)
+```
+
+## 3. Example: Parity Function
+
+Define:
+
+```text
+f : Z → Z₂
+```
+
+Where:
+
+```text
+f(n) = n mod 2
+```
+
+For example:
+
+```text
+f(4) = 0
+f(5) = 1
+f(6) = 0
+```
+
+Now:
+
+```text
+f(2 + 3) = f(5) = 1
+```
+
+And:
+
+```text
+f(2) + f(3) mod 2
+
+= 0 + 1
+
+= 1
+```
+
+Therefore:
+
+```text
+f(a + b) = f(a) + f(b) mod 2
+```
+
+It is a group homomorphism.
+
+## 4. Kernel
+
+The kernel contains all elements that map to the identity of the target group.
+
+```text
+Ker(f) = {a ∈ G | f(a) = e}
+```
+
+For the parity function:
+
+```text
+Ker(f) = {..., -4, -2, 0, 2, 4, ...}
+```
+
+Thus, the kernel is the set of even integers.
+
+---
+
+# 4.7 ISOMORPHISMS
+
+## 1. Introduction
+
+An isomorphism is a special type of homomorphism.
+
+It preserves the algebraic operation and establishes a one-to-one correspondence between structures.
+
+## 2. Formal Definition
+
+A function f is an isomorphism if:
+
+1. f is a homomorphism.
+2. f is injective.
+3. f is surjective.
+
+In other words:
+
+```text
+Isomorphism = Bijective Homomorphism
+```
+
+## 3. ASCII Diagram
+
+```text
+       STRUCTURE A
+
+          a
+          |
+          | f
+          v
+          x
+
+       STRUCTURE B
+```
+
+The mapping must preserve the algebraic operation.
+
+## 4. Example
+
+Consider:
+
+```text
+A = Z
+
+B = 2Z
+```
+
+Define:
+
+```text
+f(n) = 2n
+```
+
+Then:
+
+```text
+f(1) = 2
+f(2) = 4
+f(3) = 6
+```
+
+The mapping is bijective from Z to 2Z and preserves addition.
+
+Therefore, the two groups are isomorphic.
+
+---
+
+# 4.8 CONGRUENCE RELATIONS
+
+## 1. Introduction
+
+A congruence relation is an equivalence relation that is compatible with an algebraic operation.
+
+It allows us to group elements while preserving the algebraic structure.
+
+## 2. Formal Definition
+
+For a semigroup S, an equivalence relation ~ is a congruence if:
+
+```text
+a ~ b and c ~ d
+
+implies
+
+a * c ~ b * d
+```
+
+## 3. Example: Modular Congruence
+
+Consider:
+
+```text
+a ≡ b (mod 5)
+```
+
+This means:
+
+```text
+5 divides (a - b)
+```
+
+Example:
+
+```text
+7 ≡ 2 (mod 5)
+
+12 ≡ 2 (mod 5)
+
+17 ≡ 2 (mod 5)
+```
+
+All these numbers belong to the same equivalence class modulo 5.
+
+## 4. Importance
+
+Congruence relations are important because they allow algebraic structures to be simplified without losing their operation-preserving properties.
+
+---
+
+# 4.9 QUOTIENT STRUCTURES
+
+## 1. Introduction
+
+A quotient structure is constructed by grouping elements into equivalence classes.
+
+Instead of working with every individual element, we work with groups of equivalent elements.
+
+## 2. Formal Definition
+
+Let S be an algebraic structure and ~ a congruence relation.
+
+The quotient structure is:
+
+```text
+S / ~
+```
+
+The equivalence class of a is:
+
+```text
+[a] = {x ∈ S | x ~ a}
+```
+
+The quotient operation is:
+
+```text
+[a] * [b] = [a * b]
+```
+
+## 3. Example: Integers Modulo 5
+
+The integers are divided into five equivalence classes:
+
+```text
+[0] = {..., -10, -5, 0, 5, 10, ...}
+
+[1] = {..., -9, -4, 1, 6, 11, ...}
+
+[2] = {..., -8, -3, 2, 7, 12, ...}
+
+[3] = {..., -7, -2, 3, 8, 13, ...}
+
+[4] = {..., -6, -1, 4, 9, 14, ...}
+```
+
+Therefore:
+
+```text
+Z / 5Z = { [0], [1], [2], [3], [4] }
+```
+
+Example:
+
+```text
+[3] + [4]
+
+= [7]
+
+= [2] modulo 5
+```
+
+---
+
+# 4.10 FREE MONOIDS
+
+## 1. Introduction
+
+Free monoids are fundamental in formal language theory.
+
+A free monoid is constructed from an alphabet using all possible finite strings, including the empty string.
+
+## 2. Formal Definition
+
+Let:
+
+```text
+Σ = {a, b}
+```
+
+Then:
+
+```text
+Σ* = {ε, a, b, aa, ab, ba, bb, aaa, ...}
+```
+
+Here:
+
+- Σ represents an alphabet.
+- Σ* represents all finite strings.
+- ε represents the empty string.
+
+Under concatenation:
+
+```text
+(Σ*, concatenation, ε)
+```
+
+forms a free monoid.
+
+## 3. ASCII Diagram
+
+```text
+              ε
+             / \
+            a   b
+           / \ / \
+          aa ab ba bb
+```
+
+This is a simplified prefix-tree representation.
+
+## 4. Universal Property
+
+This is one of the most important mathematical properties of free monoids.
+
+For any monoid M and any function:
+
+```text
+f : Σ → M
+```
+
+there exists a unique monoid homomorphism:
+
+```text
+f_hat : Σ* → M
+```
+
+that extends f.
+
+For a string:
+
+```text
+w = a1a2...an
+```
+
+we define:
+
+```text
+f_hat(w) = f(a1) * f(a2) * ... * f(an)
+```
+
+And:
+
+```text
+f_hat(ε) = e
+```
+
+This property is important when connecting formal languages with algebraic structures.
+
+---
+
+# 4.11 SEMIGROUP THEORY
+
+## 1. Introduction
+
+Semigroup theory is the mathematical study of associative binary operations.
+
+It does not require an identity element or inverse elements.
+
+## 2. Important Concepts
+
+A. Subsemigroup
+
+A nonempty subset of a semigroup that is closed under the operation.
+
+B. Idempotent Element
+
+An element e satisfying:
+
+```text
+e * e = e
+```
+
+C. Green's Relations
+
+Green's relations describe structural relationships between elements of a semigroup.
+
+The major relations are:
+
+```text
+R = Right Green's Relation
+
+L = Left Green's Relation
+
+H = R ∩ L
+
+D = Join of R and L
+
+J = Two-sided Green's Relation
+```
+
+They are used to understand the internal structure of semigroups.
+
+D. Finite Semigroups
+
+An important property of finite semigroups is eventual periodicity.
+
+For an element a, there exist positive integers m and p such that:
+
+```text
+a^(m+p) = a^m
+```
+
+This follows because an infinite sequence of powers must eventually repeat in a finite set.
+
+---
+
+# 4.12 ALGEBRAIC STRUCTURES IN AUTOMATA THEORY
+
+This is the most important application of this chapter to Theory of Computation.
+
+## 1. Introduction
+
+Automata theory studies abstract computational machines.
+
+A DFA reads an input string and changes its state according to a transition function.
+
+Consider:
+
+```text
+          a
+    q0 -------> q1
+
+          b
+    q1 -------> q2
+```
+
+Every input string produces a transformation of the state set.
+
+## 2. Transition Monoid
+
+Let Q represent the set of states of a DFA.
+
+For every input word w, define:
+
+```text
+T_w : Q → Q
+```
+
+This function describes the state reached after processing w.
+
+For the empty string:
+
+```text
+T_ε = Identity Transformation
+```
+
+The transformations induced by all input words form a finite monoid under composition.
+
+This is called the transition monoid.
+
+## 3. ASCII Diagram
+
+```text
+       INPUT STRING
+
+           "ab"
+             |
+             v
+       +-------------+
+       |     DFA     |
+       +-------------+
+             |
+             v
+      STATE TRANSFORMATION
+             |
+             v
+       TRANSITION MONOID
+```
+
+## 4. Syntactic Monoid
+
+The syntactic monoid is an algebraic structure associated with a formal language.
+
+Two strings u and v are equivalent if no possible left and right context can distinguish them regarding membership in language L.
+
+Formally:
+
+```text
+u ~L v
+```
+
+if and only if, for every x,y belonging to Σ*:
+
+```text
+xuy ∈ L  iff  xvy ∈ L
+```
+
+The quotient:
+
+```text
+Σ* / ~L
+```
+
+is called the syntactic monoid of L.
+
+## 5. Important Theorem
+
+A language is regular if and only if its syntactic monoid is finite.
+
+This theorem establishes a deep connection between:
+
+- Formal languages.
+- Finite automata.
+- Semigroup theory.
+- Algebraic structures.
+
+It is a foundational result in algebraic automata theory.
+
+---
+
+# IMPORTANT THEOREMS — REVISION
+
+| No. | Theorem |
+|---|---|
+| 1 | Uniqueness of identity |
+| 2 | Uniqueness of inverse |
+| 3 | Inverse of product |
+| 4 | Subgroup test |
+| 5 | Kernel of homomorphism |
+| 6 | First isomorphism theorem |
+| 7 | Quotient structure theorem |
+| 8 | Universal property of free monoids |
+| 9 | Eventual periodicity of finite semigroups |
+| 10 | Regularity and finite syntactic monoids |
+
+---
+
+# CHAPTER 4 — FINAL SUMMARY
+
+```text
+              ALGEBRAIC STRUCTURES
+                       |
+          +------------+------------+
+          |            |            |
+          v            v            v
+      SEMIGROUP      MONOID       GROUP
+          |            |            |
+          +------------+------------+
+                       |
+                       v
+              HOMOMORPHISM
+                       |
+                       v
+               ISOMORPHISM
+                       |
+                       v
+             CONGRUENCE RELATION
+                       |
+                       v
+              QUOTIENT STRUCTURE
+                       |
+                       v
+                 FREE MONOID
+                       |
+                       v
+               SEMIGROUP THEORY
+                       |
+                       v
+              AUTOMATA THEORY
+                       |
+                       v
+               SYNTACTIC MONOID
+```
+
+## Chapter Completion
+
+| Parameter | Status |
+|---|---|
+| 4.1 Binary Operations | Covered |
+| 4.2 Semigroups | Covered |
+| 4.3 Monoids | Covered |
+| 4.4 Groups | Covered |
+| 4.5 Subgroups | Covered |
+| 4.6 Homomorphisms | Covered |
+| 4.7 Isomorphisms | Covered |
+| 4.8 Congruence Relations | Covered |
+| 4.9 Quotient Structures | Covered |
+| 4.10 Free Monoids | Covered |
+| 4.11 Semigroup Theory | Covered |
+| 4.12 Algebraic Structures in Automata Theory | Covered |
+

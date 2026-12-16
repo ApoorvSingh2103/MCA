@@ -1,0 +1,2370 @@
+# CHAPTER 36 — NP-COMPLETENESS
+## PHASE 9 — COMPUTATIONAL COMPLEXITY THEORY
+
+**Subject:** Theory of Computation  
+**Academic Level:** PhD 1st Year  
+**Study Level:** Advanced Theoretical Computer Science  
+**Chapter Number:** 36  
+**Prerequisite:** Chapter 34 — Foundations of Complexity Theory; Chapter 35 — Complexity Classes
+
+This chapter follows your authoritative Theory of Computation syllabus. It contains 12 topics, from polynomial-time reductions to advanced NP-completeness proofs. 000_TheoryOfComputation.txt
+
+---
+
+# CHAPTER 36 — CONTENTS
+
+36.1 Polynomial-Time Reductions
+
+36.2 NP-Hardness
+
+36.3 NP-Completeness
+
+36.4 SAT (Boolean Satisfiability Problem)
+
+36.5 3-SAT
+
+36.6 Cook-Levin Theorem
+
+36.7 Clique Problem
+
+36.8 Vertex Cover Problem
+
+36.9 Hamiltonian Cycle Problem
+
+36.10 Traveling Salesman Problem
+
+36.11 Subset Sum Problem
+
+36.12 Advanced NP-Completeness Proofs
+
+---
+
+# 36.1 POLYNOMIAL-TIME REDUCTIONS
+
+## 1. Introduction
+
+Polynomial-time reductions are among the most important techniques in computational complexity theory.
+
+They allow us to compare the computational difficulty of two problems.
+
+Suppose we have two computational problems:
+
+Problem A: We know how to solve it efficiently.
+
+Problem B: We want to determine whether it is computationally difficult.
+
+A reduction transforms an instance of Problem B into an instance of Problem A.
+
+If this transformation can be performed efficiently, and solving the transformed instance solves the original instance, then we can use the complexity of A to establish an upper bound on the complexity of B.
+
+The most important application is proving NP-hardness.
+
+### Basic intuition
+
+Suppose:
+
+Problem A = SAT
+
+Problem B = 3-SAT
+
+If every SAT instance can be transformed into an equivalent 3-SAT instance in polynomial time, then:
+
+SAT ≤p 3-SAT
+
+This means that 3-SAT is at least as difficult as SAT under polynomial-time many-one reductions.
+
+Since SAT is NP-complete, this helps establish that 3-SAT is NP-hard.
+
+---
+
+## 2. Formal Definition
+
+Let A and B be two languages.
+
+We say that A is polynomial-time many-one reducible to B if there exists a polynomial-time computable function:
+
+f : Σ* → Σ*
+
+such that:
+
+x ∈ A ⇔ f(x) ∈ B
+
+Notation:
+
+A ≤p B
+
+Here:
+
+A = Original problem.
+
+B = Target problem.
+
+f = Polynomial-time transformation.
+
+The equivalence is extremely important.
+
+It requires both directions:
+
+x ∈ A ⇒ f(x) ∈ B
+
+x ∉ A ⇒ f(x) ∉ B
+
+Therefore, the transformation must preserve YES and NO answers.
+
+---
+
+## 3. Reduction Diagram
+
+```text
+          INSTANCE OF A
+                |
+                |
+                v
+       +------------------+
+       | Polynomial-Time  |
+       | Transformation f |
+       +------------------+
+                |
+                v
+          INSTANCE OF B
+                |
+                |
+                v
+        +---------------+
+        | Solver for B  |
+        +---------------+
+                |
+                v
+          YES / NO
+                |
+                v
+       Answer for original A
+```
+
+If we can solve B efficiently and transform A into B efficiently, we can solve A efficiently.
+
+---
+
+## 4. Example: Reducing SAT to 3-SAT
+
+Consider the Boolean formula:
+
+F = (a OR b OR c OR d)
+
+This clause contains four literals.
+
+However, in 3-SAT, each clause must contain exactly three literals under the standard exact-3 formulation.
+
+Introduce a new variable z.
+
+Transform:
+
+(a OR b OR c OR d)
+
+into:
+
+(a OR b OR z) AND (NOT z OR c OR d)
+
+This transformation preserves satisfiability.
+
+### Verification
+
+Case 1:
+
+Suppose a = TRUE.
+
+The first clause is already true.
+
+Choose z = FALSE.
+
+The second clause becomes:
+
+TRUE OR c OR d
+
+Therefore, the transformed formula is satisfiable.
+
+Case 2:
+
+Suppose a = FALSE and b = FALSE.
+
+The first clause requires:
+
+z = TRUE.
+
+The second clause then becomes:
+
+FALSE OR c OR d.
+
+Therefore, at least one of c or d must be TRUE.
+
+This is exactly what the original clause requires.
+
+Thus, the transformation preserves satisfiability.
+
+---
+
+## 5. Important Properties
+
+Polynomial-time many-one reductions have several important properties.
+
+### Reflexivity
+
+A ≤p A.
+
+Proof:
+
+Choose:
+
+f(x) = x.
+
+The identity transformation requires polynomial time.
+
+### Transitivity
+
+If:
+
+A ≤p B
+
+and:
+
+B ≤p C
+
+then:
+
+A ≤p C.
+
+Proof:
+
+Suppose:
+
+f transforms A into B.
+
+g transforms B into C.
+
+Construct:
+
+h(x) = g(f(x)).
+
+Because polynomial-time computations compose into polynomial-time computations, h is polynomial-time computable.
+
+Therefore:
+
+A ≤p C.
+
+### Important consequence
+
+If:
+
+A ≤p B
+
+and:
+
+B ∈ P
+
+then:
+
+A ∈ P.
+
+Reason:
+
+Transform A into B and solve B.
+
+Both operations require polynomial time.
+
+---
+
+## 6. Reduction Direction
+
+This is one of the most common examination mistakes.
+
+Suppose:
+
+SAT ≤p 3-SAT
+
+This means SAT is reducible to 3-SAT.
+
+It does NOT mean 3-SAT is reducible to SAT.
+
+The direction matters.
+
+To prove that B is NP-hard, we normally reduce a problem already known to be NP-hard TO B.
+
+Correct direction:
+
+Known NP-hard problem → New problem
+
+Incorrect direction for establishing hardness:
+
+New problem → Known NP-hard problem
+
+---
+
+## 7. Applications
+
+Polynomial-time reductions are used in:
+
+1. NP-hardness proofs.
+2. NP-completeness proofs.
+3. Algorithm design.
+4. Approximation complexity.
+5. Cryptographic complexity.
+6. Optimization theory.
+7. Computational logic.
+
+---
+
+# 36.2 NP-HARDNESS
+
+## 1. Introduction
+
+NP-hardness describes problems that are at least as difficult as every problem in NP under a specified reduction.
+
+An NP-hard problem does not necessarily belong to NP.
+
+It may even be undecidable.
+
+This distinction is fundamental.
+
+## 2. Formal Definition
+
+A problem B is NP-hard if:
+
+For every language A ∈ NP:
+
+A ≤p B.
+
+In other words, every NP problem can be polynomial-time reduced to B.
+
+Therefore, B is at least as difficult as all problems in NP under polynomial-time many-one reductions.
+
+## 3. Understanding NP-Hardness
+
+Suppose:
+
+SAT ≤p B
+
+Because SAT is NP-complete, every problem in NP reduces to SAT.
+
+By transitivity:
+
+Every NP problem ≤p B.
+
+Therefore:
+
+B is NP-hard.
+
+## 4. Diagram
+
+```text
+             ALL NP PROBLEMS
+             /     |      \
+            /      |       \
+           v       v        v
+         SAT     3-SAT     CLIQUE
+            \      |       /
+             \     |      /
+              v    v     v
+             NP-HARD B
+```
+
+The diagram represents the idea that every NP problem can be reduced to B, not necessarily that each displayed problem has a direct reduction to B as drawn.
+
+## 5. Important Examples
+
+The following decision problems are NP-hard:
+
+- SAT.
+- 3-SAT.
+- CLIQUE.
+- VERTEX-COVER.
+- HAMILTONIAN-CYCLE.
+- TSP decision problem.
+- SUBSET-SUM.
+
+Some optimization problems are also NP-hard.
+
+For example:
+
+Finding the minimum-cost traveling salesman tour is NP-hard.
+
+However, the optimization version is not itself a decision language in the usual definition of NP-completeness.
+
+## 6. NP-Hard Does Not Mean NP
+
+Consider an optimization problem:
+
+Find the shortest possible Hamiltonian tour in a weighted graph.
+
+This problem is NP-hard.
+
+But it is not directly a decision problem.
+
+Similarly, some undecidable problems can be NP-hard under suitable reductions.
+
+Therefore:
+
+NP-hard ≠ necessarily NP.
+
+---
+
+# 36.3 NP-COMPLETENESS
+
+## 1. Introduction
+
+NP-completeness combines two important concepts:
+
+1. Membership in NP.
+2. NP-hardness.
+
+A problem is NP-complete if it belongs to NP and is NP-hard.
+
+NP-complete problems are among the most important problems in computational complexity theory.
+
+## 2. Formal Definition
+
+A language L is NP-complete if:
+
+Condition 1:
+
+L ∈ NP.
+
+Condition 2:
+
+For every A ∈ NP:
+
+A ≤p L.
+
+Therefore:
+
+NP-COMPLETE = NP ∩ NP-HARD
+
+More precisely, NP-hardness is understood through the polynomial-time reduction notion being used.
+
+## 3. Diagram
+
+```text
+              ALL DECISION PROBLEMS
+             _______________________
+            /                       \
+           /                         \
+          /           NP              \
+         /      ______________         \
+        |      /              \         |
+        |     /  NP-COMPLETE   \        |
+        |    |                  |       |
+        |     \________________/        |
+        |                               |
+         \                             /
+          \___________________________/
+```
+
+NP-complete problems form the hardest problems within NP.
+
+## 4. Two Conditions
+
+To prove that a problem X is NP-complete, we must establish:
+
+Step 1:
+
+X ∈ NP.
+
+Step 2:
+
+X is NP-hard.
+
+Both are necessary.
+
+Proving only NP-hardness is insufficient.
+
+## 5. General Proof Strategy
+
+Suppose we want to prove that X is NP-complete.
+
+A standard proof follows this structure:
+
+1. Show X belongs to NP.
+2. Choose an already established NP-complete problem Y.
+3. Construct a polynomial-time reduction:
+
+Y ≤p X.
+
+4. Prove correctness of the reduction.
+5. Prove that the transformation runs in polynomial time.
+6. Conclude that X is NP-hard.
+7. Combine NP membership and NP-hardness.
+
+Therefore:
+
+X is NP-complete.
+
+## 6. Important Theorem
+
+If any NP-complete problem can be solved in deterministic polynomial time, then:
+
+P = NP.
+
+Proof:
+
+Suppose X is NP-complete and:
+
+X ∈ P.
+
+For every A ∈ NP:
+
+A ≤p X.
+
+Since X can be solved in polynomial time, A can also be solved in polynomial time.
+
+Therefore:
+
+NP ⊆ P.
+
+But we already know:
+
+P ⊆ NP.
+
+Consequently:
+
+P = NP.
+
+This is one of the most important consequences of NP-completeness.
+
+---
+
+# 36.4 SAT — BOOLEAN SATISFIABILITY PROBLEM
+
+## 1. Introduction
+
+SAT stands for Boolean Satisfiability Problem.
+
+It asks whether a given Boolean formula has at least one satisfying assignment.
+
+SAT was the first problem proved to be NP-complete.
+
+This result was established by the Cook-Levin theorem.
+
+## 2. Boolean Variables
+
+A Boolean variable can have two values:
+
+TRUE (1)
+
+FALSE (0)
+
+Examples:
+
+x = TRUE
+
+y = FALSE
+
+z = TRUE
+
+## 3. Logical Operators
+
+AND:
+
+A ∧ B
+
+TRUE only when both inputs are TRUE.
+
+OR:
+
+A ∨ B
+
+TRUE when at least one input is TRUE.
+
+NOT:
+
+¬A
+
+Reverses the Boolean value.
+
+## 4. Formal Definition
+
+Let F be a Boolean formula.
+
+SAT asks whether:
+
+There exists an assignment α such that:
+
+F(α) = TRUE.
+
+Formally:
+
+SAT = {⟨F⟩ : ∃α, F(α) = 1}
+
+If such an assignment exists, F is satisfiable.
+
+Otherwise, F is unsatisfiable.
+
+## 5. Example
+
+Consider:
+
+F = (x ∨ y) ∧ (¬x ∨ z)
+
+We need to determine whether an assignment exists that makes F TRUE.
+
+Choose:
+
+x = TRUE
+
+y = FALSE
+
+z = TRUE
+
+First clause:
+
+x ∨ y
+
+= TRUE ∨ FALSE
+
+= TRUE
+
+Second clause:
+
+¬x ∨ z
+
+= FALSE ∨ TRUE
+
+= TRUE
+
+Therefore:
+
+F = TRUE ∧ TRUE
+
+= TRUE.
+
+Hence:
+
+F is satisfiable.
+
+## 6. ASCII Diagram
+
+```text
+       Boolean Formula
+              |
+              v
+      +---------------+
+      | SAT Algorithm |
+      +---------------+
+              |
+        +-----+-----+
+        |           |
+        v           v
+      SAT       UNSAT
+        |
+        v
+  Satisfying Assignment
+```
+
+## 7. SAT Belongs to NP
+
+To verify SAT membership:
+
+1. Receive a Boolean formula F.
+2. Receive a proposed truth assignment.
+3. Evaluate every logical operation.
+4. Accept if the formula evaluates to TRUE.
+
+Formula evaluation requires polynomial time in the formula size.
+
+Therefore:
+
+SAT ∈ NP.
+
+## 8. Why SAT Is Important
+
+SAT has applications in:
+
+- Hardware verification.
+- Software verification.
+- Artificial intelligence.
+- Automated theorem proving.
+- Planning.
+- Circuit design.
+- Model checking.
+- Constraint solving.
+
+Modern SAT solvers can efficiently solve many practical instances, even though SAT is NP-complete.
+
+NP-completeness does not imply that every instance is difficult.
+
+---
+
+# 36.5 3-SAT
+
+## 1. Introduction
+
+3-SAT is a restricted version of SAT.
+
+It asks whether a Boolean formula in 3-CNF form is satisfiable.
+
+Each clause contains exactly three literals in the exact-3 formulation.
+
+A literal is either:
+
+A variable, such as x.
+
+Or its negation, such as ¬x.
+
+## 2. CNF Definition
+
+Conjunctive Normal Form is an AND of OR clauses.
+
+Example:
+
+F = (x ∨ y ∨ z) ∧ (¬x ∨ a ∨ b)
+
+Here:
+
+- The outer operation is AND.
+- Each inner clause uses OR.
+
+## 3. Formal Definition
+
+3-SAT consists of Boolean formulas:
+
+F = C1 ∧ C2 ∧ ... ∧ Cm
+
+where every clause Ci contains three literals.
+
+The problem asks whether there exists an assignment satisfying all clauses.
+
+## 4. Example
+
+Consider:
+
+F = (x ∨ y ∨ z)
+
+    ∧ (¬x ∨ y ∨ z)
+
+    ∧ (x ∨ ¬y ∨ z)
+
+Choose:
+
+x = TRUE
+
+y = FALSE
+
+z = TRUE
+
+Evaluate:
+
+Clause 1:
+
+TRUE ∨ FALSE ∨ TRUE = TRUE
+
+Clause 2:
+
+FALSE ∨ FALSE ∨ TRUE = TRUE
+
+Clause 3:
+
+TRUE ∨ TRUE ∨ TRUE = TRUE
+
+Therefore:
+
+F is satisfiable.
+
+## 5. 3-SAT Belongs to NP
+
+A certificate is a truth assignment for all variables.
+
+The verifier checks every clause.
+
+Each clause contains three literals.
+
+For m clauses, verification takes O(m) time, apart from input-access overhead.
+
+Therefore:
+
+3-SAT ∈ NP.
+
+## 6. Why 3-SAT Is NP-Complete
+
+The proof uses:
+
+1. 3-SAT ∈ NP.
+2. SAT ≤p 3-SAT.
+
+The reduction converts arbitrary SAT formulas into equisatisfiable 3-CNF formulas with polynomial growth.
+
+Therefore:
+
+3-SAT is NP-hard.
+
+Combining both properties:
+
+3-SAT is NP-complete.
+
+## 7. 3-SAT Transformation
+
+Consider a clause:
+
+(a ∨ b ∨ c ∨ d)
+
+Introduce a fresh variable z.
+
+Replace it with:
+
+(a ∨ b ∨ z)
+
+∧ (¬z ∨ c ∨ d)
+
+The new formula is satisfiable exactly when the original clause is satisfiable.
+
+For longer clauses, this process can be repeated.
+
+For clauses containing fewer than three literals, suitable fresh-variable transformations can be used to obtain exactly three literals without changing satisfiability.
+
+## 8. Applications
+
+- Circuit design.
+- Scheduling.
+- Constraint satisfaction.
+- Graph problems.
+- Automated reasoning.
+- NP-completeness reductions.
+
+---
+
+# 36.6 COOK-LEVIN THEOREM
+
+## 1. Introduction
+
+The Cook-Levin theorem is one of the foundational results in computational complexity theory.
+
+It establishes that SAT is NP-complete.
+
+It was independently established through the work of Stephen Cook and Leonid Levin.
+
+The theorem is historically important because it introduced the systematic concept of NP-completeness.
+
+## 2. Formal Statement
+
+SAT is NP-complete.
+
+This means:
+
+1. SAT ∈ NP.
+2. Every language in NP is polynomial-time many-one reducible to SAT.
+
+Formally:
+
+For every L ∈ NP:
+
+L ≤p SAT.
+
+## 3. Main Idea
+
+Consider any problem L in NP.
+
+By definition, there exists a nondeterministic polynomial-time Turing machine M deciding L.
+
+For an input x, we ask:
+
+Does M have an accepting computation on x?
+
+The Cook-Levin theorem constructs a Boolean formula F such that:
+
+F is satisfiable if and only if M has an accepting computation on x.
+
+Thus:
+
+x ∈ L ⇔ F is satisfiable.
+
+The formula can be constructed in polynomial time.
+
+Therefore:
+
+L ≤p SAT.
+
+## 4. Computation Tableau
+
+A computation tableau is a structured representation of a Turing machine's computation.
+
+Rows represent computational configurations at successive time steps.
+
+Columns represent tape positions.
+
+Example:
+
+```text
+             TAPE POSITIONS
+          1    2    3    4    5
+        +----+----+----+----+----+
+Time 0  | q0 |  1 |  0 |  B |  B |
+        +----+----+----+----+----+
+Time 1  |  1 | q1 |  0 |  B |  B |
+        +----+----+----+----+----+
+Time 2  |  1 |  1 | q2 |  B |  B |
+        +----+----+----+----+----+
+Time 3  |  1 |  1 |  0 | qA |  B |
+        +----+----+----+----+----+
+```
+
+Here:
+
+q0 = Initial state.
+
+q1, q2 = Intermediate states.
+
+qA = Accepting state.
+
+B = Blank symbol.
+
+This is an illustrative tableau, not a complete machine-specific transition trace.
+
+## 5. Encoding the Tableau
+
+We construct Boolean variables representing:
+
+- Tape symbols.
+- Machine states.
+- Head positions.
+- Time steps.
+
+For example:
+
+X(t,i,a)
+
+means that at time t, tape position i contains symbol a.
+
+H(t,i)
+
+means that the tape head is at position i at time t.
+
+Q(t,q)
+
+means that the machine is in state q at time t.
+
+The Boolean formula enforces the validity of the computation.
+
+## 6. Four Main Constraint Categories
+
+### Constraint 1: Initial Configuration
+
+The initial row must represent the correct input configuration.
+
+The machine must start in its designated initial state.
+
+### Constraint 2: Legal Configurations
+
+Every tape cell must contain a valid symbol.
+
+There must be exactly one machine state.
+
+There must be exactly one head position.
+
+### Constraint 3: Transition Consistency
+
+Every consecutive pair of configurations must obey the Turing machine's transition function.
+
+No illegal transition is permitted.
+
+### Constraint 4: Acceptance
+
+At least one configuration must represent an accepting state.
+
+The formula must enforce acceptance within the polynomial computation bound.
+
+## 7. Construction Diagram
+
+```text
+       NP LANGUAGE L
+              |
+              v
+      Nondeterministic
+        Turing Machine
+              |
+              v
+       Computation on x
+              |
+              v
+      Computation Tableau
+              |
+              v
+       Boolean Encoding
+              |
+              v
+       Boolean Formula F
+              |
+              v
+        SAT INSTANCE
+              |
+        +-----+-----+
+        |           |
+        v           v
+       SAT        UNSAT
+        |           |
+        v           v
+      Accept      Reject
+```
+
+## 8. Why Is the Construction Polynomial?
+
+Suppose M runs in time p(n).
+
+It can visit at most polynomially many tape positions.
+
+The tableau therefore has polynomial dimensions.
+
+The Boolean encoding introduces a polynomial number of variables and constraints.
+
+Consequently:
+
+|F| = polynomial in |x|.
+
+The formula can be constructed in polynomial time.
+
+## 9. Proof of NP Membership
+
+Given a satisfying assignment, we can evaluate the formula in polynomial time.
+
+Therefore:
+
+SAT ∈ NP.
+
+## 10. Proof of NP-Hardness
+
+For every L ∈ NP, construct the formula F representing the accepting computation of its nondeterministic polynomial-time machine.
+
+Then:
+
+x ∈ L ⇔ F ∈ SAT.
+
+Thus:
+
+L ≤p SAT.
+
+Therefore, SAT is NP-hard.
+
+Combining both results:
+
+SAT is NP-complete.
+
+## 11. Importance
+
+The Cook-Levin theorem provides the foundation for proving NP-completeness of numerous other problems.
+
+It establishes SAT as a universal representative of NP under polynomial-time many-one reductions.
+
+---
+
+# 36.7 CLIQUE PROBLEM
+
+## 1. Introduction
+
+The Clique Problem is a fundamental graph-theoretic NP-complete problem.
+
+It asks whether a graph contains a complete subgraph of a specified size.
+
+## 2. Graph Fundamentals
+
+A graph is:
+
+G = (V,E)
+
+Where:
+
+V = Set of vertices.
+
+E = Set of edges.
+
+A clique is a subset of vertices in which every pair of distinct vertices is connected by an edge.
+
+## 3. Formal Definition
+
+Given:
+
+- An undirected graph G = (V,E).
+- A positive integer k.
+
+Determine whether there exists:
+
+C ⊆ V
+
+such that:
+
+|C| ≥ k
+
+and every pair of distinct vertices in C is connected.
+
+## 4. Example
+
+Consider:
+
+```text
+        A -------- B
+         \        /
+          \      /
+           \    /
+              C
+
+        D -------- E
+```
+
+Vertices A, B and C form a clique of size 3.
+
+Every pair is connected:
+
+(A,B)
+
+(B,C)
+
+(A,C)
+
+Therefore, the graph contains a clique of size 3.
+
+Answer:
+
+YES for k = 3.
+
+## 5. Clique Belongs to NP
+
+Certificate:
+
+A list of k vertices.
+
+Verification:
+
+1. Check that the vertices are distinct.
+2. Check that every vertex belongs to G.
+3. Check that every pair has an edge.
+
+There are at most:
+
+k(k−1)/2
+
+pairs.
+
+Verification requires polynomial time.
+
+Therefore:
+
+CLIQUE ∈ NP.
+
+## 6. Clique Is NP-Hard
+
+We prove this using a reduction from 3-SAT.
+
+Let:
+
+F = C1 ∧ C2 ∧ ... ∧ Cm.
+
+Construct a graph as follows:
+
+1. Create one vertex for every literal occurrence in every clause.
+2. Connect vertices belonging to different clauses.
+3. Add an edge only if the two corresponding literals are not contradictory.
+4. Do not connect vertices from the same clause.
+5. Set the target clique size to m.
+
+Why?
+
+A clique of size m must select one vertex from each clause because vertices from the same clause are not connected.
+
+Since every selected pair is connected, no two selected literals contradict one another.
+
+Therefore, all selected literals can be simultaneously true.
+
+Consequently:
+
+F is satisfiable if and only if the graph contains a clique of size m.
+
+Thus:
+
+3-SAT ≤p CLIQUE.
+
+Since 3-SAT is NP-complete:
+
+CLIQUE is NP-hard.
+
+Combining both conditions:
+
+CLIQUE is NP-complete.
+
+## 7. Applications
+
+- Social network analysis.
+- Bioinformatics.
+- Pattern recognition.
+- Communication networks.
+- Community detection.
+- Combinatorial optimization.
+
+---
+
+# 36.8 VERTEX COVER PROBLEM
+
+## 1. Introduction
+
+Vertex Cover is another fundamental graph problem.
+
+It asks whether we can select a sufficiently small set of vertices such that every edge touches at least one selected vertex.
+
+## 2. Formal Definition
+
+Given an undirected graph:
+
+G = (V,E)
+
+A vertex cover is a subset:
+
+C ⊆ V
+
+such that:
+
+For every edge (u,v) ∈ E:
+
+u ∈ C OR v ∈ C.
+
+The decision problem asks whether a vertex cover of size at most k exists.
+
+## 3. Example
+
+Consider:
+
+```text
+       A -------- B
+        \        /
+         \      /
+          \    /
+             C
+```
+
+Edges:
+
+(A,B)
+
+(B,C)
+
+(A,C)
+
+Choose:
+
+C = {A,B}
+
+Check:
+
+Edge (A,B): Covered by A and B.
+
+Edge (B,C): Covered by B.
+
+Edge (A,C): Covered by A.
+
+Therefore:
+
+{A,B} is a vertex cover.
+
+Its size is 2.
+
+## 4. Vertex Cover Belongs to NP
+
+Certificate:
+
+A proposed set C of vertices.
+
+Verification:
+
+For every edge, check whether at least one endpoint belongs to C.
+
+This requires polynomial time.
+
+Therefore:
+
+VERTEX-COVER ∈ NP.
+
+## 5. Clique and Vertex Cover Relationship
+
+There is a fundamental relationship between these problems.
+
+Let:
+
+G = (V,E).
+
+The complement graph is:
+
+G̅ = (V,E̅)
+
+Two distinct vertices are adjacent in G̅ exactly when they are not adjacent in G.
+
+The relationship is:
+
+G contains a clique of size k
+
+if and only if
+
+G̅ contains a vertex cover of size |V|−k.
+
+### Why?
+
+A clique in G is an independent set in G̅.
+
+An independent set is a set of vertices with no edges between them.
+
+The complement of an independent set is a vertex cover.
+
+Therefore:
+
+CLIQUE ≤p VERTEX-COVER.
+
+## 6. NP-Completeness Proof
+
+We already know:
+
+CLIQUE is NP-complete.
+
+The transformation from a graph G and target k into its complement graph G̅ and target |V|−k is polynomial-time computable.
+
+Therefore:
+
+CLIQUE ≤p VERTEX-COVER.
+
+Thus, Vertex Cover is NP-hard.
+
+Since Vertex Cover belongs to NP:
+
+VERTEX-COVER is NP-complete.
+
+## 7. Applications
+
+- Network monitoring.
+- Security placement.
+- Resource allocation.
+- Sensor deployment.
+- Communication networks.
+- Optimization.
+
+---
+
+# 36.9 HAMILTONIAN CYCLE PROBLEM
+
+## 1. Introduction
+
+The Hamiltonian Cycle Problem asks whether a graph contains a cycle that visits every vertex exactly once and returns to the starting vertex.
+
+It is a classical NP-complete graph problem.
+
+## 2. Hamiltonian Path
+
+A Hamiltonian path visits every vertex exactly once.
+
+Example:
+
+A → B → C → D
+
+Every vertex appears exactly once.
+
+## 3. Hamiltonian Cycle
+
+A Hamiltonian cycle is a Hamiltonian path that also contains an edge returning from the final vertex to the starting vertex.
+
+Example:
+
+A → B → C → D → A
+
+## 4. Formal Definition
+
+Given an undirected graph:
+
+G = (V,E)
+
+Determine whether there exists a cyclic ordering:
+
+v1, v2, ..., vn
+
+such that:
+
+1. Every vertex appears exactly once.
+2. Every consecutive pair is connected by an edge.
+3. The final vertex is connected to the first vertex.
+
+## 5. Diagram
+
+```text
+          A -------- B
+          |          |
+          |          |
+          D -------- C
+```
+
+Hamiltonian cycle:
+
+A → B → C → D → A
+
+Every vertex is visited exactly once before returning to A.
+
+## 6. Membership in NP
+
+Certificate:
+
+A proposed ordering of all vertices.
+
+Verification:
+
+1. Check that all vertices appear.
+2. Check that no vertex is repeated.
+3. Check every consecutive edge.
+4. Check the closing edge.
+
+All operations are polynomial-time.
+
+Therefore:
+
+HAMILTONIAN-CYCLE ∈ NP.
+
+## 7. NP-Hardness
+
+A standard proof reduces Hamiltonian Cycle from a known NP-complete problem, such as 3-SAT, or uses a suitable intermediate NP-complete graph problem.
+
+The construction must ensure:
+
+The original instance is satisfiable if and only if the constructed graph has a Hamiltonian cycle.
+
+The construction must have polynomial size and be computable in polynomial time.
+
+This is the key proof obligation.
+
+Consequently, Hamiltonian Cycle is NP-complete.
+
+## 8. Important Difference: Eulerian and Hamiltonian Cycles
+
+These concepts are frequently confused.
+
+Eulerian Cycle:
+
+Uses every edge exactly once.
+
+Hamiltonian Cycle:
+
+Visits every vertex exactly once.
+
+Comparison:
+
+| Eulerian Cycle | Hamiltonian Cycle |
+|---|---|
+| Concerned with edges | Concerned with vertices |
+| Every edge is used once | Every vertex is visited once |
+| Undirected Eulerian cycle has a polynomial-time characterization | Hamiltonian Cycle is NP-complete |
+| Edge traversal problem | Vertex traversal problem |
+
+## 9. Applications
+
+- Routing.
+- Circuit design.
+- Genome assembly.
+- Scheduling.
+- Network optimization.
+
+---
+
+# 36.10 TRAVELING SALESMAN PROBLEM (TSP)
+
+## 1. Introduction
+
+The Traveling Salesman Problem is one of the most famous optimization problems in computer science.
+
+A salesperson must visit a collection of cities.
+
+Every city must be visited exactly once.
+
+The salesperson must return to the starting city.
+
+The objective is to minimize the total travel cost.
+
+## 2. Formal Definition
+
+Given:
+
+- A set of cities V.
+- A distance or cost function d(u,v).
+- A bound B.
+
+The decision version asks:
+
+Does there exist a tour that:
+
+1. Visits every city exactly once.
+2. Returns to the starting city.
+3. Has total cost at most B?
+
+Mathematically:
+
+Find a permutation:
+
+v1, v2, ..., vn
+
+such that:
+
+d(v1,v2) + d(v2,v3) + ... + d(vn,v1) ≤ B.
+
+## 3. Example
+
+Suppose four cities exist:
+
+A, B, C, D.
+
+Distances:
+
+```text
+A-B = 10
+A-C = 15
+A-D = 20
+
+B-C = 35
+B-D = 25
+
+C-D = 30
+```
+
+Consider the tour:
+
+A → B → D → C → A
+
+Total cost:
+
+10 + 25 + 30 + 15
+
+= 80.
+
+Another tour:
+
+A → B → C → D → A
+
+Total cost:
+
+10 + 35 + 30 + 20
+
+= 95.
+
+The first tour is better.
+
+## 4. Decision Version
+
+Suppose:
+
+B = 85.
+
+Question:
+
+Does a tour exist with total cost at most 85?
+
+Our first tour has cost 80.
+
+Therefore:
+
+YES.
+
+## 5. Membership in NP
+
+Certificate:
+
+A proposed tour.
+
+Verification:
+
+1. Check that every city appears exactly once.
+2. Check that the tour returns to the starting city.
+3. Calculate the total cost.
+4. Compare the cost with B.
+
+All these operations require polynomial time in the encoded input size, assuming standard binary encoding of edge weights.
+
+Therefore:
+
+TSP-DECISION ∈ NP.
+
+## 6. NP-Hardness Proof
+
+We reduce Hamiltonian Cycle to TSP.
+
+Given an undirected graph:
+
+G = (V,E)
+
+Construct a complete weighted graph G' on the same vertices.
+
+Assign edge weights:
+
+If (u,v) ∈ E:
+
+w(u,v) = 1.
+
+Otherwise:
+
+w(u,v) = 2.
+
+Set:
+
+B = |V|.
+
+Now consider the two cases.
+
+Case 1:
+
+G contains a Hamiltonian cycle.
+
+Every edge in that cycle belongs to E.
+
+Therefore, every corresponding edge has weight 1.
+
+The total tour cost is:
+
+|V|.
+
+Thus:
+
+TSP instance is YES.
+
+Case 2:
+
+G does not contain a Hamiltonian cycle.
+
+Every tour in G' must use at least one edge not belonging to E.
+
+That edge has weight 2.
+
+All other edges have weight at least 1.
+
+Therefore, every tour costs more than |V|.
+
+Thus:
+
+TSP instance is NO.
+
+Consequently:
+
+HAMILTONIAN-CYCLE ≤p TSP.
+
+Since Hamiltonian Cycle is NP-complete, TSP is NP-hard.
+
+Combining this with membership in NP:
+
+TSP-DECISION is NP-complete.
+
+## 7. Diagram
+
+```text
+       HAMILTONIAN CYCLE
+                |
+                |
+                v
+       Weighted Complete
+             Graph
+                |
+                v
+         TSP Decision
+           Problem
+                |
+          +-----+-----+
+          |           |
+          v           v
+       Cost <= B   Cost > B
+          |           |
+          v           v
+         YES          NO
+```
+
+## 8. Optimization Versus Decision
+
+Optimization TSP:
+
+Find the minimum-cost tour.
+
+Decision TSP:
+
+Determine whether a tour with cost at most B exists.
+
+The decision version is NP-complete.
+
+The optimization version is NP-hard.
+
+This distinction is important in formal complexity theory.
+
+---
+
+# 36.11 SUBSET SUM PROBLEM
+
+## 1. Introduction
+
+Subset Sum is a classical NP-complete problem.
+
+It asks whether some subset of a given set of integers has a specified sum.
+
+## 2. Formal Definition
+
+Given:
+
+A = {a1, a2, ..., an}
+
+and a target integer T.
+
+Determine whether there exists a subset:
+
+S ⊆ A
+
+such that:
+
+Σ aᵢ = T.
+
+## 3. Example
+
+Consider:
+
+A = {3, 5, 7, 10, 12}
+
+Target:
+
+T = 15.
+
+Choose:
+
+S = {3,5,7}
+
+Calculate:
+
+3 + 5 + 7 = 15.
+
+Therefore:
+
+YES.
+
+## 4. Another Example
+
+A = {2, 4, 8, 11}
+
+Target:
+
+T = 7.
+
+Possible subset sums include:
+
+2
+
+4
+
+6
+
+8
+
+10
+
+11
+
+12
+
+13
+
+15
+
+17
+
+19
+
+25
+
+No subset has sum 7.
+
+Therefore:
+
+NO.
+
+## 5. Membership in NP
+
+Certificate:
+
+A list of selected elements.
+
+Verification:
+
+1. Check that every selected element belongs to A.
+2. Check that no element is selected more times than allowed.
+3. Calculate the sum.
+4. Compare it with T.
+
+Integer addition and comparison require polynomial time in the input bit length.
+
+Therefore:
+
+SUBSET-SUM ∈ NP.
+
+## 6. NP-Hardness
+
+A standard reduction is from 3-SAT.
+
+The construction uses integers whose decimal digit positions encode:
+
+- Variable choices.
+- Clause satisfaction.
+
+The reduction constructs numbers so that reaching the target sum corresponds exactly to selecting a consistent truth assignment that satisfies every clause.
+
+Additional slack numbers are used to make the clause totals reach their target values without introducing unwanted carries.
+
+The number of constructed integers and their bit lengths are polynomial in the original formula size.
+
+Therefore, the reduction is polynomial-time.
+
+Thus:
+
+3-SAT ≤p SUBSET-SUM.
+
+Since 3-SAT is NP-complete:
+
+SUBSET-SUM is NP-hard.
+
+Combining both conditions:
+
+SUBSET-SUM is NP-complete.
+
+## 7. Dynamic Programming
+
+An important distinction:
+
+Subset Sum has a dynamic programming algorithm with complexity:
+
+O(nT)
+
+where T is the target value.
+
+This is pseudo-polynomial time.
+
+Why pseudo-polynomial?
+
+Because T may require only log₂T bits to encode.
+
+Therefore, O(nT) is not necessarily polynomial in the actual input length.
+
+For example:
+
+If T = 2^n, then T is exponential in the number of bits needed to represent it.
+
+This explains why a pseudo-polynomial algorithm does not contradict NP-completeness.
+
+## 8. Applications
+
+- Resource allocation.
+- Cryptography.
+- Financial optimization.
+- Scheduling.
+- Combinatorial optimization.
+
+---
+
+# 36.12 ADVANCED NP-COMPLETENESS PROOFS
+
+This section introduces the mathematical techniques used to prove new problems NP-complete.
+
+At PhD level, memorizing known NP-complete problems is insufficient.
+
+You must understand how to construct reductions, prove correctness and establish polynomial bounds.
+
+---
+
+## 1. General NP-Completeness Proof Framework
+
+Suppose X is a new decision problem.
+
+We want to prove:
+
+X is NP-complete.
+
+The proof has two major parts.
+
+### Part A: Membership in NP
+
+Show:
+
+X ∈ NP.
+
+You must identify:
+
+1. What constitutes a certificate?
+2. How is the certificate represented?
+3. How is it verified?
+4. Why does verification take polynomial time?
+
+### Part B: NP-Hardness
+
+Choose an established NP-complete problem Y.
+
+Construct:
+
+Y ≤p X.
+
+You must establish:
+
+1. Transformation correctness.
+2. YES-instance preservation.
+3. NO-instance preservation.
+4. Polynomial construction time.
+5. Polynomial output size.
+
+Finally:
+
+X ∈ NP and X is NP-hard.
+
+Therefore:
+
+X is NP-complete.
+
+---
+
+## 2. Reduction-Based Proof Technique
+
+Consider a hypothetical problem:
+
+EXACT-TRIANGLE.
+
+Input:
+
+An undirected graph G and integer k.
+
+Question:
+
+Does G contain a triangle satisfying a specified structural condition?
+
+Suppose we already know that CLIQUE is NP-complete.
+
+A proof may attempt to transform CLIQUE instances into EXACT-TRIANGLE instances.
+
+The important challenge is to preserve the answer.
+
+Simply producing a graph with a triangle is insufficient.
+
+We must establish:
+
+Original instance YES ⇔ Constructed instance YES.
+
+This equivalence is the central requirement of a correct reduction.
+
+---
+
+## 3. Gadget Construction
+
+A gadget is a small structure introduced into a reduction to enforce a particular logical or combinatorial condition.
+
+Gadgets are widely used in NP-completeness proofs.
+
+Common gadget types include:
+
+- Variable gadgets.
+- Clause gadgets.
+- Consistency gadgets.
+- Selection gadgets.
+- Constraint gadgets.
+
+### Example: Variable Gadget Concept
+
+Suppose a reduction represents a Boolean variable x.
+
+We create two possible choices:
+
+```text
+       +-----------+
+       | Variable x|
+       +-----------+
+          /     \
+         /       \
+        v         v
+      TRUE      FALSE
+```
+
+The constructed problem must ensure that exactly one consistent choice is selected.
+
+Clause gadgets then enforce that at least one literal in each clause is satisfied.
+
+This is a conceptual representation; an actual reduction must specify the exact graph or constraint structure.
+
+---
+
+## 4. Correctness Proof Using Two Directions
+
+Every reduction proof should contain two implications.
+
+Suppose we want to prove:
+
+F ∈ 3-SAT ⇔ G has a clique of size k.
+
+### Direction 1: Forward Direction
+
+Assume:
+
+F is satisfiable.
+
+We must construct a clique of size k in G.
+
+Take one true literal from each clause.
+
+Because the assignment is consistent, the selected literals do not contradict one another.
+
+The construction connects every compatible pair.
+
+Therefore, the selected vertices form a clique.
+
+### Direction 2: Reverse Direction
+
+Assume:
+
+G contains a clique of size k.
+
+The construction prevents selecting two vertices from the same clause.
+
+Therefore, the clique contains one vertex from each clause.
+
+The construction also ensures that selected literals are mutually consistent.
+
+Assign truth values so that all selected literals are TRUE.
+
+Every clause then contains at least one TRUE literal.
+
+Therefore:
+
+F is satisfiable.
+
+Both directions are necessary.
+
+---
+
+## 5. Polynomial-Time Construction Proof
+
+A reduction is not valid merely because its output is mathematically correct.
+
+Its construction must also be efficient.
+
+Suppose an input formula contains:
+
+n variables and m clauses.
+
+If the reduction creates:
+
+- O(n+m) vertices.
+- O((n+m)²) edges.
+- O((n+m)²) construction operations.
+
+Then the reduction runs in polynomial time.
+
+However, if the construction creates:
+
+2^n vertices, it is not automatically a polynomial-time reduction.
+
+The input length must be considered carefully.
+
+---
+
+## 6. Strongly NP-Complete and Weakly NP-Complete Problems
+
+An important advanced distinction concerns numerical problems.
+
+### Weakly NP-Complete
+
+A problem is weakly NP-complete when its NP-completeness is associated with numerical values whose magnitudes may be exponentially large relative to their binary encoding.
+
+Subset Sum is a classical example.
+
+It has a pseudo-polynomial dynamic programming algorithm.
+
+### Strongly NP-Complete
+
+A problem is strongly NP-complete if it remains NP-hard even when numerical values are bounded by a polynomial in the input size, under the standard numerical encoding formulation.
+
+A classical example is 3-PARTITION.
+
+This distinction is important when studying numerical optimization problems.
+
+---
+
+## 7. Approximation and NP-Hardness
+
+NP-hardness is also related to approximation algorithms.
+
+Suppose an optimization problem is NP-hard.
+
+An exact polynomial-time algorithm is not known.
+
+However, an approximation algorithm may produce a solution close to optimal.
+
+For example:
+
+- Approximate Vertex Cover.
+- Approximate Traveling Salesman Problem.
+- Approximate Set Cover.
+
+Approximation algorithms attempt to balance solution quality and computational efficiency.
+
+Some NP-hard problems admit strong approximation algorithms.
+
+Others have severe approximation hardness results.
+
+---
+
+## 8. Decision-to-Optimization Relationships
+
+Many optimization problems have corresponding decision versions.
+
+Example:
+
+Optimization TSP:
+
+Find the minimum-cost tour.
+
+Decision TSP:
+
+Does a tour with cost at most B exist?
+
+If we had an exact polynomial-time optimization algorithm, we could answer the decision version in polynomial time.
+
+Conversely, with suitable polynomial-time decision procedures and appropriate search methods, one can often recover an optimal solution.
+
+This connection is important when defining NP-completeness formally.
+
+---
+
+# 40. IMPORTANT THEOREMS OF CHAPTER 36
+
+## Theorem 1: Cook-Levin Theorem
+
+SAT is NP-complete.
+
+## Theorem 2: NP-Completeness Transfer
+
+If A is NP-complete and:
+
+A ≤p B
+
+and B ∈ NP, then B is NP-complete.
+
+### Proof
+
+Since A is NP-complete:
+
+For every L ∈ NP:
+
+L ≤p A.
+
+Given:
+
+A ≤p B.
+
+By transitivity:
+
+L ≤p B.
+
+Therefore B is NP-hard.
+
+Since B ∈ NP:
+
+B is NP-complete.
+
+## Theorem 3: Polynomial-Time Solvability of an NP-Complete Problem
+
+If any NP-complete problem belongs to P:
+
+P = NP.
+
+## Theorem 4: SAT and 3-SAT Relationship
+
+3-SAT is NP-complete.
+
+This follows from SAT ≤p 3-SAT and 3-SAT ∈ NP.
+
+## Theorem 5: Clique NP-Completeness
+
+CLIQUE is NP-complete.
+
+## Theorem 6: Vertex Cover NP-Completeness
+
+VERTEX-COVER is NP-complete.
+
+## Theorem 7: Hamiltonian Cycle NP-Completeness
+
+HAMILTONIAN-CYCLE is NP-complete.
+
+## Theorem 8: TSP Decision NP-Completeness
+
+The decision version of TSP is NP-complete.
+
+## Theorem 9: Subset Sum NP-Completeness
+
+SUBSET-SUM is NP-complete.
+
+---
+
+# 41. COMMON MISCONCEPTIONS
+
+### Misconception 1
+
+NP means non-polynomial.
+
+Correct:
+
+NP means nondeterministic polynomial time.
+
+### Misconception 2
+
+Every NP-hard problem belongs to NP.
+
+Correct:
+
+An NP-hard problem need not belong to NP.
+
+### Misconception 3
+
+Every NP-complete problem is known to require exponential time.
+
+Correct:
+
+We do not know whether NP-complete problems require superpolynomial time.
+
+That would follow from P ≠ NP, which remains unresolved.
+
+### Misconception 4
+
+Reducing B to A proves B is harder than A.
+
+Correct:
+
+To show B is at least as hard as A, we need:
+
+A ≤p B.
+
+### Misconception 5
+
+NP-complete means impossible to solve.
+
+Correct:
+
+NP-complete problems can be solved using exponential-time algorithms, and many practical instances can be solved efficiently.
+
+### Misconception 6
+
+Optimization TSP and decision TSP are identical complexity definitions.
+
+Correct:
+
+The decision version is NP-complete; the optimization version is NP-hard.
+
+### Misconception 7
+
+A reduction only needs to preserve YES instances.
+
+Correct:
+
+It must preserve both YES and NO answers.
+
+---
+
+# 42. CHAPTER 36 — MASTER SUMMARY
+
+## All 12 Topics Completed
+
+| Topic | Subject | Status |
+|---|---|---|
+| 36.1 | Polynomial-Time Reductions | Completed |
+| 36.2 | NP-Hardness | Completed |
+| 36.3 | NP-Completeness | Completed |
+| 36.4 | SAT | Completed |
+| 36.5 | 3-SAT | Completed |
+| 36.6 | Cook-Levin Theorem | Completed |
+| 36.7 | Clique | Completed |
+| 36.8 | Vertex Cover | Completed |
+| 36.9 | Hamiltonian Cycle | Completed |
+| 36.10 | Traveling Salesman Problem | Completed |
+| 36.11 | Subset Sum | Completed |
+| 36.12 | Advanced NP-Completeness Proofs | Completed |
+
+## Important Relationships
+
+```text
+                 NP-COMPLETE
+                      |
+             +--------+--------+
+             |        |        |
+            SAT     3-SAT    CLIQUE
+             |        |        |
+             +--------+--------+
+                      |
+                 NP-HARD
+                      |
+             +--------+--------+
+             |        |        |
+        VERTEX-COVER  TSP   SUBSET-SUM
+```
+
+This diagram is illustrative. NP-complete problems are all NP-hard, and each is also in NP.
+
+## Important Reduction Relationships
+
+```text
+SAT ---------> 3-SAT
+
+3-SAT --------> CLIQUE
+
+CLIQUE -------> VERTEX-COVER
+
+HAMILTONIAN
+CYCLE --------> TSP
+
+3-SAT --------> SUBSET-SUM
+```
+
+These reductions establish NP-hardness when combined with the corresponding membership-in-NP proofs.
+
+## Most Important Formulas
+
+Polynomial-time reduction:
+
+A ≤p B
+
+NP-hardness:
+
+For every A ∈ NP:
+
+A ≤p B
+
+NP-completeness:
+
+B ∈ NP and B is NP-hard.
+
+SAT:
+
+∃ assignment α : F(α) = TRUE.
+
+Clique:
+
+|C| ≥ k and every pair in C is connected.
+
+Vertex Cover:
+
+For every edge (u,v):
+
+u ∈ C OR v ∈ C.
+
+Hamiltonian Cycle:
+
+Every vertex appears exactly once in a cycle.
+
+TSP:
+
+Total tour cost ≤ B.
+
+Subset Sum:
+
+Σ aᵢ = T for some subset.
+
+---
+
+# CHAPTER 36 — COMPLETION TRACKER
+
+PHASE 9 — COMPUTATIONAL COMPLEXITY THEORY
+
+| Chapter | Title | Theory Status |
+|---|---|---|
+| 34 | Foundations of Complexity Theory | Completed |
+| 35 | Complexity Classes | Completed |
+| 36 | NP-Completeness | Completed |
+| 37 | Space Complexity | Pending |
+| 38 | Time Complexity and Hierarchy Theorems | Pending |
+

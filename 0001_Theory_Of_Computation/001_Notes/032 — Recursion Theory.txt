@@ -1,0 +1,1790 @@
+# CHAPTER 32 — RECURSION THEORY
+## PHASE 8 — COMPUTABILITY THEORY
+**Academic Level:** PhD 1st Year  
+**Learning Path:** Beginner → Advanced → Research Level
+
+Recursion Theory is one of the most important mathematical foundations of computability theory. It studies which functions can be computed, how computational processes can be formally constructed, and the mathematical limitations of self-referential computation.
+
+This chapter follows the authoritative Theory of Computation syllabus.
+
+# CHAPTER 32 — COMPLETE CONTENTS
+
+```text
+CHAPTER 32 — RECURSION THEORY
+
+32.1  Recursive Functions
+32.2  Partial Recursive Functions
+32.3  Primitive Recursive Functions
+32.4  General Recursive Functions
+32.5  μ-Recursive Functions
+32.6  Recursive Enumerability
+32.7  Recursion Theorem
+32.8  Kleene's Recursion Theorem
+32.9  Fixed-Point Theorem
+32.10 Self-Reproducing Programs
+32.11 Program Equivalence
+```
+
+---
+
+# 1. INTRODUCTION TO RECURSION THEORY
+
+## 1.1 What is Recursion Theory?
+
+Recursion Theory is a branch of mathematical logic and theoretical computer science that studies computable functions and their properties.
+
+Its central question is:
+
+"What does it mean for a mathematical function to be computable?"
+
+For example, consider:
+
+```text
+f(n) = n + 1
+```
+
+Given an integer n, we can calculate its successor.
+
+Examples:
+
+```text
+f(0) = 1
+f(1) = 2
+f(2) = 3
+f(10) = 11
+```
+
+This is a computable function.
+
+Now consider a more complicated function whose value depends on whether a particular Turing machine eventually halts.
+
+Such a function may not be computable.
+
+Recursion Theory provides mathematical tools to distinguish these situations.
+
+## 1.2 Relationship with Computability Theory
+
+The relationship can be understood as follows:
+
+```text
+             COMPUTABILITY THEORY
+                      |
+          +-----------+-----------+
+          |                       |
+          v                       v
+    Decidability             Recursion Theory
+          |                       |
+          v                       v
+    Undecidability          Computable Functions
+                                  |
+                       +----------+----------+
+                       |          |          |
+                       v          v          v
+                   Primitive   Partial    General
+                   Recursive   Recursive  Recursive
+                   Functions   Functions  Functions
+```
+
+Computability theory studies whether problems can be solved algorithmically.
+
+Recursion Theory gives a mathematical framework for studying the functions that algorithms compute.
+
+## 1.3 Historical Foundations
+
+Important contributors include:
+
+- Kurt Gödel: Recursive functions and mathematical logic.
+- Jacques Herbrand: Foundations of recursive function definitions.
+- Stephen Kleene: General recursive functions and recursion theorems.
+- Alonzo Church: Lambda calculus and computability.
+- Alan Turing: Turing machines and effective computation.
+- Emil Post: Formal systems and computability.
+
+Kleene's work is especially important for this chapter.
+
+---
+
+# 2. RECURSIVE FUNCTIONS
+
+## 2.1 Definition
+
+A recursive function is a function whose values can be calculated by an effective computational procedure.
+
+In computability theory, the term recursive function commonly refers to a total computable function.
+
+A total function must produce an output for every valid input.
+
+Mathematically:
+
+```text
+f : N^k → N
+```
+
+Where:
+
+- N represents natural numbers.
+- k represents the number of arguments.
+- Every input tuple must have an output.
+
+For example:
+
+```text
+f(x) = x + 5
+```
+
+This function is total because every natural number has a corresponding output.
+
+## 2.2 Total Functions
+
+A total function is defined for every element of its domain.
+
+Example:
+
+```text
+f(x) = x * x
+```
+
+Calculations:
+
+```text
+f(0) = 0
+f(1) = 1
+f(2) = 4
+f(3) = 9
+f(4) = 16
+```
+
+Every natural number produces a natural number.
+
+Diagram:
+
+```text
+       INPUT
+         |
+         v
+    +---------+
+    | f(x)=x² |
+    +---------+
+         |
+         v
+       OUTPUT
+
+       2 ---> 4
+       3 ---> 9
+       4 ---> 16
+```
+
+## 2.3 Recursive Function Examples
+
+Example 1: Addition
+
+```text
+f(x,y) = x + y
+```
+
+Example:
+
+```text
+f(4,5) = 9
+```
+
+Example 2: Multiplication
+
+```text
+f(x,y) = x * y
+```
+
+Example:
+
+```text
+f(4,5) = 20
+```
+
+Example 3: Factorial
+
+```text
+f(n) = n!
+```
+
+Mathematical definition:
+
+```text
+0! = 1
+
+n! = n * (n-1)!
+```
+
+Calculations:
+
+```text
+0! = 1
+1! = 1
+2! = 2
+3! = 6
+4! = 24
+5! = 120
+```
+
+## 2.4 Recursive Definition Versus Recursive Computability
+
+These concepts should not be confused.
+
+A recursive mathematical definition specifies a function using previously defined values.
+
+Recursive computability concerns whether an algorithm can calculate the function.
+
+A function may have a mathematically meaningful definition without being computable.
+
+This distinction is fundamental at research level.
+
+---
+
+# 3. PARTIAL RECURSIVE FUNCTIONS
+
+## 3.1 Definition
+
+A partial recursive function is a function that may not produce an output for every possible input.
+
+Mathematically:
+
+```text
+f : N^k ⇀ N
+```
+
+The symbol ⇀ indicates that the function may be undefined for some inputs.
+
+For some inputs:
+
+```text
+f(x) = y
+```
+
+For other inputs:
+
+```text
+f(x) = undefined
+```
+
+The computation may continue forever.
+
+## 3.2 Example
+
+Consider a function defined using a search procedure:
+
+```text
+f(x) = smallest y such that P(x,y)
+```
+
+Suppose P(x,y) is a computable predicate.
+
+If a suitable y exists, the search eventually finds it.
+
+If no suitable y exists, the search continues forever.
+
+Therefore, f is potentially partial.
+
+## 3.3 ASCII Diagram
+
+```text
+             INPUT x
+                |
+                v
+       +----------------+
+       | Search for y   |
+       | satisfying P   |
+       +----------------+
+                |
+          +-----+-----+
+          |           |
+          v           v
+      Solution     No solution
+          |           |
+          v           v
+      Return y     Search forever
+          |           |
+          v           v
+      DEFINED      UNDEFINED
+```
+
+## 3.4 Total Versus Partial Recursive Functions
+
+| Property | Total recursive | Partial recursive |
+|---|---|---|
+| Output for every input | Yes | Not necessarily |
+| May run forever | No | Yes |
+| Computational result | Always defined | May be undefined |
+| Corresponding machine | Always halts | May not halt |
+
+Important relationship:
+
+```text
+TOTAL COMPUTABLE FUNCTIONS
+             |
+             v
+    PARTIAL COMPUTABLE
+        FUNCTIONS
+```
+
+Every total computable function is partial computable in the broader sense.
+
+However, not every partial computable function is total.
+
+## 3.5 Connection with Turing Machines
+
+A Turing machine computes a partial function.
+
+Its behavior:
+
+```text
+Input
+  |
+  v
+Run Turing Machine
+  |
+  +---- Halts and outputs y
+  |             |
+  |             v
+  |         f(x) = y
+  |
+  +---- Runs forever
+                |
+                v
+           f(x) undefined
+```
+
+This is why partial recursive functions are important in computability theory.
+
+They mathematically capture computations that may not terminate.
+
+---
+
+# 4. PRIMITIVE RECURSIVE FUNCTIONS
+
+Primitive Recursive Functions form an important class of computable functions.
+
+They are constructed using a finite collection of basic functions and two operations:
+
+1. Composition.
+2. Primitive recursion.
+
+They always terminate.
+
+## 4.1 Initial Functions
+
+Primitive recursive functions begin with three basic families.
+
+### A. Zero Function
+
+Defined as:
+
+```text
+Z(x) = 0
+```
+
+For every input:
+
+```text
+Z(0) = 0
+Z(1) = 0
+Z(2) = 0
+Z(100) = 0
+```
+
+### B. Successor Function
+
+Defined as:
+
+```text
+S(x) = x + 1
+```
+
+Examples:
+
+```text
+S(0) = 1
+S(1) = 2
+S(2) = 3
+```
+
+### C. Projection Function
+
+The projection function selects one argument from multiple arguments.
+
+For example:
+
+```text
+P(x,y) = x
+```
+
+And:
+
+```text
+P(x,y) = y
+```
+
+More formally:
+
+```text
+P_i^n(x1,x2,...,xn) = xi
+```
+
+It selects the ith argument.
+
+## 4.2 Composition
+
+Composition means constructing a new function by combining existing functions.
+
+Suppose:
+
+```text
+f(x) = x + 1
+g(x) = x * x
+```
+
+Define:
+
+```text
+h(x) = g(f(x))
+```
+
+Therefore:
+
+```text
+h(x) = (x+1)²
+```
+
+Example:
+
+```text
+h(3) = (3+1)²
+     = 16
+```
+
+Diagram:
+
+```text
+       Input x
+          |
+          v
+     +----------+
+     | f(x)=x+1 |
+     +----------+
+          |
+          v
+        x+1
+          |
+          v
+     +----------+
+     | g(x)=x²  |
+     +----------+
+          |
+          v
+       (x+1)²
+          |
+          v
+        Output
+```
+
+If the component functions are primitive recursive, their composition is also primitive recursive.
+
+## 4.3 Primitive Recursion
+
+Primitive recursion defines a function through a base case and a recursive step.
+
+Suppose we want to define addition.
+
+Mathematical definition:
+
+```text
+ADD(x,0) = x
+
+ADD(x,y+1) = S(ADD(x,y))
+```
+
+Where S is the successor function.
+
+Example:
+
+Calculate:
+
+```text
+ADD(3,2)
+```
+
+Step-by-step:
+
+```text
+ADD(3,0) = 3
+
+ADD(3,1) = S(3)
+         = 4
+
+ADD(3,2) = S(4)
+         = 5
+```
+
+Therefore:
+
+```text
+ADD(3,2) = 5
+```
+
+## 4.4 Primitive Recursion Diagram
+
+```text
+             ADD(x,y)
+                 |
+                 v
+          Is y equal to 0?
+                 |
+           +-----+-----+
+           |           |
+          YES          NO
+           |           |
+           v           v
+        Return x    Use previous
+                    recursive value
+                         |
+                         v
+                  ADD(x,y-1)
+                         |
+                         v
+                   Apply successor
+                         |
+                         v
+                      Result
+```
+
+## 4.5 Multiplication Using Primitive Recursion
+
+Multiplication can be defined using addition.
+
+```text
+MUL(x,0) = 0
+
+MUL(x,y+1) = MUL(x,y) + x
+```
+
+Example:
+
+```text
+MUL(3,3)
+```
+
+Calculations:
+
+```text
+MUL(3,0) = 0
+
+MUL(3,1) = 0 + 3
+         = 3
+
+MUL(3,2) = 3 + 3
+         = 6
+
+MUL(3,3) = 6 + 3
+         = 9
+```
+
+Therefore:
+
+```text
+MUL(3,3) = 9
+```
+
+## 4.6 Factorial Using Primitive Recursion
+
+Define:
+
+```text
+FACT(0) = 1
+
+FACT(n+1) = (n+1) * FACT(n)
+```
+
+Example:
+
+```text
+FACT(4)
+```
+
+Calculations:
+
+```text
+FACT(0) = 1
+
+FACT(1) = 1 * 1
+        = 1
+
+FACT(2) = 2 * 1
+        = 2
+
+FACT(3) = 3 * 2
+        = 6
+
+FACT(4) = 4 * 6
+        = 24
+```
+
+Factorial is primitive recursive.
+
+## 4.7 Important Properties
+
+Primitive recursive functions:
+
+1. Are total.
+2. Are computable.
+3. Are closed under composition.
+4. Are closed under primitive recursion.
+5. Can represent many familiar arithmetic operations.
+6. Have guaranteed termination.
+
+However, not every total computable function is primitive recursive.
+
+This leads to one of the most important examples in recursion theory.
+
+## 4.8 Ackermann Function
+
+The Ackermann function is a famous example of a total computable function that is not primitive recursive.
+
+One standard definition is:
+
+```text
+A(0,n) = n+1
+
+A(m+1,0) = A(m,1)
+
+A(m+1,n+1) = A(m,A(m+1,n))
+```
+
+Its growth is extremely rapid.
+
+The important theoretical result is:
+
+```text
+Ackermann Function:
+
+Total computable
+        |
+        v
+Not primitive recursive
+```
+
+This demonstrates that primitive recursion does not capture every total computable function.
+
+---
+
+# 5. GENERAL RECURSIVE FUNCTIONS
+
+## 5.1 Definition
+
+General recursive functions are functions obtained through a more powerful recursive-function framework that includes unbounded minimization.
+
+In the standard terminology of computability theory, general recursive functions are equivalent to total μ-recursive functions.
+
+They are also called total computable functions.
+
+## 5.2 Why are they necessary?
+
+Primitive recursive functions cannot express every total computable function.
+
+For example, the Ackermann function is total computable but not primitive recursive.
+
+General recursive functions provide a more expressive framework.
+
+## 5.3 Comparison
+
+```text
+       PRIMITIVE RECURSIVE
+                |
+                v
+       GENERAL RECURSIVE
+                |
+                v
+       TOTAL COMPUTABLE
+```
+
+The classes of functions represented by general recursion and total computability coincide.
+
+The inclusion of primitive recursive functions into total computable functions is strict.
+
+Formally:
+
+```text
+PR ⊊ TOTAL COMPUTABLE
+```
+
+Where PR represents primitive recursive functions.
+
+## 5.4 Important distinction
+
+General recursive functions are total.
+
+Partial recursive functions may be undefined for some inputs.
+
+This distinction is important because the term "general recursive" is sometimes used differently in informal explanations.
+
+For this chapter, use the standard distinction:
+
+```text
+Primitive recursive:
+Always total.
+
+General recursive:
+Always total.
+
+Partial recursive:
+May be undefined.
+```
+
+---
+
+# 6. μ-RECURSIVE FUNCTIONS
+
+This is one of the most mathematically important sections.
+
+## 6.1 What is the μ Operator?
+
+The μ operator represents unbounded minimization.
+
+It searches for the smallest natural number satisfying a given condition.
+
+Suppose:
+
+```text
+P(x,y)
+```
+
+is a computable predicate.
+
+Then:
+
+```text
+f(x) = μy[P(x,y)]
+```
+
+means:
+
+Find the smallest y such that P(x,y) is true.
+
+The search begins from zero and continues until a suitable y is found.
+
+## 6.2 Example
+
+Suppose:
+
+```text
+P(x,y) = (y² ≥ x)
+```
+
+Define:
+
+```text
+f(x) = μy[y² ≥ x]
+```
+
+For x = 10:
+
+```text
+y = 0: 0² ≥ 10? NO
+
+y = 1: 1² ≥ 10? NO
+
+y = 2: 2² ≥ 10? NO
+
+y = 3: 3² ≥ 10? NO
+
+y = 4: 4² ≥ 10? YES
+```
+
+Therefore:
+
+```text
+f(10) = 4
+```
+
+This computes the smallest integer whose square is at least 10.
+
+## 6.3 ASCII Diagram
+
+```text
+             Input x = 10
+                   |
+                   v
+           Start searching y
+                   |
+                   v
+             Check y = 0
+                   |
+                   v
+             Check y = 1
+                   |
+                   v
+             Check y = 2
+                   |
+                   v
+             Check y = 3
+                   |
+                   v
+             Check y = 4
+                   |
+                   v
+              Condition TRUE
+                   |
+                   v
+                Output 4
+```
+
+## 6.4 What if no solution exists?
+
+Suppose:
+
+```text
+f(x) = μy[y < 0]
+```
+
+where y belongs to the natural numbers.
+
+There is no natural number satisfying the condition.
+
+Therefore, the search continues forever.
+
+The function is undefined.
+
+This is why unbounded minimization can produce partial functions.
+
+## 6.5 Primitive Recursion Versus μ-Recursion
+
+| Property | Primitive recursion | μ-recursion |
+|---|---|---|
+| Main operation | Bounded recursive construction | Unbounded search |
+| Termination | Guaranteed | Not guaranteed |
+| Function type | Total | May be partial |
+| Expressive power | More restricted | More powerful |
+| Ackermann function | Not representable | Representable |
+
+## 6.6 Important Theorem
+
+The class of partial μ-recursive functions is exactly the class of partial computable functions.
+
+Therefore:
+
+```text
+PARTIAL μ-RECURSIVE FUNCTIONS
+                ⇕
+       PARTIAL COMPUTABLE
+          FUNCTIONS
+                ⇕
+       PARTIAL TURING-
+          COMPUTABLE
+          FUNCTIONS
+```
+
+This equivalence is a foundational result of computability theory.
+
+---
+
+# 7. RECURSIVE ENUMERABILITY
+
+## 7.1 Definition
+
+A set is recursively enumerable (RE) if there exists an algorithm that can enumerate its elements.
+
+Another equivalent definition is:
+
+A language is RE if some Turing machine recognizes it.
+
+Let:
+
+```text
+L ⊆ Σ*
+```
+
+If there exists a Turing machine M such that:
+
+```text
+x ∈ L  ⇒  M accepts x
+```
+
+and:
+
+```text
+x ∉ L  ⇒  M may reject or loop forever
+```
+
+then L is recursively enumerable.
+
+## 7.2 Example
+
+Consider:
+
+```text
+L = {2,4,6,8,10,...}
+```
+
+We can enumerate its elements:
+
+```text
+2
+4
+6
+8
+10
+12
+14
+...
+```
+
+The enumeration continues indefinitely.
+
+Every element of L eventually appears.
+
+## 7.3 ASCII Diagram
+
+```text
+       Enumeration Algorithm
+                 |
+                 v
+           Generate 2
+                 |
+                 v
+           Generate 4
+                 |
+                 v
+           Generate 6
+                 |
+                 v
+           Generate 8
+                 |
+                 v
+           Generate 10
+                 |
+                 v
+               ...
+```
+
+## 7.4 Recursive Versus Recursively Enumerable
+
+This distinction is extremely important.
+
+Recursive language:
+
+There is a decider that always halts.
+
+Recursively enumerable language:
+
+There is a recognizer that accepts every member but may run forever on nonmembers.
+
+| Property | Recursive | RE |
+|---|---|---|
+| Recognizer exists | Yes | Yes |
+| Decider exists | Yes | Not necessarily |
+| Always halts | Yes | Not necessarily |
+| Every YES-instance accepted | Yes | Yes |
+| Every NO-instance rejected | Yes | Not necessarily |
+
+## 7.5 Important Relationship
+
+```text
+       RECURSIVE LANGUAGES
+                |
+                v
+       RECURSIVELY ENUMERABLE
+            LANGUAGES
+```
+
+Every recursive language is RE.
+
+But not every RE language is recursive.
+
+Example:
+
+```text
+A_TM = {<M,w> | M accepts w}
+```
+
+A_TM is recursively enumerable but undecidable.
+
+## 7.6 Complement Relationship
+
+An important theorem:
+
+A language L is recursive if and only if both L and its complement are recursively enumerable.
+
+Formally:
+
+```text
+L ∈ RE and complement(L) ∈ RE
+                  ⇕
+              L is recursive
+```
+
+Why?
+
+If both are recognizable:
+
+1. Run both recognizers in parallel.
+2. One must eventually accept.
+3. If the recognizer for L accepts, accept.
+4. If the recognizer for its complement accepts, reject.
+
+Thus we obtain a decider.
+
+---
+
+# 8. RECURSION THEOREM
+
+## 8.1 Introduction
+
+The Recursion Theorem is a fundamental result in computability theory.
+
+It establishes that programs can effectively obtain and use descriptions of their own behavior.
+
+In simpler language:
+
+A program can be constructed so that its behavior depends on its own program description.
+
+This is closely connected to self-reference.
+
+## 8.2 Basic Idea
+
+Suppose we want to construct a program that knows its own source-code description.
+
+Ordinarily, a program receives input and performs a computation.
+
+The recursion theorem establishes that certain self-referential program constructions are possible without requiring an infinite program definition.
+
+## 8.3 Formal Statement
+
+Let φ be an acceptable numbering of partial computable functions.
+
+For every total computable function:
+
+```text
+f : N → N
+```
+
+there exists an index e such that:
+
+```text
+φe = φf(e)
+```
+
+Here:
+
+- e is an index representing a program.
+- f(e) computes another program index.
+- φe represents the partial function computed by program e.
+
+The equality means that both programs compute exactly the same partial function.
+
+They agree on every input, including cases where the computation is undefined.
+
+## 8.4 Diagram
+
+```text
+             Program index e
+                    |
+                    v
+              Apply f(e)
+                    |
+                    v
+             New program index
+                    |
+                    v
+             Compare behavior
+                    |
+                    v
+        Same partial computable function
+                    |
+                    v
+               FIXED POINT
+```
+
+The program need not have the same numerical index after applying f.
+
+The theorem guarantees equality of the computed partial functions.
+
+## 8.5 Why Is It Important?
+
+The recursion theorem is useful for:
+
+1. Self-referential programs.
+2. Self-reproducing programs.
+3. Program construction.
+4. Fixed-point arguments.
+5. Undecidability proofs.
+6. Formal models of self-reference.
+7. Advanced programming-language theory.
+
+It is one of the deepest results in computability theory.
+
+---
+
+# 9. KLEENE'S RECURSION THEOREM
+
+## 9.1 Introduction
+
+Kleene's Recursion Theorem is a central theorem of recursion theory.
+
+It establishes the existence of programs that can refer to their own descriptions.
+
+It is particularly important for constructing self-referential computations.
+
+## 9.2 Formal Statement
+
+For every total computable function f on program indices, there exists an index e such that:
+
+```text
+φe = φf(e)
+```
+
+This is the standard fixed-point formulation for an acceptable programming-system numbering.
+
+The theorem does not say that e = f(e) as natural numbers.
+
+It says that the programs represented by those indices compute the same partial function.
+
+## 9.3 Intuitive Example
+
+Suppose we want a program P that:
+
+1. Obtains a description of itself.
+2. Uses that description.
+3. Performs a computation based on its own description.
+
+Kleene's theorem establishes that an appropriate program can be constructed.
+
+Conceptually:
+
+```text
+          Program P
+              |
+              v
+       Obtain own description
+              |
+              v
+        Analyze description
+              |
+              v
+        Perform computation
+              |
+              v
+           Output
+```
+
+## 9.4 Connection with Self-Reference
+
+Self-reference appears in many areas:
+
+- Programming languages.
+- Quines.
+- Compiler construction.
+- Program analysis.
+- Mathematical logic.
+- Formal verification.
+- Computability theory.
+
+The recursion theorem provides a rigorous mathematical foundation for these constructions.
+
+## 9.5 Important Clarification
+
+Kleene's recursion theorem is not the same as ordinary recursive function calls.
+
+Ordinary recursion means a function calls itself.
+
+Kleene's theorem concerns program descriptions and fixed points in an acceptable numbering of partial computable functions.
+
+This distinction is important at PhD level.
+
+---
+
+# 10. FIXED-POINT THEOREM
+
+## 10.1 What is a Fixed Point?
+
+In mathematics, a fixed point of a function f is an element x satisfying:
+
+```text
+f(x) = x
+```
+
+For example:
+
+```text
+f(x) = x²
+```
+
+One fixed point is:
+
+```text
+x = 0
+```
+
+Because:
+
+```text
+f(0) = 0² = 0
+```
+
+## 10.2 Fixed Points in Computability Theory
+
+In recursion theory, the concept is more subtle.
+
+A program index e is a fixed point of a transformation f when:
+
+```text
+φe = φf(e)
+```
+
+The programs need not have identical descriptions.
+
+They must compute the same partial function.
+
+## 10.3 Example
+
+Suppose a program transformation:
+
+```text
+f(e)
+```
+
+takes a program index e and produces a modified program.
+
+The fixed-point theorem guarantees the existence of a program e whose behavior is equivalent to the transformed program.
+
+Diagram:
+
+```text
+             Program e
+                |
+                v
+             f(e)
+                |
+                v
+       Transformed program
+                |
+                v
+       Compare computations
+                |
+                v
+        Equivalent behavior
+                |
+                v
+           Fixed point
+```
+
+## 10.4 Connection with Kleene's Theorem
+
+The fixed-point formulation is essentially the recursion-theorem formulation.
+
+Kleene's recursion theorem guarantees fixed points for total computable transformations of program indices.
+
+## 10.5 Why Is It Important?
+
+Fixed-point reasoning is used in:
+
+- Self-referential computation.
+- Program transformation.
+- Formal semantics.
+- Undecidability arguments.
+- Recursive program construction.
+- Programming-language theory.
+
+---
+
+# 11. SELF-REPRODUCING PROGRAMS
+
+## 11.1 Definition
+
+A self-reproducing program is a program that produces a copy of its own source code or description.
+
+Such a program is commonly called a quine.
+
+A quine produces its own source text without simply reading its source file.
+
+## 11.2 Conceptual Example
+
+Suppose a program contains a representation of its own source code.
+
+It prints that representation.
+
+The result is:
+
+```text
+Program P
+   |
+   v
+Execute P
+   |
+   v
+Print source representation
+   |
+   v
+Output identical to P's source
+```
+
+## 11.3 Simple Python Example
+
+```python
+s = 'print("s = " + repr(s) + "\\n" + s)'
+print("s = " + repr(s) + "\n" + s)
+```
+
+This is a self-reproducing program.
+
+Its output reproduces its source text.
+
+The important idea is that the program contains a representation of the text needed to reconstruct itself.
+
+## 11.4 Connection with Recursion Theory
+
+Kleene's recursion theorem provides a mathematical foundation for self-reference.
+
+However, the theorem is more general than quines.
+
+It guarantees fixed points for computable program transformations, not merely programs that print their own source.
+
+## 11.5 Applications and Research Connections
+
+Self-reference appears in:
+
+1. Programming-language theory.
+2. Compiler bootstrapping.
+3. Self-replicating software.
+4. Formal verification.
+5. Computer security.
+6. Program synthesis.
+7. Mathematical logic.
+
+Important distinction:
+
+A quine is not necessarily malicious.
+
+Self-reproduction is a computational property, not automatically a security threat.
+
+---
+
+# 12. PROGRAM EQUIVALENCE
+
+## 12.1 Definition
+
+Two programs are equivalent if they compute the same function.
+
+For partial computable programs, we use extensional equivalence.
+
+Let P1 and P2 be two programs.
+
+They are equivalent if:
+
+```text
+For every input x:
+
+P1(x) = P2(x)
+```
+
+This includes:
+
+- Both produce the same output.
+- Both are undefined on the same inputs.
+
+Formally:
+
+```text
+φP1 = φP2
+```
+
+## 12.2 Example
+
+Program P1:
+
+```python
+def square(x):
+    return x * x
+```
+
+Program P2:
+
+```python
+def square(x):
+    return x ** 2
+```
+
+For integer inputs, both compute:
+
+```text
+f(x) = x²
+```
+
+Therefore, they are mathematically equivalent under the usual integer-arithmetic model.
+
+## 12.3 ASCII Diagram
+
+```text
+              Input x
+                 |
+          +------+------+
+          |             |
+          v             v
+      Program P1    Program P2
+          |             |
+          v             v
+       Output 1      Output 2
+          |             |
+          +------+------+
+                 |
+                 v
+         Compare results
+                 |
+          +------+------+
+          |             |
+          v             v
+        Equal        Different
+          |             |
+          v             v
+       Equivalent   Not equivalent
+```
+
+## 12.4 Program Equivalence Problem
+
+The program equivalence problem asks:
+
+"Given two programs, do they compute exactly the same partial function?"
+
+Formally:
+
+```text
+EQ_TM = {
+  <M1,M2> |
+  φM1 = φM2
+}
+```
+
+This problem is undecidable for unrestricted Turing-complete programs.
+
+## 12.5 Why Is It Undecidable?
+
+We can use Rice's theorem.
+
+Rice's theorem states that every nontrivial semantic property of the partial function computed by a Turing machine is undecidable.
+
+Program equivalence is a semantic property.
+
+To see why it is nontrivial:
+
+- Some pairs of programs compute the same function.
+- Other pairs compute different functions.
+
+Therefore, no general algorithm can decide equivalence for all unrestricted Turing-machine programs.
+
+## 12.6 Important Distinction
+
+Program equivalence is not the same as textual equality.
+
+Example:
+
+Program A:
+
+```python
+x = 2 + 3
+print(x)
+```
+
+Program B:
+
+```python
+print(5)
+```
+
+Their source codes are different.
+
+But they produce the same output under the relevant execution model.
+
+Thus:
+
+```text
+Textual equality ≠ Program equivalence
+```
+
+## 12.7 Types of Equivalence
+
+At advanced level, distinguish:
+
+1. Syntactic equivalence: Two program descriptions are identical.
+2. Functional equivalence: Two programs compute the same mathematical function.
+3. Observational equivalence: No permitted program context can distinguish their behavior.
+4. Behavioral equivalence: Two systems exhibit the same specified behavior.
+5. Semantic equivalence: Two programs have the same meaning under a chosen formal semantics.
+
+These definitions depend on the computational model and observation criteria.
+
+---
+
+# 13. RELATIONSHIP BETWEEN ALL MAJOR FUNCTION CLASSES
+
+This is an important examination and research concept.
+
+```text
+             PARTIAL COMPUTABLE
+                FUNCTIONS
+                     |
+          +----------+----------+
+          |                     |
+          v                     v
+     PARTIAL              TOTAL COMPUTABLE
+     FUNCTIONS                 FUNCTIONS
+                                |
+                     +----------+----------+
+                     |                     |
+                     v                     v
+              PRIMITIVE              GENERAL
+              RECURSIVE              RECURSIVE
+              FUNCTIONS              FUNCTIONS
+```
+
+A more precise mathematical representation is:
+
+```text
+PR ⊊ TOTAL COMPUTABLE
+```
+
+and:
+
+```text
+TOTAL COMPUTABLE ⊊ PARTIAL COMPUTABLE
+```
+
+Here:
+
+- PR = Primitive recursive functions.
+- Total computable = General recursive functions.
+- Partial computable = Partial recursive functions.
+
+The strict inclusion between total and partial computable functions is witnessed by partial functions that are undefined on some inputs.
+
+---
+
+# 14. IMPORTANT THEOREMS OF RECURSION THEORY
+
+For PhD-level study, remember these results.
+
+### Theorem 1: Primitive Recursive Functions Are Total
+
+Every primitive recursive function is defined for all natural-number inputs.
+
+### Theorem 2: Partial Recursive Functions Are Partial Computable
+
+A function is partial recursive if and only if it is partial computable by a Turing machine.
+
+### Theorem 3: General Recursive Functions Are Total Computable
+
+General recursive functions characterize total computable functions.
+
+### Theorem 4: Ackermann Function Is Not Primitive Recursive
+
+The Ackermann function demonstrates that primitive recursion is strictly weaker than general computability.
+
+### Theorem 5: Kleene's Recursion Theorem
+
+For every total computable transformation f of program indices, there exists e such that:
+
+```text
+φe = φf(e)
+```
+
+### Theorem 6: Recursive Languages and RE Languages
+
+A language is recursive if and only if both the language and its complement are recursively enumerable.
+
+### Theorem 7: Program Equivalence Is Undecidable
+
+For unrestricted Turing-complete programs, deciding whether two programs compute the same partial function is undecidable.
+
+---
+
+# 15. RESEARCH-LEVEL UNDERSTANDING
+
+At PhD level, you should understand the deeper implications of recursion theory.
+
+## 15.1 Computability Versus Definability
+
+A mathematical function may be precisely defined without being computable.
+
+Therefore:
+
+```text
+Mathematically defined
+          ≠
+Computable
+```
+
+This distinction is fundamental in mathematical logic.
+
+## 15.2 Expressive Power of Recursion
+
+Different recursion schemes have different computational capabilities.
+
+For example:
+
+```text
+Primitive Recursion
+        |
+        v
+Bounded recursive construction
+        |
+        v
+Guaranteed termination
+```
+
+Whereas:
+
+```text
+Unbounded Minimization
+        |
+        v
+Search without a predetermined bound
+        |
+        v
+Possible nontermination
+```
+
+## 15.3 Self-Reference and Computation
+
+The recursion theorem demonstrates that self-reference is not merely a programming trick.
+
+It is a mathematically established property of general-purpose computation.
+
+This has important implications for:
+
+- Program synthesis.
+- Compiler theory.
+- Formal verification.
+- Self-modifying systems.
+- Undecidability.
+- Programming-language semantics.
+
+## 15.4 Connection with Gödel's Incompleteness Theorems
+
+Recursion theory and mathematical logic are deeply connected.
+
+Gödel's incompleteness results rely on effective formalization and arithmetization of syntax.
+
+Computability theory provides tools for understanding the algorithmic limitations of formal mathematical systems.
+
+The connection includes:
+
+- Gödel numbering.
+- Representability of computable functions.
+- Self-reference.
+- Undecidability.
+- Formal provability.
+
+---
+
+# 16. COMPLETE CHAPTER SUMMARY
+
+```text
+CHAPTER 32 — RECURSION THEORY
+
+32.1 RECURSIVE FUNCTIONS
+     Functions computable by an effective procedure.
+
+32.2 PARTIAL RECURSIVE FUNCTIONS
+     Functions that may be undefined for some inputs.
+
+32.3 PRIMITIVE RECURSIVE FUNCTIONS
+     Built using initial functions, composition,
+     and primitive recursion.
+
+32.4 GENERAL RECURSIVE FUNCTIONS
+     Total computable functions.
+
+32.5 μ-RECURSIVE FUNCTIONS
+     Functions constructed using minimization.
+
+32.6 RECURSIVE ENUMERABILITY
+     Languages recognizable by Turing machines.
+
+32.7 RECURSION THEOREM
+     Establishes the existence of self-referential
+     computational constructions.
+
+32.8 KLEENE'S RECURSION THEOREM
+     Every total computable transformation of
+     program indices has a computational fixed point.
+
+32.9 FIXED-POINT THEOREM
+     Establishes equivalent computational behavior
+     under suitable program transformations.
+
+32.10 SELF-REPRODUCING PROGRAMS
+      Programs that reproduce their own source code.
+
+32.11 PROGRAM EQUIVALENCE
+      Determining whether programs compute
+      the same partial function.
+```
+
+# 17. IMPORTANT FORMULAS — REVISION SHEET
+
+```text
+1. Successor Function
+
+   S(n) = n + 1
+
+
+2. Addition
+
+   ADD(x,0) = x
+
+   ADD(x,y+1) = S(ADD(x,y))
+
+
+3. Multiplication
+
+   MUL(x,0) = 0
+
+   MUL(x,y+1) = MUL(x,y) + x
+
+
+4. Factorial
+
+   FACT(0) = 1
+
+   FACT(n+1) = (n+1) * FACT(n)
+
+
+5. Primitive Recursion
+
+   Base case + Recursive step
+
+
+6. μ-Minimization
+
+   f(x) = μy[P(x,y)]
+
+
+7. Kleene's Recursion Theorem
+
+   φe = φf(e)
+
+
+8. Program Equivalence
+
+   φM1 = φM2
+
+
+9. Recursive Language
+
+   L is decidable.
+
+
+10. Recursively Enumerable Language
+
+    L is recognizable.
+```
+
+---
+
+# 18. CHAPTER 32 COMPLETION STATUS
+
