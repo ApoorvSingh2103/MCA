@@ -1,0 +1,2197 @@
+# THEORY OF COMPUTATION
+# PHASE 7 — TURING MACHINES
+
+# CHAPTER 26 — DESIGNING TURING MACHINES
+## PhD 1st Year — Complete Detailed Explanation
+
+**Chapter topics (as specified in your syllabus):**
+
+26.1 Basic TM Construction  
+26.2 String Recognition  
+26.3 String Comparison  
+26.4 String Copying  
+26.5 Palindrome Recognition  
+26.6 Unary Arithmetic  
+26.7 Binary Arithmetic  
+26.8 Multiple-Pass Computation  
+26.9 Marking Techniques  
+26.10 Tape Organization  
+26.11 Complex TM Design  
+
+This chapter develops systematic techniques for designing Turing machines that solve computational problems.
+
+We will study the mathematical design, transition logic, tape manipulation, algorithms, examples, and correctness arguments.
+
+The chapter follows the order in your uploaded syllabus. 000_TheoryOfComputation.txt
+
+============================================================
+# 26.1 BASIC TURING MACHINE CONSTRUCTION
+============================================================
+
+## 1. Introduction
+
+A Turing machine is an abstract computational model capable of manipulating symbols on an infinite tape.
+
+In Chapter 25, we studied the mathematical structure of a Turing machine.
+
+Now we will learn how to DESIGN a Turing machine.
+
+Designing a Turing machine means constructing a set of states and transitions that perform a particular computation.
+
+Examples:
+
+1. Recognizing a particular string.
+2. Comparing two strings.
+3. Copying a string.
+4. Checking whether a string is a palindrome.
+5. Performing addition.
+6. Performing subtraction.
+7. Multiplying numbers.
+8. Reversing strings.
+9. Checking whether two strings are equal.
+
+The main challenge is not simply defining states.
+
+The real challenge is designing a sequence of operations that correctly manipulates tape contents.
+
+## 2. Basic structure
+
+A deterministic Turing machine can be represented as:
+
+M = (Q, Σ, Γ, δ, q0, B, F)
+
+Where:
+
+Q = Finite set of states.
+
+Σ = Input alphabet.
+
+Γ = Tape alphabet.
+
+δ = Transition function.
+
+q0 = Initial state.
+
+B = Blank symbol.
+
+F = Set of accepting states.
+
+The transition function is:
+
+δ(q, a) = (p, b, D)
+
+Where:
+
+q = Current state.
+
+a = Currently scanned symbol.
+
+p = Next state.
+
+b = Symbol written on tape.
+
+D = Head movement (L or R).
+
+## 3. Basic construction methodology
+
+A Turing machine should be designed systematically.
+
+The general process is:
+
+STEP 1: Understand the problem.
+
+STEP 2: Identify the input format.
+
+STEP 3: Identify the required output or acceptance condition.
+
+STEP 4: Determine the tape symbols required.
+
+STEP 5: Divide the computation into logical stages.
+
+STEP 6: Create states for each stage.
+
+STEP 7: Define transitions.
+
+STEP 8: Handle invalid inputs.
+
+STEP 9: Define halting conditions.
+
+STEP 10: Verify correctness.
+
+## 4. Example: Recognize strings ending with 1
+
+Consider the language:
+
+L = {w ∈ {0,1}* | w ends with 1}
+
+Examples:
+
+Accepted:
+1
+01
+101
+0001
+1101
+
+Rejected:
+0
+10
+100
+000
+ε
+
+We can construct a simple Turing machine.
+
+### State design
+
+q0 = Initial state.
+
+q1 = Last scanned symbol was 1.
+
+qrej = Reject state.
+
+qacc = Accept state.
+
+### Transition diagram
+
+```text
+             0
+          +-----+
+          |     |
+          v     |
+       -> q0 ---+
+          |
+          | 1
+          v
+          q1
+         /  \
+        0    1
+        |    |
+        v    v
+        q0   q1
+
+At blank:
+q0 -> qrej
+q1 -> qacc
+```
+
+The machine scans the entire input.
+
+Its final state remembers whether the last symbol was 1.
+
+### Transition table
+
+| Current state | Read | Write | Move | Next state |
+|---|---|---|---|---|
+| q0 | 0 | 0 | R | q0 |
+| q0 | 1 | 1 | R | q1 |
+| q1 | 0 | 0 | R | q0 |
+| q1 | 1 | 1 | R | q1 |
+| q0 | B | B | R | qrej |
+| q1 | B | B | R | qacc |
+
+### Execution example
+
+Input:
+
+101
+
+Initial tape:
+
+```text
+B 1 0 1 B
+  ^
+  H
+```
+
+Execution:
+
+```text
+Step 1:
+Read 1
+q0 -> q1
+
+Step 2:
+Read 0
+q1 -> q0
+
+Step 3:
+Read 1
+q0 -> q1
+
+Step 4:
+Read B
+q1 -> qacc
+```
+
+Result:
+
+ACCEPTED.
+
+### Important observation
+
+The machine does not need to remember the entire input.
+
+It only needs to remember the last symbol.
+
+This is an example of finite-state control inside a Turing machine.
+
+============================================================
+# 26.2 STRING RECOGNITION
+============================================================
+
+## 1. Introduction
+
+String recognition is one of the most fundamental applications of Turing machines.
+
+A Turing machine recognizes a language if it accepts every string belonging to that language.
+
+Formally:
+
+A language L is recognized by a Turing machine M if:
+
+L(M) = {w ∈ Σ* | M accepts w}
+
+A recognizer must accept every string in L.
+
+For strings outside L, it may reject or run forever.
+
+A decider is stronger: it must halt on every input.
+
+## 2. Recognition versus decision
+
+Consider:
+
+L = {0ⁿ1ⁿ | n ≥ 0}
+
+Examples:
+
+Accepted:
+ε
+01
+0011
+000111
+00001111
+
+Rejected:
+0
+1
+001
+011
+0101
+00111
+
+The machine must verify:
+
+1. All zeros occur before ones.
+2. Number of zeros equals number of ones.
+3. Every zero has a corresponding one.
+
+## 3. Designing the machine
+
+We use marking symbols:
+
+X = Processed zero.
+
+Y = Processed one.
+
+The algorithm:
+
+1. Find the first unmarked zero.
+2. Replace it with X.
+3. Move right to find the first unmarked one.
+4. Replace it with Y.
+5. Return to the left.
+6. Repeat.
+7. If no unmarked zeros remain, verify that no unmarked ones remain.
+8. Accept if verification succeeds.
+
+## 4. ASCII diagram
+
+```text
+Original input:
+
+0 0 0 1 1 1
+
+First iteration:
+
+X 0 0 Y 1 1
+
+Second iteration:
+
+X X 0 Y Y 1
+
+Third iteration:
+
+X X X Y Y Y
+
+Final verification:
+
+X X X Y Y Y
+
+ACCEPT
+```
+
+## 5. Formal algorithm
+
+Let the input be:
+
+0ⁿ1ᵐ
+
+Algorithm:
+
+```text
+START
+
+1. Move right to find an unmarked 0.
+
+2. If found:
+      Replace 0 with X.
+
+3. Move right to find an unmarked 1.
+
+4. If found:
+      Replace 1 with Y.
+
+5. Return to the left end.
+
+6. Repeat.
+
+7. If no unmarked 0 exists:
+      Check remaining symbols.
+
+8. If an unmarked 1 exists:
+      REJECT.
+
+9. Otherwise:
+      ACCEPT.
+```
+
+The machine must also reject malformed ordering, such as:
+
+0101
+
+because a zero appears after a one.
+
+## 6. Mathematical correctness
+
+We need to establish:
+
+L(M) = {0ⁿ1ⁿ | n ≥ 0}
+
+### Soundness
+
+Suppose M accepts an input.
+
+Each iteration marks exactly one zero and one one.
+
+Therefore, the number of zeros equals the number of ones.
+
+The ordering verification ensures all zeros precede all ones.
+
+Thus:
+
+M accepts w implies w ∈ L.
+
+### Completeness
+
+Suppose:
+
+w = 0ⁿ1ⁿ
+
+Each iteration successfully marks one zero and one one.
+
+After n iterations, all symbols are marked.
+
+The final verification succeeds.
+
+Therefore:
+
+w ∈ L implies M accepts w.
+
+Hence:
+
+L(M) = L.
+
+## 7. Complexity analysis
+
+For an input of length n:
+
+Each iteration may scan the tape multiple times.
+
+There are approximately n/2 iterations.
+
+Each iteration can require O(n) movement.
+
+Therefore:
+
+Time complexity:
+
+O(n²)
+
+Space complexity:
+
+O(n)
+
+This is an upper bound for this particular straightforward implementation, not a universal lower bound for the language.
+
+============================================================
+# 26.3 STRING COMPARISON
+============================================================
+
+## 1. Introduction
+
+String comparison determines whether two strings satisfy a particular relationship.
+
+Examples:
+
+1. Are two strings identical?
+2. Is one string longer than another?
+3. Does one string appear inside another?
+4. Are two strings reversals of each other?
+5. Do two strings contain the same number of symbols?
+
+A Turing machine can solve these problems using tape scanning and marking.
+
+## 2. Problem: Compare two strings for equality
+
+Consider the input format:
+
+w#x
+
+Where:
+
+w and x are binary strings.
+
+The separator # distinguishes the strings.
+
+Language:
+
+L = {w#x | w = x}
+
+Examples:
+
+Accepted:
+
+```text
+101#101
+00#00
+111#111
+ε#ε
+```
+
+Rejected:
+
+```text
+101#100
+01#001
+11#1
+0#00
+```
+
+## 3. Machine design
+
+We compare symbols at corresponding positions.
+
+The algorithm:
+
+1. Find the first unmarked symbol in the first string.
+2. Remember whether it is 0 or 1.
+3. Mark it.
+4. Move right across the separator.
+5. Find the first unmarked symbol in the second string.
+6. Compare it with the remembered symbol.
+7. If different, reject.
+8. If identical, mark it.
+9. Return to the first string.
+10. Repeat.
+11. Verify that both strings are completely processed.
+
+We use:
+
+X = Processed 0.
+
+Y = Processed 1.
+
+# = Separator.
+
+## 4. ASCII representation
+
+```text
+Initial tape:
+
+1 0 1 # 1 0 1
+^
+
+First comparison:
+
+X 0 1 # X 0 1
+
+Second comparison:
+
+X Y 1 # X Y 1
+
+Third comparison:
+
+X Y X # X Y X
+
+Final verification:
+
+X Y X # X Y X
+
+ACCEPT
+```
+
+## 5. State organization
+
+We can use the following logical states:
+
+q0 = Find next unmarked symbol in first string.
+
+qFind0 = Find corresponding zero in second string.
+
+qFind1 = Find corresponding one in second string.
+
+qReturn = Return to the left side.
+
+qCheck = Verify that no unmatched symbols remain.
+
+qacc = Accept.
+
+qrej = Reject.
+
+The remembered symbol is encoded in the state.
+
+This is important because the finite control can remember a finite amount of information while moving across the tape.
+
+## 6. Correctness argument
+
+The machine maintains the invariant:
+
+After k successful iterations, the first k symbols of both strings have been compared and found equal.
+
+Initially:
+
+k = 0.
+
+After each successful comparison:
+
+k = k + 1.
+
+If the strings differ at any position, the machine rejects.
+
+If one string ends before the other, the machine rejects.
+
+If both end simultaneously, it accepts.
+
+Therefore:
+
+M accepts w#x if and only if w = x.
+
+## 7. Complexity
+
+For two strings of length n:
+
+Each comparison may involve scanning across the tape.
+
+There are n comparisons.
+
+Therefore, a straightforward single-tape implementation requires:
+
+O(n²) time.
+
+The space requirement is:
+
+O(n).
+
+============================================================
+# 26.4 STRING COPYING
+============================================================
+
+## 1. Introduction
+
+String copying means duplicating a string on the Turing machine tape.
+
+For example:
+
+Input:
+
+1011
+
+Desired tape contents:
+
+1011#1011
+
+The original string remains unchanged.
+
+The machine creates an identical copy.
+
+String copying is useful in:
+
+- Arithmetic algorithms.
+- Language recognition.
+- Simulation of computations.
+- Multi-stage tape algorithms.
+- Encoding and decoding.
+
+## 2. Input and output format
+
+Input:
+
+w
+
+Output:
+
+w#w
+
+Example:
+
+```text
+Input:
+
+101
+
+Output:
+
+101#101
+```
+
+## 3. Basic approach
+
+We need to process the original string symbol by symbol.
+
+For every original symbol:
+
+1. Read the symbol.
+2. Mark it temporarily.
+3. Move to the output area.
+4. Write the corresponding symbol.
+5. Return to the original area.
+6. Continue.
+
+Use special symbols:
+
+X = Temporarily marked 0.
+
+Y = Temporarily marked 1.
+
+# = Separator.
+
+## 4. ASCII diagram
+
+```text
+Initial tape:
+
+1 0 1 B B B
+^
+
+After creating separator:
+
+1 0 1 # B B
+
+After copying first symbol:
+
+X 0 1 # 1 B
+
+After copying second symbol:
+
+X Y 1 # 1 0
+
+After copying third symbol:
+
+X Y X # 1 0 1
+
+Restore original:
+
+1 0 1 # 1 0 1
+```
+
+## 5. Formal algorithm
+
+```text
+START
+
+1. Scan to the right end of the input.
+
+2. Write separator #.
+
+3. Return to the beginning.
+
+4. Find the first unmarked symbol.
+
+5. If symbol = 0:
+      Mark it X.
+      Move to output region.
+      Append 0.
+
+6. If symbol = 1:
+      Mark it Y.
+      Move to output region.
+      Append 1.
+
+7. Return to original region.
+
+8. Repeat until every original symbol is marked.
+
+9. Restore X to 0 and Y to 1.
+
+10. HALT.
+```
+
+## 6. Important design challenge
+
+How does the machine know whether to append 0 or 1?
+
+It remembers the symbol through its current state.
+
+For example:
+
+qCopy0 = The symbol to append is 0.
+
+qCopy1 = The symbol to append is 1.
+
+This demonstrates how finite control can temporarily store information.
+
+## 7. Correctness
+
+The machine preserves the original order.
+
+Suppose:
+
+w = a₁a₂...aₙ
+
+At iteration i, it appends exactly aᵢ.
+
+Therefore, the output becomes:
+
+a₁a₂...aₙ#a₁a₂...aₙ
+
+Hence:
+
+Output = w#w.
+
+## 8. Complexity
+
+A simple single-tape implementation may require:
+
+O(n²) time.
+
+Space:
+
+O(n).
+
+The exact complexity depends on the tape layout and the copying strategy.
+
+============================================================
+# 26.5 PALINDROME RECOGNITION
+============================================================
+
+## 1. Introduction
+
+A palindrome is a string that reads identically from left to right and right to left.
+
+Examples:
+
+```text
+0
+1
+00
+11
+101
+1001
+0110
+11011
+```
+
+Non-palindromes:
+
+```text
+01
+10
+100
+1010
+1100
+```
+
+Mathematical definition:
+
+A string w is a palindrome if:
+
+w = wᴿ
+
+Where wᴿ represents the reverse of w.
+
+The palindrome language over alphabet {0,1} is:
+
+L = {w ∈ {0,1}* | w = wᴿ}
+
+## 2. Main idea
+
+We compare the first and last unmarked symbols.
+
+If they match:
+
+- Mark both.
+- Repeat with the next inner pair.
+
+If they differ:
+
+- Reject.
+
+If zero or one unmarked symbol remains:
+
+- Accept.
+
+## 3. Marking technique
+
+Use:
+
+X = Processed zero.
+
+Y = Processed one.
+
+Original symbols:
+
+0 and 1.
+
+## 4. ASCII diagram
+
+Consider:
+
+Input:
+
+1001
+
+Initial:
+
+```text
+1 0 0 1
+^     ^
+```
+
+Compare first and last symbols:
+
+1 = 1
+
+Mark them:
+
+```text
+Y 0 0 Y
+  ^ ^
+```
+
+Compare the inner symbols:
+
+0 = 0
+
+Mark them:
+
+```text
+Y X X Y
+```
+
+All symbols processed.
+
+ACCEPT.
+
+## 5. Another example
+
+Input:
+
+1010
+
+Initial:
+
+```text
+1 0 1 0
+^     ^
+```
+
+Compare:
+
+1 ≠ 0
+
+Therefore:
+
+REJECT.
+
+## 6. Formal algorithm
+
+```text
+START
+
+1. Move to the leftmost unmarked symbol.
+
+2. If no unmarked symbol exists:
+      ACCEPT.
+
+3. If exactly one unmarked symbol remains:
+      ACCEPT.
+
+4. Remember the leftmost symbol.
+
+5. Mark it.
+
+6. Move right to the rightmost unmarked symbol.
+
+7. Compare with the remembered symbol.
+
+8. If different:
+      REJECT.
+
+9. If identical:
+      Mark it.
+
+10. Return to the left side.
+
+11. Repeat.
+```
+
+## 7. Mathematical correctness
+
+Let:
+
+w = a₁a₂...aₙ
+
+A palindrome satisfies:
+
+aᵢ = aₙ₋ᵢ₊₁
+
+For every:
+
+1 ≤ i ≤ floor(n/2)
+
+The machine compares these corresponding positions.
+
+If all pairs match, the string is a palindrome.
+
+If any pair differs, it is not a palindrome.
+
+Therefore, the algorithm recognizes exactly the palindrome language.
+
+## 8. Complexity
+
+For a single-tape machine, every iteration may require scanning across the remaining input.
+
+There are O(n) iterations.
+
+Each iteration requires O(n) movement.
+
+Therefore:
+
+Time complexity:
+
+O(n²)
+
+Space complexity:
+
+O(n).
+
+============================================================
+# 26.6 UNARY ARITHMETIC
+============================================================
+
+## 1. Introduction
+
+Unary representation is a number representation in which a number n is represented by n occurrences of a single symbol.
+
+For example:
+
+```text
+0 = ε
+
+1 = 1
+
+2 = 11
+
+3 = 111
+
+4 = 1111
+
+5 = 11111
+```
+
+Unary arithmetic is particularly convenient for Turing machine design because addition and multiplication can be implemented through symbol manipulation.
+
+We use:
+
+1 = Unary unit.
+
+B = Blank.
+
+# = Separator.
+
+## 2. Unary addition
+
+Suppose we want to calculate:
+
+3 + 2
+
+Unary representation:
+
+```text
+111 + 11
+```
+
+Expected result:
+
+```text
+11111
+```
+
+## 3. Tape representation
+
+Input:
+
+```text
+111#11
+```
+
+We want to remove the separator.
+
+The result should be:
+
+```text
+11111
+```
+
+## 4. ASCII diagram
+
+```text
+Initial:
+
+1 1 1 # 1 1
+
+Move right to separator:
+
+1 1 1 # 1 1
+
+Erase separator:
+
+1 1 1 B 1 1
+
+Shift right block left:
+
+1 1 1 1 1
+```
+
+A simpler machine design can instead move the second block to the end of the first block and erase the separator.
+
+## 5. Algorithm
+
+```text
+START
+
+1. Scan right until #.
+
+2. Replace # with blank.
+
+3. Continue moving right.
+
+4. Shift the second block left to fill the gap.
+
+5. HALT.
+```
+
+The final tape contains the unary sum.
+
+## 6. Unary subtraction
+
+Consider:
+
+5 - 2
+
+Unary representation:
+
+```text
+11111#11
+```
+
+Expected result:
+
+```text
+111
+```
+
+Basic idea:
+
+For each symbol in the second block:
+
+1. Mark one symbol in the second block.
+2. Find one unmarked symbol in the first block.
+3. Mark that symbol.
+4. Repeat.
+
+After all subtraction symbols have been matched, remove all marked symbols.
+
+Remaining symbols represent the difference.
+
+ASCII representation:
+
+```text
+Initial:
+
+11111#11
+
+Match first pair:
+
+X1111#Y1
+
+Match second pair:
+
+XX111#YY
+
+Remove marked symbols:
+
+111
+```
+
+Result:
+
+3.
+
+For a nonnegative subtraction machine, reject if the second operand is larger than the first.
+
+## 7. Unary multiplication
+
+Consider:
+
+3 × 2
+
+Input:
+
+```text
+111#11
+```
+
+Mathematical interpretation:
+
+3 groups of 2.
+
+Result:
+
+```text
+111111
+```
+
+Algorithm:
+
+1. Read the first operand.
+2. For every unary symbol in the first operand:
+   - Append a complete copy of the second operand.
+3. Remove temporary markers.
+4. Output the product.
+
+Diagram:
+
+```text
+3 × 2
+
+Group 1: 11
+Group 2: 11
+Group 3: 11
+
+Combined:
+
+11 11 11
+
+Result:
+
+111111
+```
+
+## 8. Complexity
+
+Unary representation has an important property:
+
+The input length is proportional to the numerical value.
+
+For a number n:
+
+Input length = O(n).
+
+Therefore, unary arithmetic can be computationally expensive when compared with binary arithmetic.
+
+============================================================
+# 26.7 BINARY ARITHMETIC
+============================================================
+
+## 1. Introduction
+
+Binary representation expresses numbers using only:
+
+0 and 1.
+
+Examples:
+
+```text
+Decimal 0 = Binary 0
+
+Decimal 1 = Binary 1
+
+Decimal 2 = Binary 10
+
+Decimal 3 = Binary 11
+
+Decimal 4 = Binary 100
+
+Decimal 5 = Binary 101
+
+Decimal 6 = Binary 110
+
+Decimal 7 = Binary 111
+
+Decimal 8 = Binary 1000
+```
+
+Binary arithmetic is more complicated than unary arithmetic because it requires carry and borrow operations.
+
+We will study addition, subtraction, and multiplication.
+
+## 2. Binary addition
+
+Consider:
+
+```text
+  101
++ 011
+-----
+ 1000
+```
+
+Decimal verification:
+
+5 + 3 = 8.
+
+Binary addition rules:
+
+```text
+0 + 0 = 0
+
+0 + 1 = 1
+
+1 + 0 = 1
+
+1 + 1 = 10
+```
+
+The last rule produces a carry.
+
+## 3. Carry mechanism
+
+Consider:
+
+```text
+  101
++ 011
+-----
+ 1000
+```
+
+Calculation from right to left:
+
+Position 1:
+
+1 + 1 = 10
+
+Write 0, carry 1.
+
+Position 2:
+
+0 + 1 + 1 = 10
+
+Write 0, carry 1.
+
+Position 3:
+
+1 + 0 + 1 = 10
+
+Write 0, carry 1.
+
+Final carry:
+
+1.
+
+Result:
+
+1000.
+
+## 4. Turing machine design
+
+A simple single-tape TM can implement addition by:
+
+1. Locating both binary operands.
+2. Aligning their least significant bits.
+3. Reading corresponding bits.
+4. Maintaining carry information in the finite control.
+5. Writing result bits.
+6. Moving toward more significant positions.
+7. Processing any remaining carry.
+8. Cleaning temporary markers.
+
+The state can remember the carry:
+
+qCarry0 = Carry is 0.
+
+qCarry1 = Carry is 1.
+
+### ASCII representation
+
+```text
+Input:
+
+101#011
+
+             Addition
+                |
+                v
+
+       +----------------+
+       | Process LSB    |
+       +----------------+
+                |
+                v
+       +----------------+
+       | Calculate sum  |
+       +----------------+
+                |
+                v
+       +----------------+
+       | Update carry   |
+       +----------------+
+                |
+                v
+       +----------------+
+       | Move left      |
+       +----------------+
+                |
+                v
+       +----------------+
+       | Final carry    |
+       +----------------+
+                |
+                v
+             Result
+
+              1000
+```
+
+## 5. Binary subtraction
+
+Consider:
+
+```text
+  1010
+- 0011
+------
+  0111
+```
+
+Decimal verification:
+
+10 - 3 = 7.
+
+Binary subtraction rules:
+
+```text
+0 - 0 = 0
+
+1 - 0 = 1
+
+1 - 1 = 0
+
+0 - 1 = 1 with borrow
+```
+
+When subtracting 1 from 0, borrow 1 from the next higher position.
+
+A TM can represent the borrow using a state:
+
+qBorrow0 = No borrow.
+
+qBorrow1 = Borrow required.
+
+## 6. Binary multiplication
+
+Consider:
+
+```text
+   101
+ ×  11
+------
+   101
+  1010
+------
+  1111
+```
+
+Decimal verification:
+
+5 × 3 = 15.
+
+Binary multiplication uses:
+
+1. Partial products.
+2. Left shifting.
+3. Binary addition.
+
+The machine can implement multiplication by repeatedly generating partial products and adding them.
+
+## 7. Complexity considerations
+
+For two n-bit numbers:
+
+A conventional arithmetic algorithm performs addition in O(n) time.
+
+However, translating that algorithm into a single-tape TM may introduce additional tape movement costs.
+
+The complexity of a particular TM implementation depends on:
+
+- Tape organization.
+- Number of passes.
+- Head movements.
+- Intermediate representations.
+- Carry handling.
+
+Do not automatically assume that a textbook arithmetic complexity bound is also the exact complexity of a single-tape Turing machine implementation.
+
+============================================================
+# 26.8 MULTIPLE-PASS COMPUTATION
+============================================================
+
+## 1. Introduction
+
+A multiple-pass Turing machine algorithm performs several complete or partial scans of the tape.
+
+Instead of solving a problem in one continuous movement, it divides computation into stages.
+
+Each stage performs a specific operation.
+
+Examples:
+
+1. First pass: Find the input boundary.
+2. Second pass: Mark symbols.
+3. Third pass: Compare symbols.
+4. Fourth pass: Verify the result.
+5. Final pass: Clean the tape.
+
+## 2. Why multiple passes?
+
+Complex computational problems are easier to design when separated into smaller operations.
+
+For example, palindrome recognition requires:
+
+- Finding the leftmost unmarked symbol.
+- Finding the rightmost unmarked symbol.
+- Comparing them.
+- Returning to the beginning.
+
+These operations naturally form multiple passes.
+
+## 3. ASCII diagram
+
+```text
+             INPUT
+               |
+               v
+       +---------------+
+       | PASS 1        |
+       | Initial scan  |
+       +---------------+
+               |
+               v
+       +---------------+
+       | PASS 2        |
+       | Mark symbols  |
+       +---------------+
+               |
+               v
+       +---------------+
+       | PASS 3        |
+       | Compare data  |
+       +---------------+
+               |
+               v
+       +---------------+
+       | PASS 4        |
+       | Verification  |
+       +---------------+
+               |
+               v
+       +---------------+
+       | FINAL RESULT  |
+       +---------------+
+```
+
+## 4. Example: Recognizing 0ⁿ1ⁿ
+
+Input:
+
+```text
+000111
+```
+
+Pass 1:
+
+Check that the input contains zeros followed by ones.
+
+Pass 2:
+
+Mark the first zero and first one.
+
+Pass 3:
+
+Repeat marking.
+
+Pass 4:
+
+Verify that all symbols have been matched.
+
+Result:
+
+ACCEPT.
+
+## 5. Complexity
+
+Suppose:
+
+- Input length = n.
+- Number of passes = k.
+- Each pass scans at most n cells.
+
+Then tape movement is bounded by:
+
+O(kn).
+
+If k is constant:
+
+O(n).
+
+However, if the number of passes depends on n, complexity may be higher.
+
+Also, some passes involve repeated searching and returning, which can increase the total movement cost.
+
+============================================================
+# 26.9 MARKING TECHNIQUES
+============================================================
+
+## 1. Introduction
+
+Marking is one of the most important techniques in Turing machine construction.
+
+A Turing machine has finite control.
+
+It cannot store an arbitrary-length input string entirely in its state.
+
+Therefore, it uses the tape itself as working memory.
+
+Marking means replacing an original symbol with a special symbol to indicate that it has already been processed.
+
+## 2. Common marking symbols
+
+For a binary alphabet:
+
+```text
+Original 0 -> X
+
+Original 1 -> Y
+```
+
+For other problems:
+
+```text
+a -> A
+
+b -> B
+
+c -> C
+```
+
+The original and marked symbols must be distinguishable.
+
+## 3. Example: Recognize 0ⁿ1ⁿ
+
+Input:
+
+```text
+000111
+```
+
+Initially:
+
+```text
+0 0 0 1 1 1
+```
+
+After first iteration:
+
+```text
+X 0 0 Y 1 1
+```
+
+After second iteration:
+
+```text
+X X 0 Y Y 1
+```
+
+After third iteration:
+
+```text
+X X X Y Y Y
+```
+
+All symbols have been processed.
+
+## 4. Why marking works
+
+Marking provides information about previous computation.
+
+The machine can distinguish:
+
+- Processed symbols.
+- Unprocessed symbols.
+- Temporary symbols.
+- Boundary symbols.
+
+This allows the machine to simulate memory operations using its tape.
+
+## 5. Marking invariants
+
+A marking invariant is a mathematical property that remains true after every processing step.
+
+For the language:
+
+L = {0ⁿ1ⁿ}
+
+A useful invariant is:
+
+Number of X symbols = Number of Y symbols.
+
+After every successful iteration:
+
+| Iteration | X count | Y count |
+|---|---:|---:|
+| 0 | 0 | 0 |
+| 1 | 1 | 1 |
+| 2 | 2 | 2 |
+| 3 | 3 | 3 |
+| k | k | k |
+
+This invariant helps prove correctness.
+
+## 6. Advantages
+
+1. Simplifies complex algorithms.
+2. Prevents repeated processing.
+3. Helps maintain progress information.
+4. Supports comparison algorithms.
+5. Supports arithmetic operations.
+6. Helps construct formal correctness proofs.
+
+## 7. Limitations
+
+Marking requires additional tape symbols.
+
+For a machine with input alphabet Σ, the tape alphabet Γ must be large enough to include:
+
+- Original symbols.
+- Marked versions.
+- Separators.
+- Blank.
+- Temporary working symbols.
+
+============================================================
+# 26.10 TAPE ORGANIZATION
+============================================================
+
+## 1. Introduction
+
+Tape organization refers to the arrangement of information on a Turing machine's tape.
+
+Although a basic Turing machine has one tape, that tape can be logically divided into multiple regions.
+
+These regions function like memory areas.
+
+For example:
+
+- Input region.
+- Working region.
+- Output region.
+- Temporary storage region.
+
+## 2. Basic tape organization
+
+Example:
+
+```text
+B B 1 0 1 # 1 1 0 B B B
+    |-----| |---|
+     INPUT  OUTPUT
+```
+
+Here:
+
+Input = 101
+
+Separator = #
+
+Output = 110
+
+## 3. Logical tape regions
+
+A machine can use the following organization:
+
+```text
++----------+-----------+------------+-----------+
+| INPUT    | WORK AREA | OUTPUT     | TEMP AREA |
++----------+-----------+------------+-----------+
+```
+
+Each region has a specific purpose.
+
+## 4. Delimiters
+
+Delimiters separate different data regions.
+
+Common delimiters:
+
+# 
+$
+%
+@
+
+Example:
+
+```text
+101#110$111
+```
+
+Interpretation:
+
+101 = First operand.
+
+110 = Second operand.
+
+111 = Output.
+
+## 5. Multiple-track representation
+
+A single tape can conceptually be organized into multiple tracks.
+
+Example:
+
+```text
+Position:  1  2  3  4  5
+
+Track 1:   1  0  1  B  B
+
+Track 2:   X  Y  X  B  B
+```
+
+A standard single-tape TM can simulate this arrangement by using a product tape alphabet.
+
+For example:
+
+(1,X), (0,Y), etc.
+
+This is a representational technique, not a requirement for a physically separate tape.
+
+## 6. Tape organization for arithmetic
+
+Consider:
+
+```text
+101#011
+```
+
+We can organize the tape as:
+
+```text
++---------+-----------+---------+
+| Operand1| Operand2  | Result  |
++---------+-----------+---------+
+```
+
+The machine can use the result region for intermediate calculations.
+
+## 7. Importance
+
+Good tape organization:
+
+1. Simplifies state design.
+2. Reduces unnecessary searching.
+3. Makes algorithms easier to understand.
+4. Helps avoid accidental overwriting.
+5. Supports complex computations.
+6. Makes correctness proofs easier.
+
+============================================================
+# 26.11 COMPLEX TURING MACHINE DESIGN
+============================================================
+
+## 1. Introduction
+
+Complex Turing machine design combines several basic techniques.
+
+A complex machine may use:
+
+- Multiple scanning stages.
+- Marking.
+- Comparison.
+- Copying.
+- Arithmetic.
+- Tape shifting.
+- Temporary storage.
+- Repeated verification.
+
+Instead of constructing every transition independently, we can design a high-level algorithm and then refine it into states and transitions.
+
+## 2. Macro-based design
+
+A macro is a group of lower-level Turing machine operations treated as one logical operation during the design process.
+
+Examples:
+
+SCAN-RIGHT
+
+SCAN-LEFT
+
+MARK-ZERO
+
+FIND-UNMARKED-ONE
+
+RETURN-TO-START
+
+ERASE-MARKERS
+
+These are not primitive TM instructions.
+
+They are abstractions that can be expanded into actual states and transitions.
+
+## 3. Example: Check whether two strings are reversals
+
+Input:
+
+```text
+101#101
+```
+
+We want to verify:
+
+x = reverse(y)
+
+For example:
+
+Accepted:
+
+```text
+101#101
+100#001
+11#11
+```
+
+Rejected:
+
+```text
+101#110
+100#100
+01#10
+```
+
+### Algorithm
+
+1. Locate the first unmarked symbol in the first string.
+2. Remember its value.
+3. Move to the rightmost unmarked symbol in the second string.
+4. Compare.
+5. If equal, mark both.
+6. Return to the first string.
+7. Repeat.
+8. If all corresponding symbols match, accept.
+9. Otherwise, reject.
+
+### ASCII diagram
+
+```text
+Input:
+
+1 0 1 # 1 0 1
+
+First comparison:
+
+X 0 1 # 1 0 Y
+
+Second comparison:
+
+X Y 1 # 1 X Y
+
+Third comparison:
+
+X Y X # Y X Y
+
+All pairs matched.
+
+ACCEPT
+```
+
+Notice that this example uses the same palindrome-style matching technique across two separated regions.
+
+## 4. Systematic complex TM construction
+
+A reliable design procedure is:
+
+```text
+                PROBLEM
+                   |
+                   v
+          Identify Input Format
+                   |
+                   v
+          Define Tape Alphabet
+                   |
+                   v
+          Divide into Subtasks
+                   |
+                   v
+          Design High-Level Algorithm
+                   |
+                   v
+          Define State Groups
+                   |
+                   v
+          Define Transitions
+                   |
+                   v
+          Test Sample Inputs
+                   |
+                   v
+          Prove Correctness
+                   |
+                   v
+          Analyze Complexity
+                   |
+                   v
+             FINAL MACHINE
+```
+
+## 5. Correctness proof structure
+
+For a complex Turing machine, correctness should be established through three properties.
+
+### A. Initialization
+
+The initial configuration correctly represents the input.
+
+### B. Preservation
+
+Every computational stage maintains the required invariant.
+
+### C. Termination and output
+
+The machine eventually reaches an accepting or rejecting state, and the result is correct.
+
+For a decider, termination must be established for every valid input in its domain.
+
+## 6. State explosion problem
+
+A complicated machine may require many states.
+
+Suppose a machine has:
+
+- 5 states for scanning.
+- 4 states for comparison.
+- 6 states for copying.
+- 3 states for verification.
+
+A straightforward implementation might require many more states when all possible transitions are considered.
+
+Macro-based design helps manage this complexity.
+
+However, macros must eventually be expanded into valid transition rules.
+
+============================================================
+# ADVANCED THEORETICAL CONCEPTS
+============================================================
+
+## 1. Turing machine as an algorithmic implementation
+
+A Turing machine is a formal implementation of an algorithm.
+
+The high-level algorithm describes what should happen.
+
+The transition function specifies exactly how it happens.
+
+The relationship is:
+
+```text
+Mathematical Problem
+        |
+        v
+Algorithm
+        |
+        v
+Tape Operations
+        |
+        v
+States and Transitions
+        |
+        v
+Turing Machine
+```
+
+## 2. Correctness using loop invariants
+
+Many Turing machine algorithms behave like loops in conventional programming.
+
+For example:
+
+While unmarked zeros remain:
+
+- Mark one zero.
+- Find and mark one one.
+
+We can prove correctness using an invariant.
+
+For 0ⁿ1ⁿ:
+
+I(k):
+
+Exactly k zeros and k ones have been marked.
+
+This invariant is:
+
+- True initially.
+- Preserved by each successful iteration.
+- Sufficient to establish the final result.
+
+## 3. Time complexity of Turing machines
+
+For a Turing machine M, define:
+
+T_M(n) = Maximum number of transitions performed by M on inputs of length n, assuming M halts on all inputs of that length.
+
+Space complexity:
+
+S_M(n) = Maximum number of tape cells visited on inputs of length n.
+
+Important distinction:
+
+Time measures computational steps.
+
+Space measures memory usage.
+
+A machine may use relatively little space but require a large number of computational steps.
+
+## 4. Single-tape versus multitape simulation
+
+A multitape Turing machine can make certain algorithms easier to describe.
+
+For example:
+
+- Tape 1 stores the original input.
+- Tape 2 stores a copied string.
+- Tape 3 stores intermediate results.
+
+A single-tape machine can simulate a fixed number of tapes, generally with polynomial overhead.
+
+For a standard multitape computation running in T(n) time, a single-tape simulation can be implemented in O(T(n)²) time.
+
+This is an important result when comparing computational models.
+
+============================================================
+# CHAPTER 26 — IMPORTANT COMPARISON TABLES
+============================================================
+
+## 1. Common TM design techniques
+
+| Technique | Purpose |
+|---|---|
+| Scanning | Locate symbols |
+| Marking | Remember processed symbols |
+| Comparison | Check equality or relationships |
+| Copying | Duplicate information |
+| Tape shifting | Rearrange symbols |
+| Multiple passes | Divide computation into stages |
+| Delimiters | Separate data regions |
+| State memory | Remember finite information |
+| Verification | Check final conditions |
+
+## 2. Common Turing machine problems
+
+| Problem | Main technique |
+|---|---|
+| Recognize 0ⁿ1ⁿ | Marking and matching |
+| Compare two strings | Symbol-by-symbol comparison |
+| Copy a string | Marking and appending |
+| Palindrome | Compare outer symbols |
+| Unary addition | Concatenation |
+| Unary subtraction | Matching and deletion |
+| Binary addition | Carry management |
+| Binary subtraction | Borrow management |
+| Binary multiplication | Partial products |
+| Reverse a string | Repeated symbol relocation |
+
+============================================================
+# CHAPTER 26 — IMPORTANT THEOREMS AND RESULTS
+============================================================
+
+## Result 1: Turing machine simulation
+
+A multitape Turing machine can be simulated by a single-tape Turing machine.
+
+The standard simulation incurs at most quadratic time overhead.
+
+## Result 2: Universal computation
+
+A universal Turing machine can simulate the behavior of another Turing machine when given its encoded description and input.
+
+## Result 3: Marking and tape memory
+
+A Turing machine can use its tape to record information about previously processed input symbols.
+
+This is a fundamental design technique rather than a separate increase in computational power.
+
+## Result 4: Decidability
+
+If a Turing machine halts on every input and correctly accepts exactly the strings in a language, then it decides that language.
+
+A machine that may run forever on some nonmembers is only a recognizer.
+
+============================================================
+# CHAPTER 26 — COMMON MISTAKES
+============================================================
+
+1. Forgetting to handle the blank symbol.
+2. Moving in the wrong direction.
+3. Overwriting unprocessed symbols.
+4. Failing to return to the correct starting position.
+5. Accepting before checking the entire input.
+6. Failing to detect malformed input.
+7. Confusing recognition with decision.
+8. Forgetting the empty-string case.
+9. Incorrectly handling odd-length palindromes.
+10. Failing to process a final carry in binary addition.
+11. Failing to check underflow in subtraction.
+12. Using temporary markers without restoring them when necessary.
+
+============================================================
+# CHAPTER 26 — COMPLETE SUMMARY
+============================================================
+
+We studied all 11 syllabus topics.
+
+| Topic | Concepts covered |
+|---|---|
+| 26.1 Basic TM Construction | States, transitions, design methodology |
+| 26.2 String Recognition | Language recognition, 0ⁿ1ⁿ |
+| 26.3 String Comparison | Equality checking |
+| 26.4 String Copying | Tape duplication |
+| 26.5 Palindrome Recognition | Reverse comparison |
+| 26.6 Unary Arithmetic | Addition, subtraction, multiplication |
+| 26.7 Binary Arithmetic | Addition, subtraction, multiplication |
+| 26.8 Multiple-Pass Computation | Multi-stage scanning |
+| 26.9 Marking Techniques | Symbol marking and invariants |
+| 26.10 Tape Organization | Logical tape regions |
+| 26.11 Complex TM Design | Macro-based construction and correctness |
+
