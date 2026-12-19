@@ -1,2 +1,0 @@
-0001_Theory_Of_Computation/000_Books/*
-0001_Theory_Of_Computation/001_Notes/*
