@@ -1,0 +1,1665 @@
+# CHAPTER 25 — TURING MACHINE FUNDAMENTALS
+## PHASE 7 — TURING MACHINES
+### PhD 1st Year | Theory of Computation
+
+**Study Level:** PhD 1st Year → Advanced Research Level  
+**Chapter:** 25  
+**Total Topics:** 12  
+**Learning Approach:** Mathematical Foundations → Formal Definitions → Working Mechanisms → Theorems → Proofs → Examples → Advanced Concepts.
+
+This chapter follows your uploaded Theory of Computation syllabus, covering topics 25.1–25.12. 000_TheoryOfComputation.txt
+
+---
+
+# 25.1 TURING'S COMPUTATIONAL MODEL
+
+## 25.1.1 Introduction
+
+A Turing Machine (TM) is a mathematical model of computation introduced by British mathematician and logician Alan Turing in 1936.
+
+It is one of the most powerful fundamental models in classical computation theory.
+
+Before Turing Machines, computational models such as finite automata and pushdown automata were studied.
+
+However, these models have limitations.
+
+For example:
+
+1. Finite Automata have only a finite amount of memory.
+2. Pushdown Automata have a stack-based memory structure.
+3. Neither provides the general-purpose read/write memory abstraction of a Turing Machine.
+
+Turing introduced a mathematical model that can:
+
+- Read input symbols.
+- Write symbols.
+- Move left or right.
+- Modify its working memory.
+- Perform repeated computations.
+- Continue computation until it accepts, rejects, or runs forever.
+
+The Turing Machine became a foundational model for studying algorithms and the mathematical limits of computation.
+
+## 25.1.2 Basic Architecture
+
+A Turing Machine consists of three major components:
+
+1. Infinite tape.
+2. Read/write head.
+3. Finite control.
+
+ASCII DIAGRAM:
+
+```text
+                 FINITE CONTROL
+                +---------------+
+                |               |
+                |   MACHINE     |
+                |    STATE      |
+                |               |
+                +-------+-------+
+                        |
+                        |
+                   READ / WRITE
+                        |
+                        v
+
+TAPE:
+
++------+------+------+------+------+------+------+------+
+|  B   |  0   |  1   |  1   |  0   |  1   |  B   |  B   |
++------+------+------+------+------+------+------+------+
+                  ^
+                  |
+             READ/WRITE
+                HEAD
+```
+
+Here:
+
+- B = Blank symbol.
+- 0, 1 = Tape symbols.
+- Head = Reads and writes symbols.
+- Finite control = Maintains the current machine state.
+
+## 25.1.3 Working Principle
+
+Suppose the input is:
+
+```text
+101
+```
+
+Initially, the tape contains:
+
+```text
+... B B 1 0 1 B B ...
+        ^
+        |
+       HEAD
+```
+
+The machine performs the following operations:
+
+1. Reads the current tape symbol.
+2. Checks its current state.
+3. Determines the next action using the transition function.
+4. Writes a symbol.
+5. Moves the head.
+6. Changes its state.
+
+This process repeats until the machine reaches a halting condition.
+
+## 25.1.4 Computational Significance
+
+The Turing Machine provides a mathematical foundation for:
+
+- Algorithm design.
+- Computability theory.
+- Undecidability.
+- Complexity theory.
+- Universal computation.
+- Formal verification.
+
+An important distinction:
+
+A Turing Machine is not necessarily a physical computer. It is an abstract mathematical model used to understand computation.
+
+---
+
+# 25.2 FORMAL DEFINITION OF TURING MACHINE
+
+A Turing Machine can be formally defined using mathematical notation.
+
+A deterministic Turing Machine is represented as:
+
+```text
+M = (Q, Σ, Γ, δ, q0, B, F)
+```
+
+Where:
+
+| Symbol | Meaning |
+|---|---|
+| Q | Finite set of states |
+| Σ | Input alphabet |
+| Γ | Tape alphabet |
+| δ | Transition function |
+| q0 | Initial state |
+| B | Blank symbol |
+| F | Set of accepting states |
+
+Let's understand each component.
+
+## 25.2.1 Q — Set of States
+
+Q represents all possible states of the machine.
+
+Example:
+
+```text
+Q = {q0, q1, q2, qaccept, qreject}
+```
+
+Interpretation:
+
+- q0: Initial state.
+- q1: Intermediate state.
+- q2: Another intermediate state.
+- qaccept: Accepting state.
+- qreject: Rejecting state.
+
+The state represents the current computational condition of the machine.
+
+## 25.2.2 Σ — Input Alphabet
+
+Σ represents the set of symbols permitted in the input.
+
+Example:
+
+```text
+Σ = {0, 1}
+```
+
+Therefore, valid input strings include:
+
+```text
+0
+1
+01
+10
+101
+1110
+```
+
+The empty string is also a possible input.
+
+Important:
+
+The blank symbol is not part of the input alphabet.
+
+## 25.2.3 Γ — Tape Alphabet
+
+Γ represents all symbols that can appear on the tape.
+
+Example:
+
+```text
+Γ = {0, 1, X, Y, B}
+```
+
+Here:
+
+- 0 and 1 are input symbols.
+- X and Y may be used as marking symbols.
+- B represents blank.
+
+The fundamental relationship is:
+
+```text
+Σ ⊆ Γ
+```
+
+The input alphabet must be contained in the tape alphabet.
+
+Additionally:
+
+```text
+B ∈ Γ
+B ∉ Σ
+```
+
+## 25.2.4 δ — Transition Function
+
+The transition function determines the next operation.
+
+For a deterministic single-tape Turing Machine:
+
+```text
+δ : Q × Γ → Q × Γ × {L, R}
+```
+
+It takes:
+
+1. Current state.
+2. Current tape symbol.
+
+It produces:
+
+1. Next state.
+2. Symbol to write.
+3. Direction of movement.
+
+Example:
+
+```text
+δ(q0, 0) = (q1, X, R)
+```
+
+Meaning:
+
+- Current state = q0.
+- Current symbol = 0.
+- Next state = q1.
+- Write X.
+- Move right.
+
+## 25.2.5 q0 — Initial State
+
+The machine begins computation in q0.
+
+```text
+q0 ∈ Q
+```
+
+## 25.2.6 B — Blank Symbol
+
+The blank symbol represents an unused tape cell.
+
+It is commonly represented by:
+
+```text
+B
+```
+
+or:
+
+```text
+□
+```
+
+For example:
+
+```text
+... B B 1 0 1 B B ...
+```
+
+## 25.2.7 F — Accepting States
+
+F contains the states in which the machine accepts.
+
+```text
+F ⊆ Q
+```
+
+Example:
+
+```text
+F = {qaccept}
+```
+
+If the machine enters qaccept, it accepts the input.
+
+---
+
+# 25.3 SEVEN-TUPLE REPRESENTATION
+
+The seven-tuple representation combines all components into a mathematical structure.
+
+```text
+M = (Q, Σ, Γ, δ, q0, B, F)
+```
+
+Consider a simple machine that accepts strings containing only 0s.
+
+Language:
+
+```text
+L = {0, 00, 000, 0000, ...}
+```
+
+Mathematically:
+
+```text
+L = {0ⁿ | n ≥ 1}
+```
+
+Define the machine:
+
+```text
+Q = {q0, q1, qaccept, qreject}
+
+Σ = {0, 1}
+
+Γ = {0, 1, B}
+
+q0 = Initial state
+
+B = Blank symbol
+
+F = {qaccept}
+```
+
+Transitions:
+
+```text
+δ(q0, 0) = (q0, 0, R)
+
+δ(q0, B) = (qaccept, B, R)
+
+δ(q0, 1) = (qreject, 1, R)
+```
+
+Interpretation:
+
+- If the machine reads 0, it continues moving right.
+- If it encounters a blank, it accepts.
+- If it encounters 1, it rejects.
+
+### Example 1
+
+Input:
+
+```text
+000
+```
+
+Execution:
+
+```text
+Step 1: Read first 0
+Step 2: Move right
+
+Step 3: Read second 0
+Step 4: Move right
+
+Step 5: Read third 0
+Step 6: Move right
+
+Step 7: Read blank
+Step 8: Enter qaccept
+```
+
+Result:
+
+```text
+ACCEPT
+```
+
+### Example 2
+
+Input:
+
+```text
+0010
+```
+
+Execution:
+
+```text
+Read 0
+Read 0
+Read 1
+```
+
+The machine enters qreject.
+
+Result:
+
+```text
+REJECT
+```
+
+This example illustrates how a seven-tuple completely specifies a Turing Machine.
+
+---
+
+# 25.4 INFINITE TAPE
+
+## 25.4.1 Introduction
+
+The tape is the memory component of a Turing Machine.
+
+It stores:
+
+- Input symbols.
+- Intermediate results.
+- Temporary symbols.
+- Computation markers.
+
+The tape is divided into cells.
+
+Each cell stores exactly one tape symbol.
+
+A conventional mathematical model uses a tape that is infinite in both directions.
+
+ASCII DIAGRAM:
+
+```text
+                    TAPE
+   <-------------------------------------->
+
++------+------+------+------+------+------+------+
+|  B   |  B   |  1   |  0   |  1   |  B   |  B   |
++------+------+------+------+------+------+------+
+                    ^
+                    |
+                   HEAD
+```
+
+## 25.4.2 Tape Characteristics
+
+1. The tape contains infinitely many cells.
+2. Each cell stores one symbol.
+3. Initially, the input is written on consecutive cells.
+4. All other cells contain blank symbols.
+5. The head can read and modify tape contents.
+6. The tape provides reusable computational memory.
+
+## 25.4.3 Why Infinite Tape?
+
+The infinite tape is a mathematical abstraction.
+
+It avoids imposing an artificial memory limit on computation.
+
+For example, consider:
+
+```text
+Input = 101
+```
+
+A machine might transform it into:
+
+```text
+101111
+```
+
+During computation, it may require additional tape cells.
+
+The abstract infinite tape allows such expansion without requiring a fixed maximum tape length.
+
+## 25.4.4 Important Theoretical Point
+
+Infinite tape does not mean that a machine can perform infinitely many operations in finite time.
+
+Every individual transition takes one computational step.
+
+A machine may use arbitrarily large amounts of tape over an unbounded computation.
+
+However, at every finite computational step, only finitely many tape cells have been visited.
+
+---
+
+# 25.5 READ/WRITE HEAD
+
+## 25.5.1 Introduction
+
+The read/write head interacts with the tape.
+
+It performs three fundamental operations:
+
+1. Reads the current symbol.
+2. Writes a symbol into the current cell.
+3. Moves to another cell.
+
+The head is positioned over exactly one tape cell at any given moment.
+
+ASCII DIAGRAM:
+
+```text
+Tape:
+
++------+------+------+------+------+
+|  1   |  0   |  1   |  0   |  B   |
++------+------+------+------+------+
+               ^
+               |
+          READ/WRITE HEAD
+```
+
+## 25.5.2 Reading Operation
+
+Suppose the current tape cell contains:
+
+```text
+0
+```
+
+The head reads 0.
+
+The machine's transition function uses this symbol to determine the next action.
+
+## 25.5.3 Writing Operation
+
+Suppose the transition is:
+
+```text
+δ(q0, 0) = (q1, X, R)
+```
+
+The machine replaces 0 with X.
+
+Before:
+
+```text
++------+------+------+
+|  1   |  0   |  1   |
++------+------+------+
+         ^
+```
+
+After writing:
+
+```text
++------+------+------+
+|  1   |  X   |  1   |
++------+------+------+
+```
+
+## 25.5.4 Head Movement
+
+The head can move:
+
+```text
+L = Left
+R = Right
+```
+
+Example:
+
+```text
+Before:
+
++------+------+------+
+|  1   |  0   |  1   |
++------+------+------+
+         ^
+
+After moving right:
+
++------+------+------+
+|  1   |  0   |  1   |
++------+------+------+
+                ^
+```
+
+The transition operation combines writing, state change, and head movement.
+
+---
+
+# 25.6 TRANSITION FUNCTIONS
+
+This is one of the most important mathematical components of Turing Machine theory.
+
+## 25.6.1 Formal Definition
+
+For a deterministic single-tape Turing Machine:
+
+```text
+δ : Q × Γ → Q × Γ × {L, R}
+```
+
+More generally, for a machine with explicitly defined halting states, δ may be a partial function.
+
+That is, some state-symbol combinations have no defined transition.
+
+## 25.6.2 Transition Example
+
+Consider:
+
+```text
+δ(q0, 1) = (q1, 0, R)
+```
+
+This means:
+
+1. Current state is q0.
+2. Read symbol 1.
+3. Write symbol 0.
+4. Move right.
+5. Enter state q1.
+
+ASCII:
+
+```text
+             q0
+              |
+              | Read 1
+              |
+              v
+        +-------------+
+        | Write 0     |
+        | Move Right  |
+        | Enter q1    |
+        +-------------+
+```
+
+## 25.6.3 Transition Table
+
+Consider:
+
+```text
+Q = {q0, q1, qaccept, qreject}
+
+Γ = {0, 1, B}
+```
+
+Transition table:
+
+| Current State | Read | Write | Move | Next State |
+|---|---|---|---|---|
+| q0 | 0 | X | R | q1 |
+| q0 | 1 | Y | R | q1 |
+| q1 | 0 | 0 | R | q1 |
+| q1 | 1 | 1 | R | q1 |
+| q1 | B | B | R | qaccept |
+
+The table defines the machine's behavior for the listed state-symbol combinations.
+
+## 25.6.4 Deterministic Transition
+
+A deterministic machine has at most one next action for every state-symbol pair.
+
+Formally:
+
+```text
+δ(q, a) = exactly one transition
+```
+
+when δ is defined for that pair.
+
+There is no ambiguity about which transition to execute.
+
+## 25.6.5 Partial Transition Function
+
+Suppose:
+
+```text
+δ(q0, 0) = (q1, 1, R)
+```
+
+But:
+
+```text
+δ(q0, 1)
+```
+
+is undefined.
+
+Then the machine has no prescribed transition when it encounters 1 in q0.
+
+Under the standard partial-transition convention, this computation halts without acceptance.
+
+For a formal decider, rejecting behavior must be specified appropriately.
+
+---
+
+# 25.7 CONFIGURATIONS
+
+## 25.7.1 Introduction
+
+A configuration represents the complete instantaneous condition of a Turing Machine.
+
+It contains three essential components:
+
+1. Current state.
+2. Tape contents.
+3. Head position.
+
+A configuration tells us everything necessary to determine the machine's next move.
+
+## 25.7.2 Formal Representation
+
+A configuration can be represented as:
+
+```text
+C = (q, α, i)
+```
+
+Where:
+
+- q = Current state.
+- α = Tape contents.
+- i = Head position.
+
+A common alternative representation uses a string:
+
+```text
+α q β
+```
+
+Here:
+
+- α represents the tape contents to the left of the head.
+- q represents the current state.
+- β begins with the symbol currently being scanned.
+
+Example:
+
+```text
+101 q0 011
+```
+
+This means:
+
+```text
+Tape:
+
++------+------+------+------+------+------+------+
+|  1   |  0   |  1   |  0   |  1   |  1   |  B   |
++------+------+------+------+------+------+------+
+                  ^
+                  |
+                 HEAD
+
+Current State = q0
+Current Symbol = 0
+```
+
+## 25.7.3 Why Configurations Matter
+
+Configurations are essential for:
+
+- Mathematical proofs.
+- Simulation of machines.
+- Acceptance proofs.
+- Halting analysis.
+- Complexity analysis.
+- Reachability analysis.
+
+A Turing Machine computation can be represented as a sequence of configurations.
+
+---
+
+# 25.8 INSTANTANEOUS DESCRIPTIONS (ID)
+
+## 25.8.1 Introduction
+
+An instantaneous description (ID) represents the machine at one particular computational moment.
+
+It records:
+
+- Tape contents.
+- Current state.
+- Head location.
+
+The notation:
+
+```text
+α q β
+```
+
+is commonly used.
+
+The first symbol of β is the symbol currently scanned by the head.
+
+## 25.8.2 One-Step Transition
+
+We write:
+
+```text
+C1 ⊢ C2
+```
+
+Meaning:
+
+Configuration C1 changes into configuration C2 in one transition.
+
+For multiple transitions:
+
+```text
+C1 ⊢* C2
+```
+
+Meaning:
+
+C2 is reachable from C1 in zero or more transitions.
+
+## 25.8.3 Example
+
+Suppose:
+
+```text
+δ(q0, 1) = (q1, 0, R)
+```
+
+Initial ID:
+
+```text
+q0 101
+```
+
+The machine reads the first symbol, 1.
+
+It writes 0 and moves right.
+
+New ID:
+
+```text
+0 q1 01
+```
+
+Therefore:
+
+```text
+q0 101 ⊢ 0 q1 01
+```
+
+Next suppose:
+
+```text
+δ(q1, 0) = (q1, 0, R)
+```
+
+Then:
+
+```text
+0 q1 01 ⊢ 00 q1 1
+```
+
+The computation continues.
+
+## 25.8.4 Complete Computation
+
+```text
+q0 101
+   |
+   | δ(q0,1) = (q1,0,R)
+   v
+0 q1 01
+   |
+   | δ(q1,0) = (q1,0,R)
+   v
+00 q1 1
+   |
+   | δ(q1,1) = (q1,1,R)
+   v
+001 q1 B
+```
+
+The machine has processed all three input symbols.
+
+What happens next depends on the transition defined for blank in q1.
+
+---
+
+# 25.9 ACCEPTANCE
+
+## 25.9.1 Introduction
+
+A Turing Machine accepts an input if its computation reaches an accepting state.
+
+Let:
+
+```text
+M = (Q, Σ, Γ, δ, q0, B, F)
+```
+
+Then:
+
+```text
+F ⊆ Q
+```
+
+An input string w is accepted if the machine eventually enters a state belonging to F.
+
+Formally:
+
+```text
+w ∈ L(M)
+```
+
+if and only if the computation of M on w reaches an accepting state.
+
+## 25.9.2 Example
+
+Consider the language:
+
+```text
+L = {0ⁿ | n ≥ 1}
+```
+
+The machine accepts strings containing one or more zeros.
+
+Examples:
+
+```text
+0       ACCEPT
+00      ACCEPT
+000     ACCEPT
+0000    ACCEPT
+```
+
+But:
+
+```text
+1       REJECT
+001     REJECT
+010     REJECT
+```
+
+## 25.9.3 Acceptance Diagram
+
+```text
+             START
+               |
+               v
+              q0
+               |
+          Read symbol
+               |
+        +------+------+
+        |             |
+        0             1
+        |             |
+        v             v
+        q0          qreject
+        |
+      Read B
+        |
+        v
+     qaccept
+```
+
+## 25.9.4 Language Recognized by a TM
+
+The language recognized by M is:
+
+```text
+L(M) = {w ∈ Σ* | M accepts w}
+```
+
+This is a fundamental definition in computability theory.
+
+Important:
+
+A Turing Machine recognizer does not necessarily halt on every input.
+
+If the input does not belong to its language, it may reject or run forever.
+
+---
+
+# 25.10 REJECTION
+
+## 25.10.1 Introduction
+
+A Turing Machine rejects an input when its computation enters a designated rejecting state.
+
+Let:
+
+```text
+qreject ∈ Q
+```
+
+The rejecting state is distinct from accepting states.
+
+Example:
+
+```text
+qreject ∉ F
+```
+
+## 25.10.2 Example
+
+Consider:
+
+```text
+L = {0ⁿ | n ≥ 1}
+```
+
+Input:
+
+```text
+001
+```
+
+Execution:
+
+```text
+Read 0
+Read 0
+Read 1
+```
+
+The machine enters:
+
+```text
+qreject
+```
+
+Result:
+
+```text
+REJECT
+```
+
+## 25.10.3 Acceptance vs Rejection
+
+| Property | Acceptance | Rejection |
+|---|---|---|
+| State | Accepting state | Rejecting state |
+| Result | Input belongs to language | Input does not belong to language |
+| Halting | Yes | Yes |
+| Further computation | Stops | Stops |
+
+## 25.10.4 Important Distinction
+
+Rejection and non-acceptance are not identical.
+
+A machine may fail to accept an input because:
+
+1. It enters a rejecting state.
+2. It runs forever.
+3. Its transition function becomes undefined.
+
+Therefore:
+
+```text
+Not Accepted ≠ Necessarily Rejected
+```
+
+This distinction is extremely important in computability theory.
+
+---
+
+# 25.11 HALTING
+
+## 25.11.1 Introduction
+
+A Turing Machine halts when its computation stops.
+
+Halting may occur because:
+
+1. The machine enters an accepting state.
+2. The machine enters a rejecting state.
+3. No transition is defined for the current state-symbol pair.
+
+A halting machine performs only finitely many transitions.
+
+## 25.11.2 Halting Example
+
+Suppose the machine performs:
+
+```text
+q0 → q1 → q2 → qaccept
+```
+
+It reaches qaccept.
+
+Therefore:
+
+```text
+Machine halts.
+```
+
+Another example:
+
+```text
+q0 → q1 → q2 → qreject
+```
+
+It also halts.
+
+## 25.11.3 Halting vs Acceptance
+
+These concepts must be distinguished.
+
+```text
+ACCEPTANCE:
+Machine enters an accepting state.
+
+REJECTION:
+Machine enters a rejecting state.
+
+HALTING:
+Machine stops computation.
+```
+
+Every accepting computation halts.
+
+Every rejecting computation halts.
+
+But not every halting computation necessarily accepts.
+
+## 25.11.4 Halting Problem
+
+An important question is:
+
+Can we construct an algorithm that determines whether an arbitrary Turing Machine will eventually halt on an arbitrary input?
+
+The answer is:
+
+NO.
+
+The general Halting Problem is undecidable.
+
+Formally:
+
+```text
+HALT_TM = {
+    <M,w> |
+    M halts on input w
+}
+```
+
+There is no Turing Machine decider that correctly determines membership in HALT_TM for every possible pair <M,w>.
+
+We will study the complete mathematical proof in:
+
+**Chapter 30 — Halting Problem and Diagonalization.**
+
+---
+
+# 25.12 INFINITE COMPUTATION
+
+## 25.12.1 Introduction
+
+A Turing Machine may execute forever without entering an accepting or rejecting state.
+
+This is called infinite computation.
+
+Example:
+
+```text
+q0 → q1 → q2 → q1 → q2 → q1 → q2 → ...
+```
+
+The machine continues indefinitely.
+
+## 25.12.2 Infinite Loop Example
+
+Consider a machine with:
+
+```text
+δ(q0, 0) = (q1, 0, R)
+
+δ(q1, 0) = (q0, 0, L)
+```
+
+The machine repeatedly moves between two states.
+
+ASCII:
+
+```text
+          +---------+
+          |         |
+          v         |
+         q0 ------> q1
+          ^         |
+          |         |
+          +---------+
+```
+
+If the machine repeatedly encounters the appropriate symbols, the computation may continue forever.
+
+## 25.12.3 Infinite Computation and Language Recognition
+
+Suppose a machine recognizes a language L.
+
+For an input w:
+
+Case 1:
+
+```text
+w ∈ L
+```
+
+The machine must eventually accept.
+
+Case 2:
+
+```text
+w ∉ L
+```
+
+The machine may:
+
+- Reject.
+- Run forever.
+
+This is the fundamental difference between a recognizer and a decider.
+
+## 25.12.4 Recognizer vs Decider
+
+| Property | Recognizer | Decider |
+|---|---|---|
+| Accepts valid inputs | Yes | Yes |
+| Rejects invalid inputs | May | Yes |
+| May run forever | Yes | No |
+| Halts on every input | No | Yes |
+
+A language is:
+
+- Turing-recognizable if some TM recognizes it.
+- Decidable if some TM decides it.
+
+Every decidable language is Turing-recognizable.
+
+The reverse is not true.
+
+Formally:
+
+```text
+DECIDABLE ⊂ Turing-RECOGNIZABLE
+```
+
+The inclusion is strict.
+
+---
+
+# ADVANCED MATHEMATICAL CONCEPTS
+
+The following concepts deepen the theoretical foundation of Chapter 25.
+
+## A. Configuration Transition Relation
+
+Let C be the set of all valid configurations of a Turing Machine.
+
+Define:
+
+```text
+⊢ ⊆ C × C
+```
+
+This relation describes a single computational step.
+
+If:
+
+```text
+C1 ⊢ C2
+```
+
+then C2 is obtained from C1 by applying exactly one valid transition.
+
+The reflexive transitive closure is:
+
+```text
+⊢*
+```
+
+Therefore:
+
+```text
+C1 ⊢* C2
+```
+
+means C2 is reachable from C1 after zero or more computational steps.
+
+This mathematical relation is essential for formal proofs.
+
+## B. Determinism
+
+A deterministic Turing Machine has at most one possible next configuration from any non-halting configuration.
+
+Therefore:
+
+```text
+C ⊢ C1
+```
+
+and:
+
+```text
+C ⊢ C2
+```
+
+imply:
+
+```text
+C1 = C2
+```
+
+This property guarantees that the computation path is unique.
+
+## C. Computation as a Sequence
+
+A computation can be represented as:
+
+```text
+C0 ⊢ C1 ⊢ C2 ⊢ C3 ⊢ ... 
+```
+
+Where:
+
+- C0 = Initial configuration.
+- C1 = Configuration after one transition.
+- C2 = Configuration after two transitions.
+- C3 = Configuration after three transitions.
+
+A computation may be:
+
+1. Finite and accepting.
+2. Finite and rejecting.
+3. Infinite.
+
+## D. Initial Configuration
+
+For an input:
+
+```text
+w = a1a2...an
+```
+
+The initial configuration contains:
+
+- Machine state q0.
+- Input w written on the tape.
+- Blank symbols elsewhere.
+- Head positioned over the first input symbol.
+
+For an empty input, the head initially scans a blank cell.
+
+---
+
+# IMPORTANT THEOREMS AND PROOFS
+
+## THEOREM 1 — Determinism of Computation
+
+Statement:
+
+For a deterministic Turing Machine, every configuration has at most one immediate successor configuration.
+
+Proof:
+
+1. Consider an arbitrary configuration C.
+2. C specifies the current state q.
+3. C specifies the symbol a currently scanned.
+4. The transition function is deterministic.
+5. Therefore, δ(q,a) has at most one defined result.
+6. Consequently, there can be at most one next state, written symbol, and head movement.
+
+Hence:
+
+```text
+Every configuration has at most
+one immediate successor.
+```
+
+Proved.
+
+## THEOREM 2 — Every Decidable Language Is Turing-Recognizable
+
+Statement:
+
+If a language L is decidable, then L is Turing-recognizable.
+
+Proof:
+
+Assume L is decidable.
+
+Then there exists a Turing Machine M that halts on every input.
+
+For every input w:
+
+- If w belongs to L, M accepts.
+- If w does not belong to L, M rejects.
+
+A recognizer only requires:
+
+- Acceptance for members.
+- Non-acceptance for nonmembers.
+
+Since M satisfies both requirements, M is also a recognizer.
+
+Therefore:
+
+```text
+DECIDABLE ⊆ Turing-RECOGNIZABLE
+```
+
+Proved.
+
+## THEOREM 3 — Deterministic Turing Machine Has a Unique Computation Path
+
+Statement:
+
+A deterministic Turing Machine has at most one computation path from any initial configuration.
+
+Proof:
+
+1. Let C0 be the initial configuration.
+2. Determinism guarantees at most one successor C1.
+3. From C1, determinism guarantees at most one successor C2.
+4. Repeating this reasoning establishes at most one successor at every step.
+5. Therefore, the entire computation sequence is uniquely determined.
+
+Hence, a deterministic Turing Machine has a unique computation path.
+
+Proved.
+
+---
+
+# COMPLETE WORKED EXAMPLE
+
+## Design a Turing Machine That Accepts Strings Ending in 1
+
+Language:
+
+```text
+L = {w ∈ {0,1}* | w ends in 1}
+```
+
+Examples:
+
+```text
+1       ACCEPT
+01      ACCEPT
+101     ACCEPT
+111     ACCEPT
+```
+
+Rejected:
+
+```text
+0       REJECT
+00      REJECT
+10      REJECT
+110     REJECT
+ε       REJECT
+```
+
+### Step 1 — Define the Machine
+
+```text
+Q = {q0, q1, qaccept, qreject}
+
+Σ = {0,1}
+
+Γ = {0,1,B}
+
+q0 = Initial state
+
+B = Blank
+
+F = {qaccept}
+```
+
+### Step 2 — Transition Table
+
+| State | Read | Write | Move | Next State |
+|---|---|---|---|---|
+| q0 | 0 | 0 | R | q0 |
+| q0 | 1 | 1 | R | q0 |
+| q0 | B | B | L | q1 |
+| q1 | 0 | 0 | R | qreject |
+| q1 | 1 | 1 | R | qaccept |
+
+### Step 3 — State Diagram
+
+```text
+                  0,0,R
+              +-----------+
+              |           |
+              v           |
+             q0 ----------+
+              |
+              | 1,1,R
+              |
+              +----------> q0
+
+             q0
+              |
+              | B,B,L
+              v
+             q1
+           /    \
+          /      \
+       0,0,R     1,1,R
+        /          \
+       v            v
+    qreject       qaccept
+```
+
+### Step 4 — Execute Input 101
+
+Initial tape:
+
+```text
++------+------+------+------+------+
+|  1   |  0   |  1   |  B   |  B   |
++------+------+------+------+------+
+   ^
+  q0
+```
+
+Execution:
+
+```text
+Step 1:
+Read 1
+Move right
+Remain in q0
+
+Step 2:
+Read 0
+Move right
+Remain in q0
+
+Step 3:
+Read 1
+Move right
+Remain in q0
+
+Step 4:
+Read B
+Move left
+Enter q1
+
+Step 5:
+Read 1
+Move right
+Enter qaccept
+```
+
+Result:
+
+```text
+INPUT: 101
+
+OUTPUT: ACCEPT
+```
+
+### Step 5 — Execute Input 100
+
+```text
+Read 1
+Read 0
+Read 0
+Read B
+Move left
+Enter q1
+Read 0
+Enter qreject
+```
+
+Result:
+
+```text
+INPUT: 100
+
+OUTPUT: REJECT
+```
+
+This example demonstrates the use of the tape, head movement, transition function, states, acceptance, and rejection.
+
+---
+
+# IMPORTANT DIFFERENCES FOR GATE AND PhD EXAMINATIONS
+
+| Concept | Meaning |
+|---|---|
+| State | Current computational condition |
+| Tape | Working memory |
+| Head | Reads and writes tape symbols |
+| Transition | One computational operation |
+| Configuration | Complete machine condition |
+| ID | Representation of an instantaneous configuration |
+| Acceptance | Entry into an accepting state |
+| Rejection | Entry into a rejecting state |
+| Halting | Computation stops |
+| Infinite computation | Computation never stops |
+| Recognizer | May loop on nonmembers |
+| Decider | Always halts |
+
+## Common Misconceptions
+
+1. Infinite tape does not imply infinite computation in finite time.
+2. Every halting computation is not necessarily accepting.
+3. Rejection is different from running forever.
+4. A recognizer does not necessarily halt on every input.
+5. A deterministic Turing Machine has at most one next transition.
+6. The input alphabet is contained in the tape alphabet.
+7. Blank symbols are not input symbols.
+8. An instantaneous description includes the current state and head position, not merely the tape contents.
+
+---
+
+# CHAPTER 25 — COMPLETE SUMMARY
+
+We have covered all 12 topics.
+
+| Topic | Subject | Status |
+|---|---|---|
+| 25.1 | Turing's Computational Model | Covered |
+| 25.2 | Formal Definition | Covered |
+| 25.3 | Seven-Tuple Representation | Covered |
+| 25.4 | Infinite Tape | Covered |
+| 25.5 | Read/Write Head | Covered |
+| 25.6 | Transition Functions | Covered |
+| 25.7 | Configurations | Covered |
+| 25.8 | Instantaneous Descriptions | Covered |
+| 25.9 | Acceptance | Covered |
+| 25.10 | Rejection | Covered |
+| 25.11 | Halting | Covered |
+| 25.12 | Infinite Computation | Covered |
+
+## Key Mathematical Notations
+
+```text
+M = (Q, Σ, Γ, δ, q0, B, F)
+
+δ : Q × Γ → Q × Γ × {L,R}
+
+Σ ⊆ Γ
+
+B ∈ Γ
+
+B ∉ Σ
+
+F ⊆ Q
+
+C1 ⊢ C2
+
+C1 ⊢* C2
+
+L(M) = {w ∈ Σ* | M accepts w}

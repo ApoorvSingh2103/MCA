@@ -1,0 +1,2051 @@
+# THEORY OF COMPUTATION
+# PHASE 9 — COMPUTATIONAL COMPLEXITY THEORY
+# CHAPTER 34 — FOUNDATIONS OF COMPLEXITY THEORY
+
+Level: PhD 1st Year → Advanced Research Level
+
+Prerequisites:
+- Discrete Mathematics
+- Algorithms and Data Structures
+- Mathematical Logic
+- Turing Machines
+- Computability Theory
+- Asymptotic Analysis
+
+Chapter 34 contains 10 topics:
+
+34.1 Computational Resources  
+34.2 Time Complexity  
+34.3 Space Complexity  
+34.4 Input-Size Analysis  
+34.5 Asymptotic Notation  
+34.6 Worst-Case Complexity  
+34.7 Average-Case Complexity  
+34.8 Best-Case Complexity  
+34.9 Computational Models  
+34.10 Complexity Measures  
+
+This chapter follows the uploaded syllabus. 000_TheoryOfComputation.txt
+
+============================================================
+1. INTRODUCTION TO COMPLEXITY THEORY
+============================================================
+
+1.1 What is Computational Complexity?
+
+Computational Complexity Theory is a branch of theoretical computer science that studies the resources required to solve computational problems.
+
+The two most fundamental resources are:
+
+1. Time
+2. Space
+
+Other resources include:
+
+3. Communication
+4. Randomness
+5. Energy
+6. Circuit size
+7. Parallel processing resources
+8. Query complexity
+
+The central objective is to understand how computational requirements grow as the input size increases.
+
+Consider two algorithms solving the same problem.
+
+Algorithm A:
+- Requires approximately n² operations.
+
+Algorithm B:
+- Requires approximately 2ⁿ operations.
+
+For small inputs, both algorithms might execute quickly.
+
+For large inputs, their performance becomes dramatically different.
+
+Example:
+
+Let n = 100.
+
+Algorithm A:
+
+n² = 100² = 10,000 operations.
+
+Algorithm B:
+
+2¹⁰⁰ ≈ 1.27 × 10³⁰ operations.
+
+Therefore, polynomial-time algorithms generally scale much better than exponential-time algorithms.
+
+IMPORTANT:
+
+Complexity theory does not primarily ask:
+
+"How many seconds does my computer require?"
+
+It asks:
+
+"How does the required computational resource grow with the input size?"
+
+============================================================
+1.2 HISTORY OF COMPUTATIONAL COMPLEXITY
+============================================================
+
+Important historical developments:
+
+1930s:
+- Alan Turing developed the Turing machine model.
+- Computability became a mathematical subject.
+
+1940s:
+- Development of electronic computers.
+- Practical interest in computational efficiency increased.
+
+1950s:
+- Formal algorithm analysis developed further.
+- Early investigations of computational resources.
+
+1960s:
+- Formal complexity classes emerged.
+- Time and space complexity became central research subjects.
+
+1965:
+- Juris Hartmanis and Richard Stearns published foundational work on computational complexity.
+
+1971:
+- Stephen Cook introduced the foundational NP-completeness result.
+- Leonid Levin independently developed related results.
+
+1970s onward:
+- Polynomial hierarchy
+- Space complexity
+- Circuit complexity
+- Randomized complexity
+- Communication complexity
+
+Modern research:
+- Quantum complexity
+- Fine-grained complexity
+- Parameterized complexity
+- Descriptive complexity
+- Proof complexity
+
+============================================================
+2. COMPUTATIONAL RESOURCES
+============================================================
+
+(Syllabus Topic 34.1)
+
+2.1 Definition
+
+A computational resource is a measurable quantity consumed by an algorithm during execution.
+
+Mathematically, we can describe an algorithm A using resource functions:
+
+T_A(n) = Time consumed by algorithm A.
+
+S_A(n) = Space consumed by algorithm A.
+
+Where:
+
+n = Input size.
+
+More generally:
+
+R_A(x) = Resource consumed by algorithm A on input x.
+
+For inputs of length n:
+
+R_A(n) = Maximum or expected resource consumption over inputs of length n, depending on the chosen complexity measure.
+
+2.2 Types of Computational Resources
+
+A. Time Resource
+
+Measures the number of computational steps.
+
+Examples:
+- Comparisons
+- Arithmetic operations
+- Memory accesses
+- Turing machine transitions
+
+B. Space Resource
+
+Measures the amount of memory required.
+
+Examples:
+- Variables
+- Arrays
+- Stack memory
+- Tape cells
+- Auxiliary storage
+
+C. Communication Resource
+
+Measures the number of bits exchanged between computational parties.
+
+Used in communication complexity.
+
+D. Randomness Resource
+
+Measures the random bits consumed by randomized algorithms.
+
+E. Circuit Resource
+
+Measures:
+- Circuit size
+- Circuit depth
+- Number of gates
+
+F. Query Resource
+
+Measures the number of queries made to an oracle or black-box function.
+
+2.3 Resource Consumption Diagram
+
+              INPUT
+                |
+                v
+        +----------------+
+        |   ALGORITHM    |
+        +----------------+
+                |
+       +--------+--------+
+       |                 |
+       v                 v
+   TIME COST         SPACE COST
+       |                 |
+       v                 v
+  Computation       Memory Usage
+       |                 |
+       +--------+--------+
+                |
+                v
+        RESOURCE ANALYSIS
+
+2.4 Resource Functions
+
+Suppose an algorithm performs:
+
+T(n) = 3n² + 5n + 10
+
+operations.
+
+For n = 10:
+
+T(10) = 3(100) + 5(10) + 10
+
+      = 300 + 50 + 10
+
+      = 360 operations.
+
+For n = 100:
+
+T(100) = 30000 + 500 + 10
+
+       = 30510 operations.
+
+The resource requirement increases with input size.
+
+2.5 Resource Bound
+
+A resource bound specifies the maximum permitted resource consumption.
+
+For example:
+
+T(n) = O(n²)
+
+means that the running time is bounded above by a constant multiple of n² for sufficiently large n.
+
+Similarly:
+
+S(n) = O(n)
+
+means that the space requirement grows at most linearly.
+
+============================================================
+3. TIME COMPLEXITY
+============================================================
+
+(Syllabus Topic 34.2)
+
+3.1 Definition
+
+Time complexity measures the number of computational steps performed by an algorithm as a function of input size.
+
+Mathematically:
+
+T_A : N → N
+
+Where:
+
+T_A(n) = Number of steps performed by algorithm A on an input of size n.
+
+The exact definition of a step depends on the computational model.
+
+3.2 Basic Time Complexity Examples
+
+Example 1: Constant Time
+
+Algorithm:
+
+READ x
+PRINT x
+
+Approximate operation count:
+
+T(n) = c
+
+Therefore:
+
+T(n) = O(1)
+
+Example 2: Linear Time
+
+Algorithm:
+
+FOR i = 1 TO n
+    PRINT i
+END
+
+The loop executes n times.
+
+T(n) = an + b
+
+Therefore:
+
+T(n) = O(n)
+
+Example 3: Quadratic Time
+
+Algorithm:
+
+FOR i = 1 TO n
+    FOR j = 1 TO n
+        PRINT i, j
+    END
+END
+
+Total iterations:
+
+n × n = n²
+
+Therefore:
+
+T(n) = O(n²)
+
+Example 4: Logarithmic Time
+
+Algorithm:
+
+i = n
+
+WHILE i > 1
+    i = i / 2
+END
+
+Sequence:
+
+n
+n/2
+n/4
+n/8
+...
+1
+
+After k iterations:
+
+n / 2^k = 1
+
+Therefore:
+
+2^k = n
+
+k = log₂ n
+
+Hence:
+
+T(n) = O(log n)
+
+3.3 Common Time Complexity Classes
+
+Complexity       Name
+---------------------------------
+O(1)             Constant
+O(log n)         Logarithmic
+O(n)             Linear
+O(n log n)       Linearithmic
+O(n²)            Quadratic
+O(n³)            Cubic
+O(n^k)           Polynomial
+O(2^n)           Exponential
+O(n!)            Factorial
+
+3.4 Growth Comparison
+
+Input size increases:
+
+       Computational Growth
+               |
+               v
+
+       O(1)       Very Slow
+       O(log n)   Slow
+       O(n)       Linear
+       O(n log n) Moderate
+       O(n²)      Quadratic
+       O(n³)      Cubic
+       O(2^n)     Exponential
+       O(n!)      Factorial
+
+3.5 Formal Definition of Time Complexity
+
+Consider a deterministic Turing machine M.
+
+Let:
+
+t_M(x) = Number of transitions performed by M on input x.
+
+Worst-case time complexity:
+
+T_M(n) = max { t_M(x) : |x| = n }
+
+For a machine that halts on every input, this maximum is defined for each input length n having at least one input.
+
+The time complexity measures the maximum number of transitions over all inputs of length n.
+
+3.6 Time Complexity of Recursive Algorithms
+
+Consider:
+
+T(n) = 2T(n/2) + n
+
+This recurrence describes an algorithm that:
+
+1. Divides the problem into two subproblems.
+2. Solves both recursively.
+3. Performs O(n) additional work.
+
+Using the Master Theorem:
+
+T(n) = aT(n/b) + f(n)
+
+Here:
+
+a = 2
+b = 2
+f(n) = n
+
+Calculate:
+
+n^(log_b a)
+
+= n^(log₂ 2)
+
+= n
+
+Therefore:
+
+T(n) = Θ(n log n)
+
+This is the recurrence associated with merge sort.
+
+============================================================
+4. SPACE COMPLEXITY
+============================================================
+
+(Syllabus Topic 34.3)
+
+4.1 Definition
+
+Space complexity measures the amount of memory required by an algorithm during computation.
+
+Mathematically:
+
+S_A(n) = Memory consumed by algorithm A for input size n.
+
+Space complexity includes:
+- Variables
+- Data structures
+- Temporary storage
+- Recursion stack
+- Auxiliary memory
+
+In standard complexity-theoretic analysis, the input is generally provided on a read-only input tape and is not counted as work space.
+
+4.2 Types of Space
+
+A. Input Space
+
+Memory occupied by the input representation.
+
+B. Auxiliary Space
+
+Additional memory required by the algorithm.
+
+C. Working Space
+
+Memory used during computation.
+
+D. Total Space
+
+Depending on the convention:
+
+Total Space = Input Space + Auxiliary Space.
+
+In formal complexity classes such as SPACE(f(n)), the input storage convention is normally excluded.
+
+4.3 Example: Constant Auxiliary Space
+
+Algorithm:
+
+SUM = 0
+
+FOR i = 1 TO n
+    SUM = SUM + i
+END
+
+Only two variables are required:
+
+SUM
+i
+
+Auxiliary space:
+
+S(n) = O(1)
+
+4.4 Example: Linear Space
+
+Algorithm:
+
+CREATE ARRAY A[n]
+
+FOR i = 0 TO n-1
+    A[i] = i
+END
+
+Array contains n elements.
+
+Therefore:
+
+S(n) = O(n)
+
+4.5 Example: Quadratic Space
+
+Algorithm:
+
+CREATE MATRIX A[n][n]
+
+Number of elements:
+
+n × n = n²
+
+Therefore:
+
+S(n) = O(n²)
+
+4.6 Space Complexity Diagram
+
+             INPUT
+               |
+               v
+       +----------------+
+       |   ALGORITHM    |
+       +----------------+
+               |
+               v
+       +----------------+
+       | WORKING MEMORY |
+       +----------------+
+               |
+       +-------+-------+
+       |       |       |
+       v       v       v
+    STACK   ARRAYS  VARIABLES
+       |       |       |
+       +-------+-------+
+               |
+               v
+        TOTAL WORK SPACE
+
+4.7 Time-Space Trade-off
+
+Sometimes an algorithm can reduce execution time by consuming additional memory.
+
+Example:
+
+Linear search:
+
+- Time: O(n)
+- Auxiliary space: O(1)
+
+Hash table lookup:
+
+- Expected time: O(1)
+- Additional storage: O(n)
+
+The second approach uses more memory but can provide faster searches under suitable assumptions.
+
+4.8 Important Theoretical Relationship
+
+For deterministic Turing machines:
+
+If a machine uses S(n) work-tape cells, its number of configurations is bounded by an expression of the form:
+
+C(n) ≤ |Q| × S(n) × |Γ|^S(n)
+
+where:
+
+Q = Set of states.
+
+Γ = Tape alphabet.
+
+S(n) = Work-space bound.
+
+The head position and contents of the work tape determine the configuration, along with the finite control state.
+
+This relationship becomes important when studying space complexity and configuration graphs.
+
+============================================================
+5. INPUT-SIZE ANALYSIS
+============================================================
+
+(Syllabus Topic 34.4)
+
+5.1 Definition
+
+Input-size analysis determines how the size of an input is represented mathematically.
+
+Complexity is measured relative to the encoded input length, not merely the numerical value represented by the input.
+
+This distinction is extremely important.
+
+5.2 Example: Unary Representation
+
+Consider integer:
+
+N = 8
+
+Unary representation:
+
+11111111
+
+Input length:
+
+|x| = 8
+
+Therefore:
+
+n = N
+
+5.3 Example: Binary Representation
+
+Integer:
+
+N = 8
+
+Binary representation:
+
+1000
+
+Input length:
+
+|x| = 4
+
+In general:
+
+Input length = floor(log₂ N) + 1
+
+for positive integers N.
+
+5.4 Comparison
+
+Integer N = 1000
+
+Unary:
+
+Input length = 1000
+
+Binary:
+
+Input length = 10
+
+The same integer has very different input sizes depending on its encoding.
+
+5.5 Why Input Encoding Matters
+
+Consider an algorithm that performs N iterations.
+
+If the input is unary:
+
+T(n) = O(n)
+
+This is polynomial time.
+
+If the input is binary:
+
+N may be approximately 2^n.
+
+Therefore:
+
+T(n) = O(2^n)
+
+This is exponential time relative to the binary input length.
+
+IMPORTANT:
+
+An algorithm polynomial in the numerical value of an input is not necessarily polynomial in the encoded input length.
+
+5.6 Multiple Input Variables
+
+Suppose an algorithm receives:
+
+A: length n
+
+B: length m
+
+Its input size is:
+
+N = n + m
+
+A complexity expression might be:
+
+T(n,m) = O(nm)
+
+If both lengths are equal:
+
+n = m
+
+Then:
+
+T(n) = O(n²)
+
+However, it is often more precise to retain both parameters.
+
+5.7 Graph Input Size
+
+For a graph:
+
+G = (V,E)
+
+Let:
+
+|V| = Number of vertices.
+
+|E| = Number of edges.
+
+Using an adjacency-list representation:
+
+Input size is approximately:
+
+O(|V| + |E|)
+
+Using an adjacency matrix:
+
+Input size is:
+
+O(|V|²)
+
+The representation changes the encoded input size.
+
+============================================================
+6. ASYMPTOTIC NOTATION
+============================================================
+
+(Syllabus Topic 34.5)
+
+6.1 Introduction
+
+Asymptotic notation describes the growth rate of functions as input size approaches infinity.
+
+It allows us to compare algorithms without depending on:
+- Processor speed
+- Programming language
+- Operating system
+- Hardware architecture
+- Constant implementation details
+
+The major notations are:
+
+1. Big-O
+2. Big-Omega
+3. Big-Theta
+4. Little-o
+5. Little-omega
+
+------------------------------------------------------------
+6.2 BIG-O NOTATION
+------------------------------------------------------------
+
+Definition:
+
+f(n) = O(g(n))
+
+if there exist positive constants c and n₀ such that:
+
+0 ≤ f(n) ≤ c g(n)
+
+for every n ≥ n₀.
+
+Mathematically:
+
+∃ c > 0, ∃ n₀ ≥ 0:
+
+∀ n ≥ n₀:
+
+f(n) ≤ c g(n)
+
+Meaning:
+
+g(n) is an asymptotic upper bound for f(n).
+
+Example:
+
+f(n) = 3n² + 5n + 7
+
+We want to prove:
+
+f(n) = O(n²)
+
+For n ≥ 1:
+
+n ≤ n²
+
+1 ≤ n²
+
+Therefore:
+
+3n² + 5n + 7
+
+≤ 3n² + 5n² + 7n²
+
+= 15n²
+
+Choose:
+
+c = 15
+
+n₀ = 1
+
+Therefore:
+
+f(n) = O(n²)
+
+------------------------------------------------------------
+6.3 BIG-OMEGA NOTATION
+------------------------------------------------------------
+
+Definition:
+
+f(n) = Ω(g(n))
+
+if there exist positive constants c and n₀ such that:
+
+f(n) ≥ c g(n)
+
+for all n ≥ n₀.
+
+Meaning:
+
+g(n) is an asymptotic lower bound for f(n).
+
+Example:
+
+f(n) = 3n² + 5n + 7
+
+Clearly:
+
+f(n) ≥ 3n²
+
+Therefore:
+
+f(n) = Ω(n²)
+
+------------------------------------------------------------
+6.4 BIG-THETA NOTATION
+------------------------------------------------------------
+
+Definition:
+
+f(n) = Θ(g(n))
+
+if there exist positive constants c₁, c₂ and n₀ such that:
+
+c₁g(n) ≤ f(n) ≤ c₂g(n)
+
+for all n ≥ n₀.
+
+Meaning:
+
+g(n) is a tight asymptotic bound.
+
+Example:
+
+f(n) = 3n² + 5n + 7
+
+We have:
+
+3n² ≤ f(n) ≤ 15n²
+
+for n ≥ 1.
+
+Therefore:
+
+f(n) = Θ(n²)
+
+IMPORTANT:
+
+Theta notation provides both an upper bound and a lower bound.
+
+------------------------------------------------------------
+6.5 LITTLE-O NOTATION
+------------------------------------------------------------
+
+Definition:
+
+f(n) = o(g(n))
+
+if:
+
+lim n→∞ f(n)/g(n) = 0
+
+Meaning:
+
+f(n) grows strictly slower than g(n).
+
+Example:
+
+n = o(n²)
+
+Because:
+
+lim n→∞ n/n²
+
+= lim n→∞ 1/n
+
+= 0
+
+Therefore:
+
+n = o(n²)
+
+------------------------------------------------------------
+6.6 LITTLE-OMEGA NOTATION
+------------------------------------------------------------
+
+Definition:
+
+f(n) = ω(g(n))
+
+if:
+
+lim n→∞ f(n)/g(n) = ∞
+
+Meaning:
+
+f(n) grows strictly faster than g(n).
+
+Example:
+
+n² = ω(n)
+
+Because:
+
+lim n→∞ n²/n
+
+= lim n→∞ n
+
+= ∞
+
+Therefore:
+
+n² = ω(n)
+
+6.7 Comparison of Asymptotic Notations
+
+Notation       Meaning
+------------------------------------------
+O(g(n))        Upper bound
+Ω(g(n))        Lower bound
+Θ(g(n))        Tight bound
+o(g(n))        Strictly smaller growth
+ω(g(n))        Strictly larger growth
+
+6.8 Growth Hierarchy
+
+For sufficiently large n:
+
+1 < log n < n < n log n < n² < n³ < 2^n < n!
+
+This is a standard asymptotic growth hierarchy.
+
+6.9 Important Properties
+
+Constant factors:
+
+O(5n) = O(n)
+
+Addition:
+
+O(f(n)) + O(g(n))
+
+= O(max(f(n),g(n)))
+
+Multiplication:
+
+O(f(n)) × O(g(n))
+
+= O(f(n)g(n))
+
+Polynomial dominance:
+
+n² + n + 1 = Θ(n²)
+
+Exponential dominance:
+
+n^k = o(2^n)
+
+for every fixed positive integer k.
+
+============================================================
+7. WORST-CASE COMPLEXITY
+============================================================
+
+(Syllabus Topic 34.6)
+
+7.1 Definition
+
+Worst-case complexity measures the maximum resource consumption among all valid inputs of a given size.
+
+Mathematically:
+
+T_worst(n) = max { T(x) : |x| = n }
+
+7.2 Example: Linear Search
+
+Array:
+
+[10, 20, 30, 40, 50]
+
+Search:
+
+50
+
+Comparisons:
+
+10 == 50? No.
+
+20 == 50? No.
+
+30 == 50? No.
+
+40 == 50? No.
+
+50 == 50? Yes.
+
+Total comparisons = 5.
+
+For an array of size n:
+
+T_worst(n) = n
+
+Therefore:
+
+T_worst(n) = O(n)
+
+7.3 Worst-Case Diagram
+
+Input Size = 5
+
+[10,20,30,40,50]
+
+Search = 50
+
+     |
+     v
+   Compare 10
+     |
+     v
+   Compare 20
+     |
+     v
+   Compare 30
+     |
+     v
+   Compare 40
+     |
+     v
+   Compare 50
+     |
+     v
+   FOUND
+
+Total = 5 comparisons.
+
+7.4 Advantages
+
+- Provides a guaranteed upper bound.
+- Does not depend on input probability.
+- Useful for real-time systems.
+- Important in theoretical complexity analysis.
+
+7.5 Disadvantages
+
+- May represent rare inputs.
+- Can overestimate typical execution time.
+- Sometimes does not describe practical performance.
+
+============================================================
+8. AVERAGE-CASE COMPLEXITY
+============================================================
+
+(Syllabus Topic 34.7)
+
+8.1 Definition
+
+Average-case complexity measures the expected resource consumption over a specified probability distribution of inputs.
+
+Mathematical definition:
+
+T_avg(n) = E[T(X)]
+
+Where X is a random input of size n.
+
+More explicitly:
+
+T_avg(n) = Σ P(x)T(x)
+
+where:
+
+P(x) = Probability of input x.
+
+T(x) = Running time on input x.
+
+IMPORTANT:
+
+Average-case complexity is meaningless unless the input distribution is specified.
+
+8.2 Example: Linear Search
+
+Suppose:
+
+Array contains n elements.
+
+Target is guaranteed to exist.
+
+Assume each position is equally likely to contain the target.
+
+Number of comparisons:
+
+1, 2, 3, ..., n
+
+Expected comparisons:
+
+T_avg(n) = (1 + 2 + ... + n)/n
+
+Using:
+
+1 + 2 + ... + n = n(n+1)/2
+
+Therefore:
+
+T_avg(n) = n(n+1)/(2n)
+
+T_avg(n) = (n+1)/2
+
+Hence:
+
+T_avg(n) = Θ(n)
+
+8.3 Example
+
+Array:
+
+[10, 20, 30, 40, 50]
+
+Possible target positions:
+
+Position 1 → 1 comparison
+
+Position 2 → 2 comparisons
+
+Position 3 → 3 comparisons
+
+Position 4 → 4 comparisons
+
+Position 5 → 5 comparisons
+
+Average:
+
+(1+2+3+4+5)/5
+
+= 15/5
+
+= 3 comparisons.
+
+8.4 Expected Running Time
+
+In probability theory:
+
+E[T] = Σ pᵢtᵢ
+
+For continuous distributions:
+
+E[T] = ∫ T(x)p(x)dx
+
+The discrete formula is generally used for finite input spaces.
+
+8.5 Average-Case Versus Expected Time
+
+These terms are closely related but are not always interchangeable.
+
+Average-case analysis:
+
+Usually considers an algorithm's expected cost under a distribution over inputs.
+
+Expected running time of a randomized algorithm:
+
+Considers randomness used internally by the algorithm, potentially for a fixed input.
+
+Both may involve expectation, but the source of randomness differs.
+
+============================================================
+9. BEST-CASE COMPLEXITY
+============================================================
+
+(Syllabus Topic 34.8)
+
+9.1 Definition
+
+Best-case complexity measures the minimum resource consumption among all valid inputs of a particular size.
+
+Mathematical definition:
+
+T_best(n) = min { T(x) : |x| = n }
+
+9.2 Example: Linear Search
+
+Array:
+
+[10, 20, 30, 40, 50]
+
+Search:
+
+10
+
+Only one comparison is needed.
+
+Therefore:
+
+T_best(n) = 1
+
+Hence:
+
+T_best(n) = Θ(1)
+
+9.3 Comparison
+
+Array:
+
+[10,20,30,40,50]
+
+Search = 10:
+
+Best case = 1 comparison.
+
+Search = 30:
+
+Intermediate case = 3 comparisons.
+
+Search = 50:
+
+Worst case = 5 comparisons.
+
+9.4 Comparison Table
+
+Case          Comparisons
+--------------------------------
+Best          1
+Average       3
+Worst         5
+
+For n elements:
+
+Best = Θ(1)
+
+Average = Θ(n)
+
+Worst = Θ(n)
+
+9.5 Important Observation
+
+Best-case complexity does not guarantee that every execution will be fast.
+
+It only describes the most favorable valid input.
+
+Therefore, best-case complexity is generally insufficient for evaluating an algorithm's overall performance.
+
+============================================================
+10. COMPUTATIONAL MODELS
+============================================================
+
+(Syllabus Topic 34.9)
+
+10.1 Introduction
+
+A computational model is an abstract mathematical representation of how computation takes place.
+
+Complexity analysis requires a model because the meaning of one computational step depends on the machine.
+
+Different computational models may produce different complexity bounds.
+
+10.2 Major Computational Models
+
+1. Turing Machine
+2. Multi-Tape Turing Machine
+3. Random Access Machine
+4. Boolean Circuit Model
+5. Parallel Computation Model
+6. Probabilistic Turing Machine
+7. Quantum Turing Machine
+
+------------------------------------------------------------
+10.3 TURING MACHINE MODEL
+------------------------------------------------------------
+
+A Turing machine consists of:
+
+- Finite control
+- Read/write tape
+- Tape head
+- Transition function
+
+ASCII diagram:
+
+       +------------------+
+       |   FINITE CONTROL |
+       +------------------+
+                |
+                v
+    +---+---+---+---+---+---+
+    | 0 | 1 | 0 | 1 | B | B |
+    +---+---+---+---+---+---+
+                ^
+                |
+             HEAD
+
+The machine reads a symbol, changes its state, writes a symbol, and moves its head.
+
+Time complexity:
+
+Number of transitions.
+
+Space complexity:
+
+Number of distinct work-tape cells visited, under the standard space convention.
+
+------------------------------------------------------------
+10.4 MULTITAPE TURING MACHINE
+------------------------------------------------------------
+
+A multitape Turing machine has multiple tapes and corresponding heads.
+
+Diagram:
+
+Tape 1:
++---+---+---+---+---+
+| 0 | 1 | 0 | 1 | B |
++---+---+---+---+---+
+        ^
+
+Tape 2:
++---+---+---+---+---+
+| A | B | C | B | B |
++---+---+---+---+---+
+            ^
+
+Tape 3:
++---+---+---+---+---+
+| X | Y | B | B | B |
++---+---+---+---+---+
+    ^
+
+Multiple tapes can simplify algorithm design.
+
+A multitape Turing machine can be simulated by a single-tape Turing machine with polynomial overhead; a standard simulation gives quadratic time overhead.
+
+Therefore, polynomial-time computability is invariant under this standard change of machine model.
+
+However, exact running times can differ.
+
+------------------------------------------------------------
+10.5 RANDOM ACCESS MACHINE (RAM)
+------------------------------------------------------------
+
+RAM model assumes:
+
+- Random-access memory
+- Registers
+- Arithmetic operations
+- Memory addressing
+
+Example:
+
+A[i] = A[i] + 1
+
+In a common unit-cost RAM model, accessing an array element and performing a basic operation are treated as constant-time operations.
+
+However, this assumption requires care.
+
+For arbitrary-precision integers, arithmetic cost depends on operand bit length.
+
+Therefore, unit-cost RAM and bit-cost models can yield different complexity bounds.
+
+------------------------------------------------------------
+10.6 BOOLEAN CIRCUIT MODEL
+------------------------------------------------------------
+
+A Boolean circuit computes a Boolean function using logic gates.
+
+Example:
+
+f(a,b) = a AND b
+
+Diagram:
+
+a --------\
+           AND -------- f
+b --------/
+
+Circuit complexity studies:
+
+- Circuit size
+- Circuit depth
+- Number of gates
+- Gate types
+
+------------------------------------------------------------
+10.7 PARALLEL COMPUTATION MODEL
+------------------------------------------------------------
+
+Parallel computation uses multiple processors simultaneously.
+
+Example:
+
+Suppose n numbers must be added.
+
+A sequential algorithm may use:
+
+O(n) time.
+
+A balanced parallel addition tree can use:
+
+O(log n) depth with sufficient processors.
+
+Diagram:
+
+          a1   a2   a3   a4
+           \   /     \   /
+           SUM       SUM
+              \       /
+                SUM
+
+The total number of operations and parallel depth are different measures.
+
+------------------------------------------------------------
+10.8 PROBABILISTIC COMPUTATION MODEL
+------------------------------------------------------------
+
+A probabilistic Turing machine has access to random choices.
+
+Its computation can follow multiple possible paths.
+
+Diagram:
+
+             INPUT
+               |
+               v
+        RANDOM CHOICE
+           /       \
+          /         \
+         v           v
+      PATH A       PATH B
+         |           |
+         v           v
+      ACCEPT       REJECT
+
+Complexity analysis can consider:
+- Expected running time
+- Error probability
+- Number of random bits
+
+------------------------------------------------------------
+10.9 QUANTUM COMPUTATION MODEL
+------------------------------------------------------------
+
+Quantum computation uses quantum states and quantum operations.
+
+A qubit is represented as:
+
+|ψ⟩ = α|0⟩ + β|1⟩
+
+where:
+
+|α|² + |β|² = 1
+
+Quantum complexity studies computational resources required by quantum algorithms.
+
+Detailed quantum complexity will be studied in Chapter 45.
+
+============================================================
+11. COMPLEXITY MEASURES
+============================================================
+
+(Syllabus Topic 34.10)
+
+11.1 Definition
+
+A complexity measure is a mathematical function used to quantify the computational resources consumed by a machine.
+
+11.2 Time Measure
+
+T_M(x) = Number of transitions performed by machine M on input x.
+
+11.3 Space Measure
+
+S_M(x) = Number of work-tape cells visited by machine M on input x.
+
+11.4 Time Complexity Function
+
+T_M(n) = max {T_M(x) : |x| = n}
+
+11.5 Space Complexity Function
+
+S_M(n) = max {S_M(x) : |x| = n}
+
+11.6 Important Complexity Measures
+
+Measure             Description
+-------------------------------------------------
+Time                Number of computational steps
+Space               Memory usage
+Circuit size        Number of logic gates
+Circuit depth       Longest gate path
+Communication       Bits exchanged
+Randomness          Random bits consumed
+Query complexity    Number of oracle queries
+Parallel time       Number of parallel rounds
+
+11.7 Complexity Measure Properties
+
+Two important theoretical properties are:
+
+A. Monotonicity
+
+A resource bound is often required to be nondecreasing.
+
+For example:
+
+f(n+1) ≥ f(n)
+
+This makes the mathematical analysis more manageable.
+
+B. Constructibility
+
+A resource bound should be computationally manageable when defining certain complexity classes.
+
+For example, space-constructible functions play an important role in space hierarchy theorems.
+
+11.8 Time-Space Relationship
+
+For a deterministic computation that halts and uses S(n) work-tape cells, the number of configurations is bounded by approximately:
+
+C(n) ≤ |Q| × S(n) × |Γ|^S(n)
+
+If the machine repeats a configuration, deterministic future computation repeats as well.
+
+Therefore, a halting deterministic computation cannot repeat a configuration.
+
+This gives a relationship between space and the maximum possible running time of a halting computation.
+
+============================================================
+12. IMPORTANT MATHEMATICAL THEOREMS
+============================================================
+
+THEOREM 1 — TIME COMPLEXITY OF NESTED LOOPS
+
+Statement:
+
+Two nested loops, each executing n iterations, perform Θ(n²) iterations.
+
+Proof:
+
+Outer loop executes:
+
+n times.
+
+For every outer iteration, inner loop executes:
+
+n times.
+
+Total:
+
+n × n = n².
+
+Therefore:
+
+T(n) = Θ(n²).
+
+Q.E.D.
+
+------------------------------------------------------------
+
+THEOREM 2 — LOGARITHMIC COMPLEXITY OF REPEATED HALVING
+
+Statement:
+
+An algorithm that repeatedly halves a positive integer n until it becomes 1 performs Θ(log n) iterations.
+
+Proof:
+
+After k iterations:
+
+n / 2^k ≤ 1
+
+Therefore:
+
+2^k ≥ n
+
+Taking logarithms:
+
+k ≥ log₂ n
+
+The number of iterations is proportional to log₂ n.
+
+Therefore:
+
+T(n) = Θ(log n).
+
+Q.E.D.
+
+------------------------------------------------------------
+
+THEOREM 3 — DOMINANCE OF EXPONENTIAL FUNCTIONS
+
+Statement:
+
+For every fixed positive integer k:
+
+n^k = o(2^n)
+
+Proof:
+
+Consider:
+
+lim n→∞ n^k / 2^n
+
+The ratio of consecutive terms is:
+
+[(n+1)^k / 2^(n+1)] / [n^k / 2^n]
+
+= (1/2)(1 + 1/n)^k
+
+As n approaches infinity:
+
+(1/2)(1 + 1/n)^k → 1/2
+
+Since the limiting ratio is less than 1, the sequence converges to zero.
+
+Therefore:
+
+lim n→∞ n^k/2^n = 0
+
+Hence:
+
+n^k = o(2^n).
+
+Q.E.D.
+
+------------------------------------------------------------
+
+THEOREM 4 — LINEAR SEARCH COMPLEXITY
+
+Statement:
+
+The worst-case time complexity of linear search over an array of n elements is Θ(n).
+
+Proof:
+
+In the worst case, the target is:
+- At the final position, or
+- Not present in the array.
+
+The algorithm examines all n elements.
+
+Upper bound:
+
+T(n) ≤ cn
+
+Lower bound:
+
+T(n) ≥ n
+
+for a suitable worst-case input.
+
+Therefore:
+
+T(n) = Θ(n).
+
+Q.E.D.
+
+============================================================
+13. ADVANCED CONCEPTS
+============================================================
+
+13.1 Uniform Versus Non-Uniform Complexity
+
+Uniform complexity:
+
+A single algorithm or machine handles all input lengths.
+
+Non-uniform complexity:
+
+Different computational circuits may be used for different input lengths.
+
+This distinction becomes particularly important in circuit complexity.
+
+13.2 Exact Complexity Versus Asymptotic Complexity
+
+Exact complexity:
+
+T(n) = 3n² + 5n + 10
+
+Asymptotic complexity:
+
+T(n) = Θ(n²)
+
+Exact complexity retains detailed operation counts.
+
+Asymptotic complexity focuses on long-term growth.
+
+13.3 Amortized Complexity
+
+Amortized analysis studies the average cost per operation over a sequence of operations.
+
+It does not necessarily assume a probability distribution.
+
+Example:
+
+Dynamic array insertion.
+
+Most insertions require constant time.
+
+Occasionally, resizing requires linear time.
+
+However, the amortized cost per insertion is O(1).
+
+13.4 Output-Sensitive Complexity
+
+Some algorithms have running time dependent on both input size and output size.
+
+For example:
+
+T(n,k) = O(n log n + k)
+
+where k is the output size.
+
+13.5 Fine-Grained Complexity
+
+Fine-grained complexity studies more precise running-time bounds.
+
+Instead of asking whether an algorithm is polynomial, it investigates distinctions such as:
+
+O(n²)
+
+versus
+
+O(n²/log n)
+
+or
+
+O(n³)
+
+versus
+
+O(n³/log n).
+
+It also studies conditional lower bounds based on conjectures such as the Strong Exponential Time Hypothesis.
+
+============================================================
+14. PRACTICAL COMPUTATIONAL EXAMPLES
+============================================================
+
+EXAMPLE 1 — LINEAR SEARCH
+
+Input:
+
+A = [5, 10, 15, 20, 25]
+
+Target = 20
+
+Algorithm:
+
+FOR i = 0 TO n-1
+    IF A[i] == target
+        RETURN i
+    END
+END
+
+Execution:
+
+5 == 20? NO
+
+10 == 20? NO
+
+15 == 20? NO
+
+20 == 20? YES
+
+Comparisons = 4.
+
+Best case:
+
+Θ(1)
+
+Worst case:
+
+Θ(n)
+
+Average case under uniform successful-search positions:
+
+Θ(n)
+
+------------------------------------------------------------
+
+EXAMPLE 2 — BINARY SEARCH
+
+Sorted array:
+
+[10,20,30,40,50,60,70]
+
+Target = 60
+
+Step 1:
+
+Middle element = 40
+
+60 > 40
+
+Search right half.
+
+Step 2:
+
+Middle element = 60
+
+FOUND.
+
+Time complexity:
+
+Best case = Θ(1)
+
+Worst case = Θ(log n)
+
+Auxiliary space:
+
+Iterative implementation = Θ(1)
+
+Recursive implementation = Θ(log n) stack space.
+
+------------------------------------------------------------
+
+EXAMPLE 3 — BUBBLE SORT
+
+Algorithm:
+
+FOR i = 0 TO n-1
+    FOR j = 0 TO n-i-2
+        IF A[j] > A[j+1]
+            SWAP A[j], A[j+1]
+        END
+    END
+END
+
+Worst-case comparisons:
+
+(n-1) + (n-2) + ... + 1
+
+= n(n-1)/2
+
+= (n²-n)/2
+
+Therefore:
+
+Θ(n²)
+
+Space complexity:
+
+Θ(1) auxiliary space.
+
+============================================================
+15. COMMON MISCONCEPTIONS
+============================================================
+
+1. Big-O always means worst case.
+
+Incorrect.
+
+Big-O represents an asymptotic upper bound. It can describe different cases depending on the function being analyzed.
+
+2. Big-Theta and Big-O are identical.
+
+Incorrect.
+
+Theta is a tight asymptotic bound, while Big-O is an upper bound.
+
+3. Average-case complexity always means half the worst-case complexity.
+
+Incorrect.
+
+Average complexity depends on the input distribution.
+
+4. Space complexity always includes input storage.
+
+Incorrect.
+
+Standard work-space complexity generally excludes the read-only input representation.
+
+5. An algorithm with O(n²) complexity is always slower than one with O(n).
+
+Not necessarily for small inputs.
+
+Constants and implementation details affect practical performance.
+
+6. Every polynomial-time algorithm is practically efficient.
+
+Incorrect.
+
+An O(n^100) algorithm is polynomial but may be computationally impractical.
+
+7. Time complexity always measures seconds.
+
+Incorrect.
+
+In classical theoretical analysis, it generally counts abstract computational steps.
+
+============================================================
+16. APPLICATIONS OF COMPLEXITY THEORY
+============================================================
+
+Complexity theory is fundamental in:
+
+1. Algorithm design
+2. Database optimization
+3. Compiler optimization
+4. Cryptography
+5. Artificial intelligence
+6. Machine learning
+7. Operating systems
+8. Network algorithms
+9. Distributed computing
+10. Formal verification
+11. Quantum computing
+12. Computational biology
+
+Example:
+
+Cryptography relies on computational hardness assumptions.
+
+An encryption scheme may be designed so that certain attacks require computational resources believed to be infeasible.
+
+Complexity theory provides mathematical tools to study these assumptions.
+
+============================================================
+17. COMPLETE CHAPTER SUMMARY
+============================================================
+
+Chapter 34 introduced the mathematical foundations of computational complexity.
+
+Important concepts:
+
+1. Computational resources quantify the cost of computation.
+
+2. Time complexity measures computational steps.
+
+3. Space complexity measures working memory.
+
+4. Input-size analysis determines how input length is represented.
+
+5. Asymptotic notation describes growth rates.
+
+6. Worst-case complexity measures maximum resource consumption.
+
+7. Average-case complexity measures expected resource consumption under a distribution.
+
+8. Best-case complexity measures minimum resource consumption.
+
+9. Computational models provide abstract representations of machines.
+
+10. Complexity measures quantify computational resources.
+
+IMPORTANT FORMULAS:
+
+Time complexity:
+
+T(n) = Number of computational steps.
+
+Space complexity:
+
+S(n) = Number of work-space cells.
+
+Worst case:
+
+T_worst(n) = max T(x)
+
+Average case:
+
+T_avg(n) = Σ P(x)T(x)
+
+Best case:
+
+T_best(n) = min T(x)
+
+Big-O:
+
+f(n) ≤ cg(n)
+
+Big-Omega:
+
+f(n) ≥ cg(n)
+
+Big-Theta:
+
+c₁g(n) ≤ f(n) ≤ c₂g(n)
+
+Little-o:
+
+lim f(n)/g(n) = 0
+
+Little-omega:
+
+lim f(n)/g(n) = ∞
+
+============================================================
+18. CHAPTER 34 COMPLETION STATUS
+============================================================
+
+Chapter: 34 — Foundations of Complexity Theory
+
+| Topic | Status |
+|---|---|
+| 34.1 Computational Resources | Completed |
+| 34.2 Time Complexity | Completed |
+| 34.3 Space Complexity | Completed |
+| 34.4 Input-Size Analysis | Completed |
+| 34.5 Asymptotic Notation | Completed |
+| 34.6 Worst-Case Complexity | Completed |
+| 34.7 Average-Case Complexity | Completed |
+| 34.8 Best-Case Complexity | Completed |
+| 34.9 Computational Models | Completed |
+| 34.10 Complexity Measures | Completed |
+

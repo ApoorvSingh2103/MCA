@@ -1,0 +1,1422 @@
+# CHAPTER 31 — REDUCTION THEORY
+## THEORY OF COMPUTATION — PhD MASTER COURSE
+
+Phase: 8 — Computability Theory  
+Chapter: 31 of 50  
+Level: PhD 1st Year → Advanced Research Level  
+Prerequisite:
+- Chapter 29 — Decidability and Undecidability
+- Chapter 30 — Halting Problem and Diagonalization
+
+This chapter contains 10 topics (31.1–31.10), following your uploaded syllabus. 000_TheoryOfComputation.txt
+
+============================================================
+CHAPTER 31 — COMPLETE TOPIC STRUCTURE
+============================================================
+
+31.1 Reduction Fundamentals
+
+31.2 Mapping Reductions
+
+31.3 Many-One Reductions
+
+31.4 Turing Reductions
+
+31.5 One-One Reductions
+
+31.6 Reduction Direction
+
+31.7 Undecidability Proofs
+
+31.8 Completeness Under Reductions
+
+31.9 Reduction Between Languages
+
+31.10 Advanced Reduction Techniques
+
+============================================================
+31.1 REDUCTION FUNDAMENTALS
+============================================================
+
+1. INTRODUCTION
+
+Reduction is one of the most important concepts in theoretical computer science.
+
+The fundamental idea is:
+
+If we can solve one problem using a solution to another problem, then we can establish a computational relationship between those problems.
+
+This relationship is called a reduction.
+
+Reduction allows us to:
+- Prove that a problem is undecidable.
+- Prove that a problem is computationally hard.
+- Compare computational problems.
+- Transfer known results between problems.
+- Establish completeness.
+- Classify problems by computational difficulty.
+
+2. REAL-WORLD ANALOGY
+
+Suppose we have two problems:
+
+Problem A: Determine whether a given number is even.
+
+Problem B: Determine whether a given number is divisible by 2.
+
+These problems are essentially equivalent.
+
+We can transform an instance of A into an instance of B.
+
+Therefore, solving B allows us to solve A.
+
+This is a simple example of problem transformation.
+
+3. FORMAL DEFINITION
+
+Let:
+
+A ⊆ Σ*
+
+B ⊆ Γ*
+
+A reduction from A to B is a computational transformation that converts instances of A into instances of B while preserving the answer according to a specified correctness condition.
+
+For a computable many-one reduction, there exists a total computable function:
+
+f : Σ* → Γ*
+
+such that:
+
+x ∈ A ⇔ f(x) ∈ B
+
+Notation:
+
+A ≤m B
+
+This means:
+
+A is many-one reducible to B.
+
+IMPORTANT:
+
+If B is decidable, then A is also decidable.
+
+Why?
+
+Because we can transform an instance of A into an instance of B and use the decider for B.
+
+4. ASCII DIAGRAM
+
+       INPUT INSTANCE
+             |
+             v
+       PROBLEM A
+             |
+             v
+      COMPUTABLE f(x)
+             |
+             v
+       PROBLEM B
+             |
+             v
+       SOLUTION OF B
+             |
+             v
+       SOLUTION OF A
+
+
+5. BASIC REDUCTION PRINCIPLE
+
+Suppose:
+
+A ≤m B
+
+And B is decidable.
+
+Then:
+
+A is decidable.
+
+The reverse implication is not generally valid.
+
+Similarly:
+
+If A is undecidable and A ≤m B, then B must be undecidable.
+
+This is one of the most important principles in computability theory.
+
+6. EXAMPLE
+
+Suppose:
+
+A = {x | x is an even integer}
+
+B = {x | x is divisible by 2}
+
+Define:
+
+f(x) = x
+
+Then:
+
+x ∈ A ⇔ f(x) ∈ B
+
+Therefore:
+
+A ≤m B
+
+============================================================
+31.2 MAPPING REDUCTIONS
+============================================================
+
+1. INTRODUCTION
+
+Mapping reduction is a computable transformation between decision problems.
+
+It is also called computable many-one reduction.
+
+The basic idea is to transform one problem into another using a single computable function.
+
+2. FORMAL DEFINITION
+
+Let A and B be languages.
+
+A is mapping reducible to B if there exists a total computable function:
+
+f : Σ* → Γ*
+
+such that:
+
+x ∈ A ⇔ f(x) ∈ B
+
+Notation:
+
+A ≤m B
+
+The function f is called a reduction function.
+
+3. ASCII DIAGRAM
+
+       STRING x
+           |
+           v
+     COMPUTABLE
+      FUNCTION
+        f(x)
+           |
+           v
+     STRING f(x)
+           |
+           v
+     MEMBERSHIP IN B
+           |
+       +---+---+
+       |       |
+      YES      NO
+       |       |
+       v       v
+      x∈A     x∉A
+
+4. EXAMPLE: REDUCING A LANGUAGE TO THE HALTING PROBLEM
+
+Define:
+
+HALT_TM = {<M,w> | Turing machine M halts on input w}
+
+Consider the language:
+
+A = {<M,w> | M halts on input w}
+
+Clearly:
+
+A = HALT_TM
+
+Define:
+
+f(<M,w>) = <M,w>
+
+Then:
+
+<M,w> ∈ A ⇔ f(<M,w>) ∈ HALT_TM
+
+Therefore:
+
+A ≤m HALT_TM
+
+This is a trivial reduction because both problems are identical.
+
+A more meaningful example is developed in Section 31.7.
+
+5. IMPORTANT THEOREM
+
+THEOREM:
+
+If:
+
+A ≤m B
+
+And B is decidable, then A is decidable.
+
+PROOF:
+
+Assume B has a decider D.
+
+We construct a decider D' for A.
+
+Algorithm:
+
+1. Receive input x.
+2. Compute f(x).
+3. Run D on f(x).
+4. If D accepts, accept.
+5. If D rejects, reject.
+
+Because:
+
+- f is total computable.
+- D always halts.
+
+D' always halts.
+
+Furthermore:
+
+x ∈ A ⇔ f(x) ∈ B
+
+Therefore, D' correctly decides A.
+
+Hence:
+
+A is decidable.
+
+Q.E.D.
+
+COROLLARY:
+
+If A is undecidable and:
+
+A ≤m B
+
+Then B is undecidable.
+
+============================================================
+31.3 MANY-ONE REDUCTIONS
+============================================================
+
+1. INTRODUCTION
+
+Many-one reduction is another name commonly used for mapping reduction.
+
+It is called many-one because one instance of the original problem is transformed into exactly one instance of the target problem.
+
+2. FORMAL DEFINITION
+
+A ≤m B if there exists a total computable function f such that:
+
+x ∈ A ⇔ f(x) ∈ B
+
+The same transformation function must work for every input.
+
+3. EXAMPLE
+
+Consider:
+
+A = {0, 2, 4, 6, 8, ...}
+
+B = {0, 1, 2, 3, 4, ...}
+
+Define:
+
+f(x) = |x|
+
+For integer inputs:
+
+x is even ⇔ |x| is even.
+
+However, this does not establish reduction to B as defined, because B contains every nonnegative integer.
+
+A correct simple reduction can instead use:
+
+f(x) = 0 if x is even
+f(x) = 1 if x is odd
+
+Then:
+
+x ∈ A ⇔ f(x) ∈ B
+
+But because both 0 and 1 belong to B, this function is incorrect.
+
+This illustrates an important principle:
+
+A reduction must preserve both positive and negative instances.
+
+4. PROPERTIES
+
+If:
+
+A ≤m B
+
+Then:
+
+1. B being decidable implies A is decidable.
+2. B being recognizable implies A is recognizable.
+3. If A is undecidable, B is undecidable.
+4. If A is not recursively enumerable, B cannot be recursively enumerable.
+
+The last property follows because the computable preimage of a recognizable language is recognizable.
+
+5. TRANSITIVITY
+
+If:
+
+A ≤m B
+
+And:
+
+B ≤m C
+
+Then:
+
+A ≤m C
+
+PROOF:
+
+Suppose:
+
+f reduces A to B.
+
+g reduces B to C.
+
+Define:
+
+h(x) = g(f(x))
+
+Then:
+
+x ∈ A
+
+⇔ f(x) ∈ B
+
+⇔ g(f(x)) ∈ C
+
+Therefore:
+
+A ≤m C.
+
+Q.E.D.
+
+============================================================
+31.4 TURING REDUCTIONS
+============================================================
+
+1. INTRODUCTION
+
+Mapping reductions use a single computable transformation.
+
+Turing reductions are more powerful.
+
+A Turing reduction allows one problem to be solved using an oracle for another problem.
+
+An oracle is an abstract computational device that instantly answers membership queries about a language.
+
+2. FORMAL DEFINITION
+
+A language A is Turing reducible to language B if a Turing machine with an oracle for B can decide A.
+
+Notation:
+
+A ≤T B
+
+The oracle machine can:
+- Ask whether a string belongs to B.
+- Receive YES or NO.
+- Continue computation.
+- Make multiple oracle queries.
+- Adapt later queries based on earlier answers.
+
+3. ASCII DIAGRAM
+
+             INPUT x
+                |
+                v
+          ORACLE MACHINE
+                |
+                v
+          QUERY 1 TO B
+                |
+          +-----+-----+
+          |           |
+         YES          NO
+          |           |
+          +-----+-----+
+                |
+                v
+          QUERY 2 TO B
+                |
+                v
+          COMPUTATION
+                |
+                v
+           FINAL ANSWER
+
+
+4. EXAMPLE
+
+Suppose:
+
+B = A language with a membership oracle.
+
+An oracle machine can ask:
+
+Is x₁ ∈ B?
+
+Is x₂ ∈ B?
+
+Is x₃ ∈ B?
+
+Based on the answers, it determines whether the original input belongs to A.
+
+5. MAPPING VS TURING REDUCTION
+
+Mapping reduction:
+
+A single computable transformation.
+
+Turing reduction:
+
+An algorithm may make multiple adaptive oracle queries.
+
+Therefore:
+
+A ≤m B implies A ≤T B.
+
+However, the converse is not generally true.
+
+6. IMPORTANT THEOREM
+
+If:
+
+A ≤T B
+
+And B is decidable,
+
+Then A is decidable.
+
+PROOF:
+
+Replace every oracle query to B with the decider for B.
+
+Since the decider always halts, every oracle query can be answered effectively.
+
+The resulting machine decides A.
+
+Hence proved.
+
+============================================================
+31.5 ONE-ONE REDUCTIONS
+============================================================
+
+1. INTRODUCTION
+
+A one-one reduction is a special type of computable many-one reduction.
+
+The transformation must be injective.
+
+That means different inputs must produce different outputs.
+
+2. FORMAL DEFINITION
+
+A language A is one-one reducible to B if there exists a total computable injective function:
+
+f : Σ* → Γ*
+
+such that:
+
+x ∈ A ⇔ f(x) ∈ B
+
+Notation:
+
+A ≤1 B
+
+3. INJECTIVE FUNCTION
+
+A function f is injective if:
+
+f(x₁) = f(x₂)
+
+implies:
+
+x₁ = x₂
+
+Example:
+
+f(x) = 2x
+
+For integers, this is injective.
+
+4. ASCII DIAGRAM
+
+       INPUTS
+        |
+     +--+--+
+     |     |
+     x1    x2
+     |     |
+     v     v
+     f(x1) f(x2)
+     |     |
+     v     v
+    OUTPUT1 OUTPUT2
+
+    OUTPUT1 ≠ OUTPUT2
+
+5. RELATIONSHIP
+
+Every one-one reduction is a many-one reduction.
+
+Therefore:
+
+A ≤1 B implies A ≤m B.
+
+However, a many-one reduction need not be one-one.
+
+6. IMPORTANCE
+
+One-one reductions are useful in:
+- Computability theory.
+- Classification of undecidable sets.
+- Turing degree-related investigations.
+- Structural analysis of recursively enumerable languages.
+
+============================================================
+31.6 REDUCTION DIRECTION
+============================================================
+
+This is one of the most important topics in reduction theory.
+
+Many students understand the definition but make mistakes when choosing the direction of a reduction.
+
+1. BASIC PRINCIPLE
+
+Suppose we want to prove that B is undecidable.
+
+We already know that A is undecidable.
+
+We must establish:
+
+A ≤m B
+
+NOT:
+
+B ≤m A
+
+2. WHY?
+
+Because:
+
+A ≤m B
+
+means that if B were decidable, then A would also be decidable.
+
+But A is already known to be undecidable.
+
+Therefore, B cannot be decidable.
+
+3. ASCII DIAGRAM
+
+       KNOWN UNDECIDABLE
+             |
+             v
+          PROBLEM A
+             |
+             | Reduction
+             v
+          PROBLEM B
+             |
+             v
+      TARGET UNDECIDABLE
+         TO BE PROVED
+
+
+4. FORMAL LOGIC
+
+Given:
+
+A is undecidable.
+
+A ≤m B.
+
+Assume for contradiction:
+
+B is decidable.
+
+Since:
+
+A ≤m B
+
+A must be decidable.
+
+This contradicts the assumption that A is undecidable.
+
+Therefore:
+
+B is undecidable.
+
+5. COMMON MISTAKE
+
+Suppose:
+
+A is undecidable.
+
+You prove:
+
+B ≤m A.
+
+Can you conclude B is undecidable?
+
+NO.
+
+Because A being undecidable does not imply that every problem reducible to A is undecidable.
+
+For example, a decidable problem can be reduced to an undecidable problem.
+
+Remember:
+
+To prove target B is undecidable, reduce a known undecidable problem TO B.
+
+============================================================
+31.7 UNDECIDABILITY PROOFS
+============================================================
+
+This section is central to computability theory.
+
+We will study complete reduction-based proofs.
+
+EXAMPLE 1: PROVING HALTING PROBLEM UNDECIDABILITY
+
+Define:
+
+HALT_TM = {<M,w> | M halts on input w}
+
+It is known that HALT_TM is undecidable.
+
+We can use it as a source problem to establish the undecidability of other problems.
+
+EXAMPLE 2: ACCEPTANCE PROBLEM
+
+Define:
+
+A_TM = {<M,w> | M accepts input w}
+
+We want to prove:
+
+A_TM is undecidable.
+
+Step 1:
+
+Assume HALT_TM is undecidable.
+
+Step 2:
+
+We construct a mapping reduction:
+
+HALT_TM ≤m A_TM.
+
+Step 3:
+
+Given an instance:
+
+<M,w>
+
+Construct a new machine M'.
+
+M' operates as follows:
+
+On input y:
+
+1. Simulate M on w.
+2. If M halts, accept y.
+3. If M never halts, continue simulating forever.
+
+Step 4:
+
+Construct:
+
+f(<M,w>) = <M', ε>
+
+Here ε is the empty input.
+
+Step 5: PROVE CORRECTNESS
+
+If M halts on w:
+
+M' eventually accepts ε.
+
+Therefore:
+
+<M', ε> ∈ A_TM.
+
+If M does not halt on w:
+
+M' never accepts ε.
+
+Therefore:
+
+<M', ε> ∉ A_TM.
+
+Thus:
+
+<M,w> ∈ HALT_TM
+
+⇔
+
+<M', ε> ∈ A_TM
+
+Therefore:
+
+HALT_TM ≤m A_TM.
+
+Step 6: CONTRADICTION
+
+Suppose A_TM were decidable.
+
+Because:
+
+HALT_TM ≤m A_TM
+
+HALT_TM would also be decidable.
+
+But HALT_TM is undecidable.
+
+Contradiction.
+
+Therefore:
+
+A_TM is undecidable.
+
+ASCII DIAGRAM:
+
+       <M,w>
+          |
+          v
+     CONSTRUCT M'
+          |
+          v
+      <M', ε>
+          |
+          v
+       A_TM
+          |
+          v
+      ACCEPT / REJECT
+
+
+EXAMPLE 3: PROVING THE EMPTY-INPUT HALTING PROBLEM UNDECIDABLE
+
+Define:
+
+HALT_ε = {<M> | M halts on empty input}
+
+We want to prove that HALT_ε is undecidable.
+
+Known problem:
+
+HALT_TM is undecidable.
+
+Construct a reduction:
+
+HALT_TM ≤m HALT_ε.
+
+Given:
+
+<M,w>
+
+Construct machine M'.
+
+M' operates on input x:
+
+1. Ignore x.
+2. Simulate M on w.
+3. Halt if M halts.
+4. Continue forever otherwise.
+
+Now:
+
+M halts on w
+
+⇔
+
+M' halts on ε.
+
+Therefore:
+
+<M,w> ∈ HALT_TM
+
+⇔
+
+<M'> ∈ HALT_ε.
+
+Thus:
+
+HALT_TM ≤m HALT_ε.
+
+Since HALT_TM is undecidable:
+
+HALT_ε is undecidable.
+
+EXAMPLE 4: PROVING THE TOTALITY PROBLEM UNDECIDABLE
+
+Define:
+
+TOT_TM = {<M> | M halts on every input}
+
+We want to prove that TOT_TM is undecidable.
+
+Use:
+
+HALT_TM ≤m TOT_TM.
+
+Given:
+
+<M,w>
+
+Construct machine N:
+
+On input x:
+
+1. Simulate M on w for exactly |x| steps.
+2. If M halts during those steps, loop forever.
+3. Otherwise, halt.
+
+Now consider two cases.
+
+CASE 1:
+
+M halts on w after t steps.
+
+For every input x with |x| ≥ t:
+
+N detects that M halts and loops forever.
+
+Therefore, N is not total.
+
+CASE 2:
+
+M never halts on w.
+
+For every input x:
+
+N simulates M for finitely many steps and then halts.
+
+Therefore, N is total.
+
+Consequently:
+
+<M,w> ∈ HALT_TM
+
+⇔
+
+<N> ∉ TOT_TM.
+
+This is a reduction to the complement of TOT_TM.
+
+Equivalently, it establishes:
+
+HALT_TM ≤m complement(TOT_TM).
+
+Since HALT_TM is undecidable, complement(TOT_TM) is undecidable.
+
+If TOT_TM were decidable, its complement would also be decidable.
+
+Contradiction.
+
+Therefore:
+
+TOT_TM is undecidable.
+
+============================================================
+31.8 COMPLETENESS UNDER REDUCTIONS
+============================================================
+
+1. INTRODUCTION
+
+Completeness is used to identify problems that represent a particular level of computational difficulty.
+
+In computability theory, an important classification is:
+
+RE-COMPLETENESS.
+
+RE means:
+
+Recursively Enumerable.
+
+2. RE LANGUAGE
+
+A language A is recursively enumerable if there exists a Turing machine that recognizes A.
+
+For:
+
+x ∈ A
+
+The machine eventually accepts.
+
+For:
+
+x ∉ A
+
+The machine may reject or run forever.
+
+3. RE-COMPLETE LANGUAGE
+
+A language B is RE-complete under many-one reductions if:
+
+CONDITION 1:
+
+B ∈ RE.
+
+CONDITION 2:
+
+For every language A ∈ RE:
+
+A ≤m B.
+
+4. ASCII DIAGRAM
+
+       ALL RE LANGUAGES
+              |
+       +------+------+ 
+       |      |      |
+       A      C      D
+       |      |      |
+       +------+------+ 
+              |
+              v
+          B (RE-COMPLETE)
+
+Every RE language can be reduced to B.
+
+5. EXAMPLE: HALTING PROBLEM
+
+HALT_TM is RE-complete under computable many-one reductions.
+
+WHY?
+
+First:
+
+HALT_TM ∈ RE.
+
+A recognizer simulates M on w.
+
+If M halts, accept.
+
+Second:
+
+Every recursively enumerable language A has a recognizer M_A.
+
+We construct:
+
+f(x) = <M_A,x>
+
+Then:
+
+x ∈ A
+
+⇔ M_A accepts x
+
+⇔ M_A eventually halts on x
+
+⇔ f(x) ∈ HALT_TM.
+
+Therefore:
+
+A ≤m HALT_TM.
+
+Hence:
+
+HALT_TM is RE-complete.
+
+6. CO-RE COMPLETENESS
+
+A language A belongs to co-RE if its complement belongs to RE.
+
+A language is co-RE-complete under many-one reductions if:
+
+1. It belongs to co-RE.
+2. Every co-RE language reduces to it.
+
+Example:
+
+The complement of HALT_TM is co-RE-complete.
+
+============================================================
+31.9 REDUCTION BETWEEN LANGUAGES
+============================================================
+
+1. INTRODUCTION
+
+Reduction theory compares formal languages based on computational difficulty.
+
+Consider:
+
+A, B, C
+
+We can establish relationships between them through reductions.
+
+2. REDUCTION RELATIONSHIP
+
+Suppose:
+
+A ≤m B
+
+B ≤m C
+
+Then:
+
+A ≤m C.
+
+This is called transitivity.
+
+3. EQUIVALENCE
+
+If:
+
+A ≤m B
+
+And:
+
+B ≤m A
+
+Then A and B are many-one equivalent.
+
+Notation:
+
+A ≡m B
+
+They are equivalent with respect to many-one reducibility.
+
+4. ASCII DIAGRAM
+
+       A
+       |
+       | ≤m
+       v
+       B
+       |
+       | ≤m
+       v
+       C
+
+       Therefore:
+
+       A ≤m C
+
+
+5. IMPORTANT DISTINCTION
+
+Reduction does not necessarily mean that two problems have identical algorithms.
+
+It means that one problem can be transformed into another while preserving the relevant membership relationship.
+
+6. REDUCTION AND LANGUAGE COMPLEMENT
+
+Suppose:
+
+A ≤m B.
+
+Then:
+
+complement(A) ≤m complement(B).
+
+WHY?
+
+Because:
+
+x ∈ complement(A)
+
+⇔ x ∉ A
+
+⇔ f(x) ∉ B
+
+⇔ f(x) ∈ complement(B).
+
+Therefore, the same reduction function works for the complements.
+
+============================================================
+31.10 ADVANCED REDUCTION TECHNIQUES
+============================================================
+
+This section introduces deeper techniques used in computability theory.
+
+1. GADGET CONSTRUCTION
+
+A gadget is a carefully designed computational structure used to transform an instance of one problem into an instance of another.
+
+General process:
+
+1. Take an instance of problem A.
+2. Construct a structure for problem B.
+3. Prove that the constructed structure behaves correctly.
+4. Establish the equivalence between YES and NO instances.
+
+Gadgets are especially important in complexity-theoretic reductions.
+
+2. DIAGONALIZATION-BASED REDUCTIONS
+
+Diagonalization creates objects that differ from the behavior of listed computational machines.
+
+It is useful for proving:
+- Undecidability.
+- Non-enumerability.
+- Hierarchy results.
+- Limitations of computation.
+
+3. SELF-REFERENCE TECHNIQUE
+
+A constructed machine may refer to its own description.
+
+This technique is closely related to:
+- Kleene's recursion theorem.
+- Self-reproducing programs.
+- Fixed-point constructions.
+
+4. COMPLEMENTATION TECHNIQUE
+
+If:
+
+A ≤m B
+
+Then:
+
+complement(A) ≤m complement(B).
+
+This allows undecidability and completeness results to be transferred to complementary languages.
+
+5. ORACLE-BASED REDUCTIONS
+
+Turing reductions allow oracle queries.
+
+They are useful for studying:
+- Turing degrees.
+- Relative computability.
+- Oracle hierarchies.
+- Computational reducibility.
+
+6. POLYNOMIAL-TIME REDUCTIONS
+
+In computational complexity, reductions must also satisfy resource constraints.
+
+A polynomial-time many-one reduction is a polynomial-time computable function f such that:
+
+x ∈ A ⇔ f(x) ∈ B.
+
+Notation:
+
+A ≤p B.
+
+These reductions are fundamental in NP-hardness and NP-completeness.
+
+IMPORTANT DISTINCTION:
+
+Computability-theoretic reductions generally require computability.
+
+Complexity-theoretic reductions impose additional resource restrictions, such as polynomial time.
+
+============================================================
+15. COMPARISON OF REDUCTION TYPES
+============================================================
+
+| Reduction | Main Requirement | Notation |
+|---|---|---|
+| Mapping | Total computable transformation | A ≤m B |
+| Many-one | One transformed instance | A ≤m B |
+| One-one | Injective computable transformation | A ≤1 B |
+| Turing | Oracle computation | A ≤T B |
+| Polynomial-time | Polynomial-time transformation | A ≤p B |
+
+Relationship:
+
+A ≤1 B implies A ≤m B.
+
+A ≤m B implies A ≤T B.
+
+The reverse implications do not generally hold.
+
+============================================================
+16. IMPORTANT THEOREMS TO REMEMBER
+============================================================
+
+THEOREM 1:
+
+If A ≤m B and B is decidable, then A is decidable.
+
+THEOREM 2:
+
+If A ≤m B and A is undecidable, then B is undecidable.
+
+THEOREM 3:
+
+If A ≤m B and B is recursively enumerable, then A is recursively enumerable.
+
+THEOREM 4:
+
+If A ≤m B and A is not recursively enumerable, then B is not recursively enumerable.
+
+THEOREM 5:
+
+Many-one reducibility is transitive.
+
+THEOREM 6:
+
+One-one reducibility implies many-one reducibility.
+
+THEOREM 7:
+
+Many-one reducibility implies Turing reducibility.
+
+THEOREM 8:
+
+HALT_TM is RE-complete under computable many-one reductions.
+
+============================================================
+17. IMPORTANT DIFFERENCES
+============================================================
+
+DECIDABLE VS RECOGNIZABLE
+
+Decidable:
+
+Machine always halts.
+
+Recognizable:
+
+Machine accepts members, but may loop forever on non-members.
+
+MAPPING VS TURING REDUCTION
+
+Mapping:
+
+One computable transformation.
+
+Turing:
+
+Multiple adaptive oracle queries are allowed.
+
+UNDECIDABLE VS RE-COMPLETE
+
+Undecidable:
+
+No algorithm decides the language.
+
+RE-complete:
+
+The language is recognizable and every RE language reduces to it.
+
+REDUCTION VS EQUIVALENCE
+
+Reduction:
+
+A ≤m B.
+
+Equivalence:
+
+A ≤m B and B ≤m A.
+
+============================================================
+18. COMMON MISTAKES
+============================================================
+
+MISTAKE 1:
+
+Using the wrong reduction direction.
+
+CORRECT:
+
+Known undecidable problem → Target problem.
+
+MISTAKE 2:
+
+Assuming a reduction proves both problems undecidable.
+
+CORRECT:
+
+A ≤m B and A undecidable proves B undecidable, not necessarily the reverse.
+
+MISTAKE 3:
+
+Confusing recognizability with decidability.
+
+CORRECT:
+
+A recognizer may run forever on non-members.
+
+MISTAKE 4:
+
+Assuming every reduction is injective.
+
+CORRECT:
+
+Only one-one reductions require injectivity.
+
+MISTAKE 5:
+
+Assuming Turing reductions and mapping reductions are equivalent.
+
+CORRECT:
+
+Turing reductions are more general.
+
+MISTAKE 6:
+
+Proving only one direction of the equivalence.
+
+CORRECT:
+
+A valid mapping reduction must establish:
+
+x ∈ A ⇔ f(x) ∈ B.
+
+Both directions are essential.
+
+============================================================
+19. CHAPTER 31 — COMPLETE SUMMARY
+============================================================
+
+31.1 Reduction Fundamentals
+
+Transform one computational problem into another.
+
+31.2 Mapping Reductions
+
+Use a total computable function.
+
+31.3 Many-One Reductions
+
+Transform each instance into one target instance.
+
+31.4 Turing Reductions
+
+Use an oracle to solve another problem.
+
+31.5 One-One Reductions
+
+Require injective transformations.
+
+31.6 Reduction Direction
+
+Reduce a known hard problem TO the target problem.
+
+31.7 Undecidability Proofs
+
+Use contradiction and computable transformations.
+
+31.8 Completeness Under Reductions
+
+Establish maximal hardness within a language class.
+
+31.9 Reduction Between Languages
+
+Study transitivity and equivalence.
+
+31.10 Advanced Reduction Techniques
+
+Use gadgets, diagonalization, self-reference and oracle computation.
